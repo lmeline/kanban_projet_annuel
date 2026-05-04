@@ -13,4 +13,6 @@ public interface UserRepository {
     Optional<User> findUserById(UserId id);
 
     User save(User user);
+
+    void delete(UserId userId);
 }
