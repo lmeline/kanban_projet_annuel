@@ -6,13 +6,14 @@ import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserName;
 import fr.esgi.fx.kanban.infrastructure.shared.config.JdbcTemplate;
 
+import javax.sql.DataSource;
 import java.util.Optional;
 
 public class H2UserRepository implements UserRepository {
     private final JdbcTemplate database;
 
-    public H2UserRepository(JdbcTemplate database) {
-        this.database = database;
+    public H2UserRepository(DataSource pool) {
+        this.database = new JdbcTemplate(pool);
     }
 
     @Override
@@ -74,7 +75,8 @@ public class H2UserRepository implements UserRepository {
             user.getUserName().value(),
             user.getEmail().value(),
             user.getPassword().value(),
-            user.getTimeStamps().updatedAt()
+            user.getTimeStamps().updatedAt(),
+            user.getId().value()
         );
     }
 

@@ -1,16 +1,18 @@
 package fr.esgi.fx.kanban.domain.user.valueobjects;
 
+import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
+
 public record Email(String value) {
 
     public Email {
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException("Email vide");
+            throw new UserException.InvalidEmailFormat();
         }
         if (!value.contains("@")) {
-            throw new IllegalArgumentException("Email invalide : " + value);
+            throw new UserException.InvalidEmailFormat();
         }
         if (!value.split("@")[1].contains(".")) {
-            throw new IllegalArgumentException("Email invalide : " + value);
+            throw new UserException.InvalidEmailFormat();
         }
         value = value.strip().toLowerCase();
     }

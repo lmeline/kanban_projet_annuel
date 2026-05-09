@@ -12,6 +12,7 @@ public record UserReadModel(
     String createdAt,
     @JsonProperty("last_modified_at")
     String lastModifiedAt
+
 ) {
     public static UserReadModel fromUserEntity(User user) {
         return new UserReadModel(

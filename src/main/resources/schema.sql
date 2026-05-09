@@ -1,3 +1,4 @@
+DROP VIEw IF EXISTS v_user_details;
 DROP VIEW IF EXISTS list_tasks;
 DROP VIEW IF EXISTS v_board_aggregate;
 DROP VIEW IF EXISTS v_task_aggregate;
@@ -310,11 +311,13 @@ SELECT
     ) as comments
 FROM tasks t;
 
+CREATE VIEW v_user_details AS
+SELECT id, username, email, created_at, last_modified_at FROM users;
 
 -- USERS
 INSERT INTO users (username, email, password_hash)
 VALUES
-    ('faroe', 'faroe@mail.com', '$2a$12$6JR3fgJEMnhzltVr9EI.nuJJwHF9okNFBIHg.s62g/6QneV8mlsCO'),
+    ('faroe', 'faroe@mail.com', '$2a$12$2WCVBoYUejMGGLN4RikHiuqMFfr.hJAR52q2qdyC9OJp48OqR1RvC'),
     ('bob', 'bob@okina.dev', 'hash2'),
     ('charlie', 'charlie@okina.dev', 'hash3'),
     ('diane', 'diane@okina.dev', 'hash4'),
