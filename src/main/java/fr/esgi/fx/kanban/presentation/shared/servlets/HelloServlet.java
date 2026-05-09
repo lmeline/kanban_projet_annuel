@@ -24,7 +24,7 @@ public class HelloServlet extends HttpServlet {
         // qui seront envoyés à la vue Thymeleaf
         Context context = new Context();
         // On invoque la méthode process qui formule la réponse qui sera renvoyée au navigateur
-        templateEngine.process("hello", context, response.getWriter());
+        templateEngine.process("dashboard", context, response.getWriter());
     }
 
     public void destroy() {

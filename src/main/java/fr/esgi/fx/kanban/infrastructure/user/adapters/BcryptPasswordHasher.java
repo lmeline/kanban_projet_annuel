@@ -15,7 +15,7 @@ public class BcryptPasswordHasher implements PasswordHasher {
     }
 
     @Override
-    public  boolean matches(RawPassword raw, HashedPassword hashed) {
+    public boolean matches(RawPassword raw, HashedPassword hashed) {
         return BCrypt.checkpw(raw.value(), hashed.value());
     }
 }

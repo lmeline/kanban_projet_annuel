@@ -2,6 +2,7 @@ package fr.esgi.fx.kanban.domain.user.exceptions;
 
 import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
+import fr.esgi.fx.kanban.domain.user.valueobjects.UserName;
 
 public class UserException extends RuntimeException {
 
@@ -16,6 +17,10 @@ public class UserException extends RuntimeException {
 
         public NotFound(Email email) {
             super("Aucun utilisateur trouvé avec l'email : " + email.value());
+        }
+
+        public NotFound(UserName userName) {
+            super("Aucun utilisateur trouvé avec le pseudo : " + userName.value());
         }
     }
 
@@ -32,9 +37,15 @@ public class UserException extends RuntimeException {
     }
 
 
-    public static class InvalidPassword extends UserException {
-        public InvalidPassword() {
-            super("Mot de passe incorrect");
+    public static class InvalidCredentials extends UserException {
+        public InvalidCredentials() {
+            super("Identifiants incorrects");
+        }
+    }
+
+    public static class InvalidEmailFormat extends UserException {
+        public InvalidEmailFormat() {
+            super("Format d'email invalide");
         }
     }
 }
