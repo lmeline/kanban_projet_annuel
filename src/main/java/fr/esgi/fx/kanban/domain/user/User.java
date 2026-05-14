@@ -1,4 +1,4 @@
-package fr.esgi.fx.kanban.domain.user.entities;
+package fr.esgi.fx.kanban.domain.user;
 
 import fr.esgi.fx.kanban.domain.shared.valueobjects.TimeStamps;
 import fr.esgi.fx.kanban.domain.user.valueobjects.Email;

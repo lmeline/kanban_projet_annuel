@@ -12,7 +12,7 @@ public abstract class BaseMiddleware implements Filter {
             "/auth", "/api/auth/login", "/api/auth/register"
     );
 
-    protected SessionStore sessionManager(HttpServletRequest request) {
+    protected SessionStore sessionStore(HttpServletRequest request) {
         return new HttpSessionStore(request);
     }
 

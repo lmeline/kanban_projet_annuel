@@ -1,18 +1,18 @@
 package fr.esgi.fx.kanban.configuration;
 
 
-import fr.esgi.fx.kanban.application.user.commands.userchangepassword.UserChangePasswordCommandHandler;
-import fr.esgi.fx.kanban.application.user.commands.userdeleteaccount.UserDeleteAccountCommandHandler;
-import fr.esgi.fx.kanban.application.user.commands.userlogin.UserLoginCommandHandler;
-import fr.esgi.fx.kanban.application.user.commands.userregister.UserRegisterCommandHandler;
-import fr.esgi.fx.kanban.application.user.commands.userupdateinfos.UserUpdateInfosCommandHandler;
+import fr.esgi.fx.kanban.application.user.commands.UserChangePasswordCommandHandler;
+import fr.esgi.fx.kanban.application.user.commands.UserDeleteAccountCommandHandler;
+import fr.esgi.fx.kanban.application.user.commands.UserLoginCommandHandler;
+import fr.esgi.fx.kanban.application.user.commands.UserRegisterCommandHandler;
+import fr.esgi.fx.kanban.application.user.commands.UserUpdateInfosCommandHandler;
 
-import fr.esgi.fx.kanban.application.user.queries.retrieveuser.RetrieveUserQueryHandler;
+import fr.esgi.fx.kanban.application.user.queries.RetrieveUserQueryHandler;
 import fr.esgi.fx.kanban.domain.user.ports.PasswordHasher;
 import fr.esgi.fx.kanban.infrastructure.shared.config.H2DatabaseConfig;
 import fr.esgi.fx.kanban.infrastructure.user.adapters.BcryptPasswordHasher;
-import fr.esgi.fx.kanban.infrastructure.user.repositories.commandrepostiory.H2UserRepository;
-import fr.esgi.fx.kanban.infrastructure.user.repositories.queryrepository.H2UserQueryRepository;
+import fr.esgi.fx.kanban.infrastructure.user.persistence.H2UserRepository;
+import fr.esgi.fx.kanban.infrastructure.user.persistence.H2UserQueryRepository;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;

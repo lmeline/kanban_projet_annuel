@@ -22,7 +22,7 @@ public class GuestMiddleware extends BaseMiddleware {
             return;
         }
 
-        if (sessionManager(request).current().isPresent()) {
+        if (sessionStore(request).current().isPresent()) {
             response.sendRedirect(request.getContextPath() + "/");
             return;
         }

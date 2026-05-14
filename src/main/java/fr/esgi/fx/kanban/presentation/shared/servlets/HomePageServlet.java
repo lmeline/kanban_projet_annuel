@@ -5,15 +5,12 @@ import java.util.Map;
 
 import jakarta.servlet.http.*;
 import jakarta.servlet.annotation.*;
-import org.thymeleaf.TemplateEngine;
-import org.thymeleaf.context.Context;
-@WebServlet(name = "helloServlet", value = {"/index", "/"})
-public class HelloServlet extends BaseHtmlServlet {
+
+@WebServlet(name = "homePageServlet", value = "/")
+public class HomePageServlet extends BaseHtmlServlet {
 
     public void handleGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        System.out.println("coucou");
         render(request, response, "dashboard", Map.of(
-                "connectedUser", request.getAttribute("connectedUser"),
                 "boards", List.of()
         ));
     }

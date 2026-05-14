@@ -1,6 +1,6 @@
-package fr.esgi.fx.kanban.infrastructure.user.repositories.commandrepostiory;
+package fr.esgi.fx.kanban.infrastructure.user.persistence;
 
-import fr.esgi.fx.kanban.domain.user.entities.User;
+import fr.esgi.fx.kanban.domain.user.User;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.domain.user.ports.UserRepository;
 import fr.esgi.fx.kanban.domain.user.valueobjects.Email;

@@ -1,12 +1,9 @@
-package fr.esgi.fx.kanban.application.user.commands.userupdateinfos;
+package fr.esgi.fx.kanban.application.user.commands;
 
 import fr.esgi.fx.kanban.application.shared.commands.Command;
 import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
-import fr.esgi.fx.kanban.domain.user.valueobjects.RawPassword;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserName;
-
-import java.util.Optional;
 
 public record UserUpdateInfosCommand(
         UserId id,

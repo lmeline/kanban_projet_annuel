@@ -1,8 +1,7 @@
 package fr.esgi.fx.kanban.presentation.user.servlets;
 
-import fr.esgi.fx.kanban.application.user.commands.userchangepassword.UserChangePasswordCommandHandler;
+import fr.esgi.fx.kanban.application.user.commands.UserChangePasswordCommandHandler;
 import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
-import fr.esgi.fx.kanban.domain.user.exceptions.PasswordException;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.presentation.shared.servlets.BaseApiServlet;
 import fr.esgi.fx.kanban.presentation.user.requests.UserChangePasswordRequest;

@@ -1,11 +1,11 @@
 package fr.esgi.fx.kanban.presentation.user.requests;
 
-import fr.esgi.fx.kanban.application.user.commands.userchangepassword.UserChangePasswordCommand;
+import fr.esgi.fx.kanban.application.user.commands.UserChangePasswordCommand;
 import fr.esgi.fx.kanban.domain.user.exceptions.PasswordException;
 import fr.esgi.fx.kanban.domain.user.valueobjects.PlainPassword;
 import fr.esgi.fx.kanban.domain.user.valueobjects.RawPassword;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
-import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationException;
+
 import java.util.HashMap;
 import java.util.Map;
 

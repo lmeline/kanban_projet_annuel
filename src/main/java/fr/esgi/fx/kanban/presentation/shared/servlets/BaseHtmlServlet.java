@@ -53,7 +53,9 @@ public abstract class BaseHtmlServlet extends BaseServlet {
         }
     }
 
-    protected void handleGet(HttpServletRequest req, HttpServletResponse resp) throws Exception {}
+    protected void handleGet(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+        redirectBack(req, resp);
+    }
     protected void handlePost(HttpServletRequest req, HttpServletResponse resp) throws Exception {}
     protected void handleDelete(HttpServletRequest req, HttpServletResponse resp) throws Exception {}
 
@@ -115,5 +117,24 @@ public abstract class BaseHtmlServlet extends BaseServlet {
     protected void handleException(HttpServletRequest req, HttpServletResponse resp, Exception e) {
         e.printStackTrace();
         renderError(req, resp, 500, "Erreur interne", "Une erreur inattendue s'est produite.");
+    }
+
+    /**
+     * Simplified redirect helper.
+     */
+    protected void redirect(HttpServletResponse resp, String url) {
+        try {
+            resp.sendRedirect(url);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * Simplified redirect helper to the previous page
+     */
+    protected void redirectBack(HttpServletRequest req, HttpServletResponse resp) {
+        String referer = req.getHeader("Referer");
+        redirect(resp, referer != null ? referer : "/");
     }
 }

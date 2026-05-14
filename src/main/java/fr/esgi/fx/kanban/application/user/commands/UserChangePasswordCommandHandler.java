@@ -1,7 +1,7 @@
-package fr.esgi.fx.kanban.application.user.commands.userchangepassword;
+package fr.esgi.fx.kanban.application.user.commands;
 
 import fr.esgi.fx.kanban.application.shared.commands.CommandHandler;
-import fr.esgi.fx.kanban.domain.user.entities.User;
+import fr.esgi.fx.kanban.domain.user.User;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.domain.user.ports.PasswordHasher;
 import fr.esgi.fx.kanban.domain.user.ports.UserRepository;
