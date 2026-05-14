@@ -31,7 +31,7 @@ public class H2UserRepository implements UserRepository {
                     newUser.getTimeStamps().updatedAt()
             );
 
-            return new User(
+            return User.restore(
                     new UserId(generatedId),
                     newUser.getUserName(),
                     newUser.getEmail(),

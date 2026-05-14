@@ -13,7 +13,7 @@ import java.sql.SQLException;
 
 public class UserRowMapper {
     public static User toAggregate(ResultSet rs) throws SQLException {
-        return new User(
+        return User.restore(
                 new UserId(rs.getLong("id")),
                 new UserName(rs.getString("username")),
                 new Email(rs.getString("email")),

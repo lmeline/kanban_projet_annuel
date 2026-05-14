@@ -1,36 +1,30 @@
 package fr.esgi.fx.kanban.domain.user.entities;
 
 import fr.esgi.fx.kanban.domain.shared.valueobjects.TimeStamps;
-import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
 import fr.esgi.fx.kanban.domain.user.valueobjects.HashedPassword;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserName;
 import lombok.Getter;
 
-import java.time.LocalDateTime;
 import java.util.Objects;
 
+/**
+ * Aggregate root representing a User.
+ * Maintains the consistency of user profile, credentials, and identity.
+ */
 @Getter
 public class User {
-    private UserId id;
+    private final UserId id;
     private UserName userName;
     private Email email;
     private HashedPassword password;
     private TimeStamps timeStamps;
 
-    public User(
-        UserName userName,
-        Email email,
-        HashedPassword password
-    ) {
-        this.userName = userName;
-        this.email = email;
-        this.password = password;
-        this.timeStamps = TimeStamps.create();
-    }
-
-    public User(
+    /**
+     * Private constructor used by static factory methods.
+     */
+    private User(
         UserId id,
         UserName userName,
         Email email,
@@ -44,24 +38,90 @@ public class User {
         this.timeStamps = timeStamps;
     }
 
-    public void updatePassword(HashedPassword newPassword) {
-        this.password = newPassword;
+    /**
+     * Creates a new User instance for registration.
+     * Initializes creation timestamps and sets ID to null (to be generated).
+     *
+     * @param userName The initial display name.
+     * @param email    The unique contact email.
+     * @param password The initial hashed password.
+     * @return A new User instance.
+     */
+    public static User create(
+        UserName userName,
+        Email email,
+        HashedPassword password
+    ) {
+        return new User(
+            null,
+            userName,
+            email,
+            password,
+            TimeStamps.create()
+        );
     }
 
+    /**
+     * Restores an existing User from persistence.
+     * Used by infrastructure mappers to rebuild the aggregate state.
+     *
+     * @param id         Existing identity.
+     * @param userName   Stored display name.
+     * @param email      Stored email.
+     * @param password   Stored hashed password.
+     * @param timeStamps Stored audit info.
+     * @return A restored User instance.
+     */
+    public static User restore(
+        UserId id,
+        UserName userName,
+        Email email,
+        HashedPassword password,
+        TimeStamps timeStamps
+    ) {
+        return new User(id, userName, email, password, timeStamps);
+    }
+
+    /**
+     * Updates the user's password.
+     *
+     * @param newPassword The new hashed password.
+     */
+    public void updatePassword(HashedPassword newPassword) {
+        this.password = newPassword;
+        updateTimeStamps();
+    }
+
+    /**
+     * Updates the user's display name.
+     *
+     * @param userName The new username.
+     */
     public void updateUserName(UserName userName) {
         this.userName = userName;
         updateTimeStamps();
     }
 
+    /**
+     * Updates the user's contact email.
+     *
+     * @param email The new email address.
+     */
     public void updateEmail(Email email) {
         this.email = email;
         updateTimeStamps();
     }
 
-    public void updateTimeStamps() {
-        timeStamps.update();
+    /**
+     * Refreshes the update timestamp of the aggregate.
+     */
+    private void updateTimeStamps() {
+        this.timeStamps = this.timeStamps.update();
     }
 
+    /**
+     * Compares this user with another object for equality based on all fields.
+     */
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
@@ -69,6 +129,9 @@ public class User {
         return Objects.equals(id, user.id) && Objects.equals(userName, user.userName) && Objects.equals(email, user.email) && Objects.equals(password, user.password) && Objects.equals(timeStamps, user.timeStamps);
     }
 
+    /**
+     * Generates a hash code based on all user fields.
+     */
     @Override
     public int hashCode() {
         return Objects.hash(id, userName, email, password, timeStamps);
