@@ -1,6 +1,8 @@
 package fr.esgi.fx.kanban.configuration;
 
 
+import fr.esgi.fx.kanban.application.user.commands.userchangepassword.UserChangePasswordCommandHandler;
+import fr.esgi.fx.kanban.application.user.commands.userdeleteaccount.UserDeleteAccountCommandHandler;
 import fr.esgi.fx.kanban.application.user.commands.userlogin.UserLoginCommandHandler;
 import fr.esgi.fx.kanban.application.user.commands.userregister.UserRegisterCommandHandler;
 import fr.esgi.fx.kanban.application.user.commands.userupdateinfos.UserUpdateInfosCommandHandler;
@@ -36,9 +38,14 @@ public class AppContext implements ServletContextListener {
             // User Context Loads
             // -------------------
             addToContext(sce, List.of(
+                // Commands
                 new UserRegisterCommandHandler(userWriteRepository, passwordHasher),
                 new UserLoginCommandHandler(passwordHasher, userWriteRepository),
-                new UserUpdateInfosCommandHandler(userWriteRepository, passwordHasher),
+                new UserUpdateInfosCommandHandler(userWriteRepository),
+                new UserChangePasswordCommandHandler(userWriteRepository, passwordHasher),
+                new UserDeleteAccountCommandHandler(userWriteRepository),
+
+                // Queries
                 new RetreiveUserQueryHandler(userQueryRepository)
             ));
             System.out.println("✅ User Context OK");

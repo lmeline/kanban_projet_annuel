@@ -10,9 +10,7 @@ import java.util.Optional;
 
 public record UserUpdateInfosCommand(
         UserId id,
-        Optional<UserName> userName,
-        Optional<RawPassword> currentPassword,
-        Optional<RawPassword> password,
-        Optional<Email> email
+        UserName userName,
+        Email email
 ) implements Command {
 }

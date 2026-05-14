@@ -10,8 +10,8 @@ import fr.esgi.fx.kanban.domain.user.valueobjects.HashedPassword;
 import java.util.Optional;
 
 public final class UserRegisterCommandHandler implements CommandHandler<UserRegisterCommand> {
-    UserRepository repository;
-    PasswordHasher passwordHasher;
+    private final UserRepository repository;
+    private final PasswordHasher passwordHasher;
 
     public UserRegisterCommandHandler(UserRepository repository, PasswordHasher passwordHasher) {
         this.repository = repository;
@@ -20,11 +20,15 @@ public final class UserRegisterCommandHandler implements CommandHandler<UserRegi
 
     public void handle(UserRegisterCommand command) {
 
-        Optional<User> existing = repository.findUserByUsername(command.userName());
+        repository.findUserByUsername(command.userName())
+            .ifPresent(_ -> {
+                throw new UserException.UserNameAlreadyTaken(command.userName());
+            });
 
-        if (existing.isPresent()) {
-            throw new UserException.EmailAlreadyTaken(command.email());
-        }
+        repository.findUserByEmail(command.email())
+            .ifPresent(_ -> {
+                throw new UserException.EmailAlreadyTaken(command.email());
+            });
 
         HashedPassword passwordHash = passwordHasher.hash(command.password());
 
@@ -35,6 +39,5 @@ public final class UserRegisterCommandHandler implements CommandHandler<UserRegi
         );
 
         repository.add(addedUser);
-
     }
 }

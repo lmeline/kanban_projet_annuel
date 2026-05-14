@@ -2,9 +2,11 @@ package fr.esgi.fx.kanban.presentation.user.requests;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import fr.esgi.fx.kanban.application.user.commands.userregister.UserRegisterCommand;
+import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
 import fr.esgi.fx.kanban.domain.user.valueobjects.RawPassword;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserName;
+import fr.esgi.fx.kanban.presentation.user.exceptions.UserValidationException;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -13,22 +15,30 @@ import lombok.EqualsAndHashCode;
 public record UserRegisterRequest(
     @NotNull
     @NotBlank(message = "L'email est obligatoire")
-    @jakarta.validation.constraints.Email(message = "Email Invalide")
     String email,
-    @NotNull
-    @NotBlank(message = "Le mot de passe est obligatoire")
-    @Size(min = 8, message = "Le mot de passe doit faire au moins 8 caractères")
-    String password,
+
     @JsonProperty("username")
     @NotBlank(message = "Le pseudo d'utilisateur est obligatoire")
-    String userName
+    String userName,
+
+    @NotNull
+    @NotBlank(message = "Le mot de passe est obligatoire")
+    String password,
+
+    @NotNull
+    @NotBlank(message = "Le mot de passe est obligatoire")
+    String passwordConfirmation
 ) {
 
     public UserRegisterCommand toCommand() {
+        if (!password.equals(passwordConfirmation)) {
+            throw new UserValidationException.PasswordConfirmationDoesNotMatch();
+        }
+
         return new UserRegisterCommand(
-            new UserName(userName),
-            new Email(this.email),
-            new RawPassword(this.password)
+            UserName.fromString(userName),
+            Email.fromString(email),
+            RawPassword.fromString(password)
         );
     }
 }

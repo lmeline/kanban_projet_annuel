@@ -12,8 +12,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class UserRowMapper {
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
-
     public static User toAggregate(ResultSet rs) throws SQLException {
         return new User(
                 new UserId(rs.getLong("id")),

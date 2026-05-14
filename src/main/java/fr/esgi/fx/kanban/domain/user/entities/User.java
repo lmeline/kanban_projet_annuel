@@ -1,6 +1,7 @@
 package fr.esgi.fx.kanban.domain.user.entities;
 
 import fr.esgi.fx.kanban.domain.shared.valueobjects.TimeStamps;
+import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
 import fr.esgi.fx.kanban.domain.user.valueobjects.HashedPassword;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
@@ -43,9 +44,8 @@ public class User {
         this.timeStamps = timeStamps;
     }
 
-    public void updatePassword(HashedPassword password) {
-        this.password = password;
-        updateTimeStamps();
+    public void updatePassword(HashedPassword newPassword) {
+        this.password = newPassword;
     }
 
     public void updateUserName(UserName userName) {

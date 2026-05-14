@@ -1,30 +1,28 @@
 package fr.esgi.fx.kanban.presentation.user.requests;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import fr.esgi.fx.kanban.application.user.commands.userupdateinfos.UserUpdateInfosCommand;
-import fr.esgi.fx.kanban.domain.user.valueobjects.RawPassword;
+import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserName;
-import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.util.Optional;
 
 public record UserUpdateInfosRequest(
-        Long userId,
+        @NotNull
+        @NotBlank
         String userName,
-        String password,
-        @Email
+        @NotNull
+        @NotBlank
         String email
 
 ) {
-    public UserUpdateInfosCommand toCommand() {
+    public UserUpdateInfosCommand toCommand(Long userId) {
         return new UserUpdateInfosCommand(
-                new UserId(userId),
-                Optional.ofNullable(userName).map(UserName::new),
-                Optional.ofNullable(password).map(RawPassword::new),
-                Optional.ofNullable(password).map(RawPassword::new),
-                Optional.ofNullable(email).map(fr.esgi.fx.kanban.domain.user.valueobjects.Email::new)
+                UserId.fromLong(userId),
+                UserName.fromString(userName),
+                Email.fromString(email)
         );
     }
 }

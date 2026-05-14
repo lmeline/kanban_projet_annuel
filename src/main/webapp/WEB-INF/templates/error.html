@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="'Erreur ' + ${status}">Erreur</title>
+</head>
+<body>
+
+<div class="error-page">
+  <span class="error-code"
+        th:text="${status} ?: '500'">500</span>
+
+    <div class="divider"></div>
+
+    <h1 th:text="${title} ?: 'Erreur interne'">
+        Erreur interne
+    </h1>
+
+    <p th:text="${message} ?: 'Une erreur inattendue s\'est produite.'">
+        Une erreur inattendue s'est produite.
+    </p>
+
+    <a th:href="@{/}">
+        ← Retour à l'accueil
+    </a>
+</div>
+
+</body>
+</html>
