@@ -77,7 +77,7 @@
 </div>
 
 <script th:inline="javascript">
-  const contextPath ='http://localhost:8080';
+  const contextPath ='http://localhost:8080/kanban_war_exploded';
 
   function switchTab(tab) {
     const isLogin = tab === 'login';
@@ -131,10 +131,10 @@
     if (password !== confirm) { showError('Les mots de passe ne correspondent pas'); return; }
     if (password.length < 8) { showError('Le mot de passe doit contenir au moins 8 caractères'); return; }
 
-    fetch(contextPath + 'api/auth/register', {
+    fetch(contextPath + '/api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, email, password })
+      body: JSON.stringify({ username, email, password, passwordConfirmation: confirm })
     })
             .then(resp => resp.json())
             .then(data => {

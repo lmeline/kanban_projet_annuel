@@ -3,9 +3,10 @@ package fr.esgi.fx.kanban.infrastructure.shared.exceptions;
 public sealed class DatabaseException extends RuntimeException
         permits DatabaseException.QueryFailed,
         DatabaseException.GeneratedKeyFailed,
-        DatabaseException.ConnectionFailed {
+        DatabaseException.ConnectionFailed,
+        DatabaseException.MappingFailure {
 
-    public DatabaseException(String message, Throwable cause) {
+    private DatabaseException(String message, Throwable cause) {
         super(message, cause);
     }
 
@@ -24,6 +25,12 @@ public sealed class DatabaseException extends RuntimeException
     public static final class ConnectionFailed extends DatabaseException {
         public ConnectionFailed(Throwable cause) {
             super("Erreur de connexion à la base", cause);
+        }
+    }
+
+    public static final class MappingFailure extends DatabaseException {
+        public MappingFailure(Throwable cause) {
+            super("Erreur lors du mapping du résultat", cause);
         }
     }
 }

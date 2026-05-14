@@ -1,35 +1,28 @@
 package fr.esgi.fx.kanban.presentation.user.servlets;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import fr.esgi.fx.kanban.application.user.ports.SessionManager;
-import fr.esgi.fx.kanban.infrastructure.user.adapters.HttpSessionManager;
-import fr.esgi.fx.kanban.presentation.shared.servlets.BaseServlet;
+import fr.esgi.fx.kanban.presentation.shared.services.impl.HttpSessionStore;
+import fr.esgi.fx.kanban.presentation.shared.servlets.BaseHtmlServlet;
+import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.thymeleaf.TemplateEngine;
-import org.thymeleaf.context.WebContext;
-import org.thymeleaf.web.IWebExchange;
-import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 
 import java.io.IOException;
 
-@WebServlet(name = "logoutServlet", value = "/logout")
-public class UserLogoutServlet extends BaseServlet {
-
-    private TemplateEngine templateEngine;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+@WebServlet(name = "UserLogoutServlet", value = "/auth/logout")
+public class UserLogoutServlet extends BaseHtmlServlet {
 
     @Override
-    public void init() {
-        templateEngine = (TemplateEngine) getServletContext().getAttribute("templateEngine");
+    public void init(ServletConfig config) throws ServletException {
+        super.init(config);
+        System.out.println("logout servlet init");
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        SessionManager sessionManager = new HttpSessionManager(req.getSession(true));
-        sessionManager.invalidateSession();
+    protected void handlePost(HttpServletRequest req, HttpServletResponse resp) {
+        System.out.println("check");
+        sessionStore(req).invalidate();
         redirect(resp, req.getContextPath() + "/auth");
     }
 }

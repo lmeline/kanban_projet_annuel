@@ -1,385 +1,498 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mon Profil</title>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon compte — Kanban</title>
   <style>
-    :root {
-      --ink:      #0f0e0d;
-      --paper:    #f7f4ef;
-      --cream:    #ede8e0;
-      --gold:     #b8963e;
-      --gold-lt:  #d4ac5a;
-      --muted:    #7a736a;
-      --border:   #d6cfc4;
-      --success:  #2d6a4f;
-      --error:    #7b2d2d;
-    }
-
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'DM Sans', sans-serif;
-      background: var(--paper);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f3;
       min-height: 100vh;
+      color: #1a1a1a;
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* ── Header (identique au dashboard) ── */
+    .header {
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 2rem;
-      position: relative;
-      overflow: hidden;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid #e8e8e8;
     }
 
-    /* Fond décoratif */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background:
-              radial-gradient(ellipse 60% 50% at 10% 20%, rgba(184,150,62,0.07) 0%, transparent 70%),
-              radial-gradient(ellipse 50% 60% at 90% 80%, rgba(184,150,62,0.05) 0%, transparent 70%);
-      pointer-events: none;
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #1a1a1a;
+      text-decoration: none;
     }
 
-    /* Lignes décoratives coin haut-gauche */
-    body::after {
-      content: '';
-      position: fixed;
-      top: 0; left: 0;
-      width: 180px; height: 180px;
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      border-radius: 0 0 100% 0;
-      opacity: 0.5;
-      pointer-events: none;
+    .user-menu { position: relative; }
+
+    .user-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1a1a1a;
     }
 
-    .card {
+    .user-btn:hover { background: #fafafa; border-color: #ccc; }
+
+    .chevron {
+      width: 12px;
+      height: 12px;
+      color: #999;
+      transition: transform .2s;
+    }
+
+    .user-btn[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+
+    .dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 6px;
+      min-width: 170px;
+      display: none;
+      z-index: 100;
+      box-shadow: 0 4px 16px rgba(0,0,0,.08);
+    }
+
+    .dropdown.open { display: block; }
+
+    .dropdown a,
+    .dropdown button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       width: 100%;
-      max-width: 480px;
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      box-shadow:
-              0 2px 4px rgba(0,0,0,0.04),
-              0 12px 40px rgba(0,0,0,0.08),
-              4px 4px 0 var(--gold);
-      animation: fadeUp 0.5s ease both;
-      position: relative;
+      padding: 8px 10px;
+      font-size: 13px;
+      color: #1a1a1a;
+      background: none;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+    }
+
+    .dropdown a:hover,
+    .dropdown button:hover { background: #f5f5f3; }
+
+    .dropdown hr {
+      border: none;
+      border-top: 1px solid #f0f0f0;
+      margin: 4px 0;
+    }
+
+    .dropdown .danger { color: #c0392b; }
+
+    /* ── Layout contenu ── */
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 560px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #888;
+      text-decoration: none;
+      margin-bottom: .5rem;
+    }
+
+    .back-link:hover { color: #1a1a1a; }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      margin-bottom: 1rem;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 12px;
       overflow: hidden;
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Bande dorée en haut */
-    .card::before {
-      content: '';
-      display: block;
-      height: 3px;
-      background: linear-gradient(90deg, var(--gold), var(--gold-lt), var(--gold));
     }
 
     .card-header {
-      padding: 2rem 2.5rem 1.5rem;
-      border-bottom: 1px solid var(--cream);
-      position: relative;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid #f0f0f0;
     }
 
-    .card-header .label {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 10px;
+    .card-header p {
+      font-size: 14px;
       font-weight: 500;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 0.4rem;
+      color: #1a1a1a;
     }
 
-    .card-header h1 {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.75rem;
-      font-weight: 600;
-      color: var(--ink);
-      line-height: 1.2;
+    .card-header span {
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 2px;
+      display: block;
     }
 
-    /* Avatar initiales */
-    .avatar {
-      position: absolute;
-      top: 1.75rem;
-      right: 2.5rem;
-      width: 48px;
-      height: 48px;
-      background: var(--cream);
-      border: 1px solid var(--border);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Playfair Display', serif;
-      font-size: 1.1rem;
-      color: var(--gold);
-      letter-spacing: 0.02em;
-    }
+    .card-body { padding: 1.5rem; }
 
-    .card-body {
-      padding: 2rem 2.5rem;
-    }
-
-    /* Notification */
-    #notification {
-      display: none;
-      padding: 0.75rem 1rem;
-      border-left: 3px solid;
-      font-size: 13px;
-      font-weight: 400;
-      margin-bottom: 1.5rem;
-      border-radius: 1px;
-      animation: slideIn 0.25s ease;
-    }
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateX(-6px); }
-      to   { opacity: 1; transform: translateX(0); }
-    }
-    .notif-success { background: #f0faf5; border-color: var(--success); color: var(--success); }
-    .notif-error   { background: #fdf0f0; border-color: var(--error);   color: var(--error); }
-
-    /* Champs */
-    .field { margin-bottom: 1.5rem; }
+    /* ── Champs ── */
+    .field { margin-bottom: 1.25rem; }
+    .field:last-of-type { margin-bottom: 0; }
 
     .field label {
       display: block;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 500;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 0.5rem;
+      color: #888;
+      margin-bottom: 6px;
     }
 
     .field input {
       width: 100%;
-      padding: 0.7rem 0.9rem;
-      font-family: 'DM Sans', sans-serif;
+      padding: 8px 12px;
+      font-family: inherit;
       font-size: 14px;
-      color: var(--ink);
-      background: var(--paper);
-      border: 1px solid var(--border);
-      border-radius: 1px;
+      color: #1a1a1a;
+      background: #f9f9f8;
+      border: 1px solid #e8e8e8;
+      border-radius: 8px;
       outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      transition: border-color .15s, background .15s;
     }
 
     .field input:focus {
-      border-color: var(--gold);
-      background: white;
-      box-shadow: 0 0 0 3px rgba(184,150,62,0.1);
+      border-color: #bbb;
+      background: #fff;
     }
 
-    .field input:hover:not(:focus) {
-      border-color: #b8b0a6;
+    /* ── Notifications ── */
+    .notif {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 1.25rem;
     }
 
-    /* Méta-infos */
-    .meta {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-      padding: 1rem;
-      background: var(--paper);
-      border: 1px solid var(--cream);
-      border-radius: 1px;
-      margin-bottom: 1.75rem;
-    }
+    .notif.success { background: #f0faf5; color: #2d6a4f; border: 1px solid #b7dfc9; }
+    .notif.error   { background: #fdf0f0; color: #7b2d2d; border: 1px solid #f0b8b8; }
 
-    .meta-item .meta-label {
-      font-size: 10px;
-      font-weight: 500;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 0.25rem;
-    }
-
-    .meta-item .meta-value {
-      font-size: 12px;
-      color: var(--ink);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Séparateur */
-    .divider {
-      height: 1px;
-      background: var(--cream);
-      margin: 0 -2.5rem 1.75rem;
-    }
-
-    /* Bouton */
+    /* ── Boutons ── */
     .btn-row {
       display: flex;
       justify-content: flex-end;
+      margin-top: 1.25rem;
     }
 
-    button[type="submit"] {
-      font-family: 'DM Sans', sans-serif;
+    .btn {
+      font-family: inherit;
       font-size: 13px;
       font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: white;
-      background: var(--ink);
+      padding: 8px 16px;
+      border-radius: 8px;
       border: none;
-      padding: 0.75rem 2rem;
       cursor: pointer;
-      border-radius: 1px;
-      position: relative;
-      overflow: hidden;
-      transition: background 0.2s, transform 0.1s;
+      transition: background .15s;
     }
 
-    button[type="submit"]::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, rgba(184,150,62,0.15) 0%, transparent 60%);
-      opacity: 0;
-      transition: opacity 0.2s;
-    }
+    .btn-primary { background: #1a1a1a; color: #fff; }
+    .btn-primary:hover { background: #333; }
+    .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
 
-    button[type="submit"]:hover {
-      background: #1e1c1a;
-    }
-    button[type="submit"]:hover::after { opacity: 1; }
-    button[type="submit"]:active { transform: scale(0.98); }
+    .btn-danger { background: #fff; color: #c0392b; border: 1px solid #f0c0c0; }
+    .btn-danger:hover { background: #fdf0f0; }
 
-    button[type="submit"]:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    /* Spinner dans le bouton */
     .spinner {
       display: inline-block;
       width: 11px; height: 11px;
-      border: 2px solid rgba(255,255,255,0.3);
-      border-top-color: white;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
       border-radius: 50%;
-      animation: spin 0.7s linear infinite;
+      animation: spin .7s linear infinite;
+      margin-right: 7px;
       vertical-align: middle;
-      margin-right: 6px;
     }
+
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Danger card ── */
+    .card.card-danger { border-color: #f5d0d0; }
+    .card.card-danger .card-header { border-bottom-color: #fae8e8; }
+    .card.card-danger .card-header p { color: #c0392b; }
+    .card-danger-text {
+      font-size: 13px;
+      color: #999;
+      line-height: 1.6;
+      margin-bottom: 1.25rem;
+    }
   </style>
 </head>
 <body>
 
-<div class="card">
-  <div class="card-header">
-    <div class="label">Paramètres</div>
-    <h1>Mon profil</h1>
-    <div class="avatar" id="avatarInitials">—</div>
-  </div>
+<div class="page">
 
-  <div class="card-body">
-    <div id="notification"></div>
+  <!-- Header identique au dashboard -->
+  <header class="header">
+    <a th:href="@{/}" href="/" class="logo">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/>
+        <rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      Kanban
+    </a>
 
-    <form id="profileForm">
-      <input type="hidden" id="userId" name="userId" th:value="${user.id}" value="42" />
+    <div class="user-menu">
+      <button class="user-btn" id="userBtn" type="button" aria-haspopup="true" aria-expanded="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+        </svg>
+        <span th:text="${connectedUser.userName}">Utilisateur</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </button>
 
-      <div class="field">
-        <label for="userName">Nom d'utilisateur</label>
-        <input type="text" id="userName" name="userName"
-               th:value="${user.userName}" value="jean.dupont"
-               autocomplete="username" required />
+      <div class="dropdown" id="dropdown" role="menu">
+        <a href="user/account" role="menuitem">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          </svg>
+          Mon compte
+        </a>
+        <hr>
+        <form method="POST" action="auth/logout" style="display: contents;">
+          <button type="submit" class="danger" role="menuitem">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            Déconnecter
+          </button>
+        </form>
       </div>
+    </div>
+  </header>
 
-      <div class="field">
-        <label for="email">Adresse email</label>
-        <input id="email" name="email"
-               th:value="${user.email}" value="jean.dupont@example.com"
-               autocomplete="email" required />
+  <!-- Contenu -->
+  <div class="content">
+    <a th:href="@{/}" href="/" class="back-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Retour au tableau de bord
+    </a>
+
+    <p class="section-title">Mon compte</p>
+
+    <!-- Informations personnelles -->
+    <div class="card">
+      <div class="card-header">
+        <p>Informations personnelles</p>
+        <span>Nom d'utilisateur et adresse email</span>
       </div>
-
-      <div class="divider"></div>
-
-      <div class="btn-row">
-        <button type="submit" id="submitBtn">Enregistrer</button>
+      <div class="card-body">
+        <div id="notif-profile" class="notif"></div>
+        <form id="profileForm">
+          <div class="field">
+            <label for="userName">Nom d'utilisateur</label>
+            <input type="text" id="userName" name="userName"
+                   th:value="${connectedUser.userName}" required />
+          </div>
+          <div class="field">
+            <label for="email">Adresse email</label>
+            <input type="email" id="email" name="email"
+                   th:value="${connectedUser.email}" required />
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="btn-profile">Enregistrer</button>
+          </div>
+        </form>
       </div>
-    </form>
+    </div>
+
+    <!-- Mot de passe -->
+    <div class="card">
+      <div class="card-header">
+        <p>Mot de passe</p>
+        <span>Modifier votre mot de passe de connexion</span>
+      </div>
+      <div class="card-body">
+        <div id="notif-password" class="notif"></div>
+        <form id="passwordForm">
+          <div class="field">
+            <label for="currentPassword">Mot de passe actuel</label>
+            <input type="password" id="currentPassword" name="currentPassword" required />
+          </div>
+          <div class="field">
+            <label for="newPassword">Nouveau mot de passe</label>
+            <input type="password" id="newPassword" name="newPassword" required />
+          </div>
+          <div class="field">
+            <label for="newPasswordConfirmation">Confirmer le nouveau mot de passe</label>
+            <input type="password" id="newPasswordConfirmation" name="newPasswordConfirmation" required />
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="btn-password">Mettre à jour</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Zone de danger -->
+    <div class="card card-danger">
+      <div class="card-header">
+        <p>Supprimer le compte</p>
+        <span>Action irréversible</span>
+      </div>
+      <div class="card-body">
+        <p class="card-danger-text">
+          Toutes vos données, tableaux et tâches seront définitivement supprimés. Cette action ne peut pas être annulée.
+        </p>
+        <form th:action="@{/user/delete-account}" method="POST"
+              onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.');">
+          <button type="submit" class="btn btn-danger">Supprimer mon compte</button>
+        </form>
+      </div>
+    </div>
+
   </div>
 </div>
 
 <script th:inline="javascript">
-  // Avatar initiales
-  const userNameInput = document.getElementById('userName');
-  const avatarEl = document.getElementById('avatarInitials');
+  var paths = {
+    profile:  /*[[@{/api/user/update-infos}]]*/ '/api/user/update-infos',
+    password: /*[[@{/api/user/change-password}]]*/ '/api/user/change-password'
+  };
 
-  function updateAvatar() {
-    const parts = userNameInput.value.trim().split(/[\s._-]+/).filter(Boolean);
-    if (parts.length >= 2) {
-      avatarEl.textContent = (parts[0][0] + parts[1][0]).toUpperCase();
-    } else if (parts.length === 1 && parts[0].length >= 2) {
-      avatarEl.textContent = parts[0].slice(0, 2).toUpperCase();
-    } else {
-      avatarEl.textContent = '—';
-    }
-  }
-  updateAvatar();
-  userNameInput.addEventListener('input', updateAvatar);
-
-  // Formulaire
-  const form        = document.getElementById('profileForm');
-  const notif       = document.getElementById('notification');
-  const submitBtn   = document.getElementById('submitBtn');
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<span class="spinner"></span>Envoi…';
-
-    const formData = {
-      userId:   document.getElementById('userId').value,
-      userName: userNameInput.value,
-      email:    document.getElementById('email').value
-    };
-
-    try {
-      const response = await fetch('/api/auth/update-infos', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
-      });
-
-      if (response.ok) {
-        const data = await response.json()
-        console.log(data)
-        showNotification('✓  Profil mis à jour avec succès.', 'notif-success');
-        updateAvatar();
-      } else {
-        const err = await response.json().catch(() => ({}));
-        showNotification('Erreur : ' + (err.error || 'Impossible de mettre à jour.'), 'notif-error');
-      }
-    } catch {
-      showNotification('Erreur réseau ou serveur.', 'notif-error');
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Enregistrer';
+  // Dropdown header
+  var btn = document.getElementById('userBtn');
+  var dd  = document.getElementById('dropdown');
+  btn.addEventListener('click', function() {
+    var open = dd.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', function(e) {
+    if (!btn.contains(e.target) && !dd.contains(e.target)) {
+      dd.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
     }
   });
 
-  function showNotification(message, cls) {
-    notif.textContent = message;
-    notif.className = cls;
-    notif.style.display = 'block';
-    clearTimeout(notif._timer);
-    notif._timer = setTimeout(() => { notif.style.display = 'none'; }, 5000);
+  // Notification helper
+  function notify(id, message, type) {
+    var el = document.getElementById(id);
+    el.textContent = message;
+    el.className = 'notif ' + type;
+    el.style.display = 'block';
+    setTimeout(function() { el.style.display = 'none'; }, 5000);
   }
+
+  // Profil
+  document.getElementById('profileForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    var btnEl = document.getElementById('btn-profile');
+    var orig  = btnEl.textContent;
+    btnEl.disabled = true;
+    btnEl.innerHTML = '<span class="spinner"></span>Envoi...';
+    try {
+      var resp = await fetch(paths.profile, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userName: document.getElementById('userName').value,
+          email:    document.getElementById('email').value
+        })
+      });
+      if (resp.ok) notify('notif-profile', 'Profil mis à jour.', 'success');
+      else {
+        var err = await resp.json().catch(function() { return { error: 'Erreur inconnue' }; });
+        notify('notif-profile', err.error, 'error');
+      }
+    } catch(ex) {
+      notify('notif-profile', 'Erreur réseau.', 'error');
+    } finally {
+      btnEl.disabled = false;
+      btnEl.textContent = orig;
+    }
+  });
+
+  // Mot de passe
+  document.getElementById('passwordForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    var newPwd  = document.getElementById('newPassword').value;
+    var confirm = document.getElementById('newPasswordConfirmation').value;
+    if (newPwd !== confirm) {
+      notify('notif-password', 'Les mots de passe ne correspondent pas.', 'error');
+      return;
+    }
+    var btnEl = document.getElementById('btn-password');
+    var orig  = btnEl.textContent;
+    btnEl.disabled = true;
+    btnEl.innerHTML = '<span class="spinner"></span>Mise à jour...';
+    try {
+      var resp = await fetch(paths.password, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentPassword: document.getElementById('currentPassword').value,
+          newPassword: newPwd,
+          newPasswordConfirmation: confirm
+        })
+      });
+      if (resp.ok) {
+        notify('notif-password', 'Mot de passe modifié.', 'success');
+        e.target.reset();
+      } else {
+        var err = await resp.json().catch(function() { return { error: 'Erreur inconnue' }; });
+        notify('notif-password', err.error, 'error');
+      }
+    } catch(ex) {
+      notify('notif-password', 'Erreur réseau.', 'error');
+    } finally {
+      btnEl.disabled = false;
+      btnEl.textContent = orig;
+    }
+  });
 </script>
+
 </body>
 </html>

@@ -1,14 +1,14 @@
 package fr.esgi.fx.kanban.domain.shared.valueobjects;
 
+import fr.esgi.fx.kanban.domain.shared.exceptions.TimeStampException;
+
 import java.time.LocalDateTime;
 
 public record TimeStamps(LocalDateTime createdAt, LocalDateTime updatedAt) {
 
     public TimeStamps {
         if (updatedAt.isBefore(createdAt)) {
-            throw new IllegalArgumentException(
-                    "updatedAt ne peut pas être antérieur à createdAt"
-            );
+            throw new TimeStampException.InvalidRange();
         }
     }
 

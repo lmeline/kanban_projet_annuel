@@ -13,6 +13,7 @@ public final class UserDeleteAccountCommandHandler implements CommandHandler<Use
 
     @Override
     public void handle(UserDeleteAccountCommand command) {
+        System.out.println("handler");
         try {
             repository.delete(command.userId());
         } catch (Exception e) {
