@@ -366,7 +366,7 @@
             .then(function(resp) { return resp.json(); })
             .then(function(data) {
               if (data.redirectUrl) {
-                switchTab("login")
+                window.location.href = contextPath + "auth?tab=login";
               } else if (data.errors) {
                 showFieldErrors('register', data.errors);
               } else if (data.error) {
