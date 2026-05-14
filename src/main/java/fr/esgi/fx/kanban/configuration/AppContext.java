@@ -7,7 +7,7 @@ import fr.esgi.fx.kanban.application.user.commands.userlogin.UserLoginCommandHan
 import fr.esgi.fx.kanban.application.user.commands.userregister.UserRegisterCommandHandler;
 import fr.esgi.fx.kanban.application.user.commands.userupdateinfos.UserUpdateInfosCommandHandler;
 
-import fr.esgi.fx.kanban.application.user.queries.retrieveuser.RetreiveUserQueryHandler;
+import fr.esgi.fx.kanban.application.user.queries.retrieveuser.RetrieveUserQueryHandler;
 import fr.esgi.fx.kanban.domain.user.ports.PasswordHasher;
 import fr.esgi.fx.kanban.infrastructure.shared.config.H2DatabaseConfig;
 import fr.esgi.fx.kanban.infrastructure.user.adapters.BcryptPasswordHasher;
@@ -46,7 +46,7 @@ public class AppContext implements ServletContextListener {
                 new UserDeleteAccountCommandHandler(userWriteRepository),
 
                 // Queries
-                new RetreiveUserQueryHandler(userQueryRepository)
+                new RetrieveUserQueryHandler(userQueryRepository)
             ));
             System.out.println("✅ User Context OK");
 

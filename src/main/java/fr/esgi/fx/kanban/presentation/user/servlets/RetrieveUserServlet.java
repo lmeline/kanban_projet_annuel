@@ -1,7 +1,7 @@
 package fr.esgi.fx.kanban.presentation.user.servlets;
 
-import fr.esgi.fx.kanban.application.user.queries.retrieveuser.RetreiveUserQuery;
-import fr.esgi.fx.kanban.application.user.queries.retrieveuser.RetreiveUserQueryHandler;
+import fr.esgi.fx.kanban.application.user.queries.retrieveuser.RetrieveUserQuery;
+import fr.esgi.fx.kanban.application.user.queries.retrieveuser.RetrieveUserQueryHandler;
 import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
 import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
@@ -17,13 +17,13 @@ import java.util.Map;
 
 @WebServlet(name = "RetrieveUserServlet", value = "/user/account")
 public class RetrieveUserServlet extends BaseHtmlServlet {
-    RetreiveUserQueryHandler handler;
+    RetrieveUserQueryHandler handler;
 
     @Override
     public void init(ServletConfig config) throws ServletException {
         super.init(config);
-        handler = (RetreiveUserQueryHandler)
-                getServletContext().getAttribute(RetreiveUserQueryHandler.class.getSimpleName());
+        handler = (RetrieveUserQueryHandler)
+                getServletContext().getAttribute(RetrieveUserQueryHandler.class.getSimpleName());
         System.out.println("RetrieveUserServlet init - handler=" + handler + " templateEngine=" + templateEngine);
     }
 
@@ -32,7 +32,7 @@ public class RetrieveUserServlet extends BaseHtmlServlet {
         System.out.println("coucou");
         UserSummary user = getConnectedUser(req);
 
-        RetreiveUserQuery query = new RetreiveUserQuery(UserId.fromLong(user.id()));
+        RetrieveUserQuery query = new RetrieveUserQuery(UserId.fromLong(user.id()));
 
         UserReadModel userReadModel = handler.handle(query);
 

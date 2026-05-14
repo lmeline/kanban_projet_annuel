@@ -19,7 +19,7 @@ public class H2UserQueryRepository implements UserQueryRepository {
     }
 
     @Override
-    public Optional<UserReadModel> retreiveUser(UserId id) {
+    public Optional<UserReadModel> retrieveUser(UserId id) {
         try {
             return database.queryOne(
                     "SELECT * FROM v_user_details WHERE id = ?",
