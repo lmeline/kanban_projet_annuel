@@ -15,6 +15,8 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
+import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationException;
+
 @WebServlet(name = "UserUpdateInfosServlet", value = "/api/user/update-infos")
 public class UserUpdateInfosServlet extends BaseApiServlet {
     UserUpdateInfosCommandHandler userUpdateInfosCommandHandler;
@@ -34,6 +36,11 @@ public class UserUpdateInfosServlet extends BaseApiServlet {
 
         UserUpdateInfosRequest request = parseBody(req, UserUpdateInfosRequest.class);
 
+        var errors = request.validate();
+        if (!errors.isEmpty()) {
+            throw new RequestValidationException(errors);
+        }
+
         UserSummary updatedUser = userUpdateInfosCommandHandler.handle(request.toCommand(user.id()));
         sessionStore(req).save(updatedUser);
 
@@ -44,10 +51,8 @@ public class UserUpdateInfosServlet extends BaseApiServlet {
     protected void handleException(HttpServletResponse resp, Exception e) {
         e.printStackTrace();
         switch (e) {
-            case EmailException ex
-                    -> sendError(resp, 400, ex.getMessage());
-            case UserNameException ex
-                    -> sendError(resp, 400, ex.getMessage());
+            case RequestValidationException ex
+                    -> super.handleException(resp, e);
             case UserException.NotFound ex
                     -> sendError(resp, 404, ex.getMessage());
             case UserException.UserNameAlreadyTaken ex

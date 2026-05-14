@@ -20,7 +20,7 @@
       padding: 2rem;
     }
 
-    /* ── Header (identique au dashboard) ── */
+    /* ── Header ── */
     .header {
       display: flex;
       align-items: center;
@@ -112,7 +112,7 @@
 
     .dropdown .danger { color: #c0392b; }
 
-    /* ── Layout contenu ── */
+    /* ── Layout ── */
     .content {
       display: flex;
       flex-direction: column;
@@ -199,7 +199,16 @@
       background: #fff;
     }
 
-    /* ── Notifications ── */
+    .field input.has-error { border-color: #fca5a5; }
+
+    .field-error {
+      display: none;
+      font-size: 12px;
+      color: #dc2626;
+      margin-top: 4px;
+    }
+
+    /* ── Notifications génériques ── */
     .notif {
       display: none;
       padding: 10px 12px;
@@ -253,6 +262,7 @@
     .card.card-danger { border-color: #f5d0d0; }
     .card.card-danger .card-header { border-bottom-color: #fae8e8; }
     .card.card-danger .card-header p { color: #c0392b; }
+
     .card-danger-text {
       font-size: 13px;
       color: #999;
@@ -265,7 +275,6 @@
 
 <div class="page">
 
-  <!-- Header identique au dashboard -->
   <header class="header">
     <a th:href="@{/}" href="/" class="logo">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -290,7 +299,7 @@
       </button>
 
       <div class="dropdown" id="dropdown" role="menu">
-        <a href="user/account" role="menuitem">
+        <a th:href="@{/user/account}" href="/user/account" role="menuitem">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="8" r="4"/>
             <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
@@ -298,7 +307,7 @@
           Mon compte
         </a>
         <hr>
-        <form method="POST" action="auth/logout" style="display: contents;">
+        <form th:action="@{/auth/logout}" action="/auth/logout" method="POST" style="display: contents;">
           <button type="submit" class="danger" role="menuitem">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
@@ -312,7 +321,6 @@
     </div>
   </header>
 
-  <!-- Contenu -->
   <div class="content">
     <a th:href="@{/}" href="/" class="back-link">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -336,11 +344,13 @@
             <label for="userName">Nom d'utilisateur</label>
             <input type="text" id="userName" name="userName"
                    th:value="${connectedUser.userName}" required />
+            <span class="field-error" id="err-profile-userName"></span>
           </div>
           <div class="field">
             <label for="email">Adresse email</label>
             <input type="email" id="email" name="email"
                    th:value="${connectedUser.email}" required />
+            <span class="field-error" id="err-profile-email"></span>
           </div>
           <div class="btn-row">
             <button type="submit" class="btn btn-primary" id="btn-profile">Enregistrer</button>
@@ -361,14 +371,17 @@
           <div class="field">
             <label for="currentPassword">Mot de passe actuel</label>
             <input type="password" id="currentPassword" name="currentPassword" required />
+            <span class="field-error" id="err-password-currentPassword"></span>
           </div>
           <div class="field">
             <label for="newPassword">Nouveau mot de passe</label>
             <input type="password" id="newPassword" name="newPassword" required />
+            <span class="field-error" id="err-password-newPassword"></span>
           </div>
           <div class="field">
             <label for="newPasswordConfirmation">Confirmer le nouveau mot de passe</label>
             <input type="password" id="newPasswordConfirmation" name="newPasswordConfirmation" required />
+            <span class="field-error" id="err-password-newPasswordConfirmation"></span>
           </div>
           <div class="btn-row">
             <button type="submit" class="btn btn-primary" id="btn-password">Mettre à jour</button>
@@ -387,7 +400,7 @@
         <p class="card-danger-text">
           Toutes vos données, tableaux et tâches seront définitivement supprimés. Cette action ne peut pas être annulée.
         </p>
-        <form th:action="@{/user/delete-account}" method="POST"
+        <form th:action="@{/user/delete-account}" action="/user/delete-account" method="POST"
               onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.');">
           <button type="submit" class="btn btn-danger">Supprimer mon compte</button>
         </form>
@@ -403,7 +416,7 @@
     password: /*[[@{/api/user/change-password}]]*/ '/api/user/change-password'
   };
 
-  // Dropdown header
+  // ── Dropdown ──
   var btn = document.getElementById('userBtn');
   var dd  = document.getElementById('dropdown');
   btn.addEventListener('click', function() {
@@ -417,7 +430,30 @@
     }
   });
 
-  // Notification helper
+  // ── Helpers erreurs par champ ──
+  // prefix = 'profile' | 'password', errors = { fieldName: 'message', ... }
+  function showFieldErrors(prefix, errors) {
+    Object.keys(errors).forEach(function(key) {
+      var span  = document.getElementById('err-' + prefix + '-' + key);
+      var input = span ? span.closest('.field').querySelector('input') : null;
+      if (span) {
+        span.textContent = errors[key];
+        span.style.display = 'block';
+      }
+      if (input) input.classList.add('has-error');
+    });
+  }
+
+  function clearFieldErrors(prefix) {
+    document.querySelectorAll('[id^="err-' + prefix + '-"]').forEach(function(span) {
+      span.style.display = 'none';
+      span.textContent = '';
+      var input = span.closest('.field').querySelector('input');
+      if (input) input.classList.remove('has-error');
+    });
+  }
+
+  // ── Notification générique (succès ou erreur non liée à un champ) ──
   function notify(id, message, type) {
     var el = document.getElementById(id);
     el.textContent = message;
@@ -426,13 +462,21 @@
     setTimeout(function() { el.style.display = 'none'; }, 5000);
   }
 
-  // Profil
+  // ── Helper bouton loading ──
+  function setLoading(btnId, loading, originalText) {
+    var el = document.getElementById(btnId);
+    el.disabled = loading;
+    el.innerHTML = loading
+            ? '<span class="spinner"></span>Envoi...'
+            : originalText;
+  }
+
+  // ── Profil ──
   document.getElementById('profileForm').addEventListener('submit', async function(e) {
     e.preventDefault();
-    var btnEl = document.getElementById('btn-profile');
-    var orig  = btnEl.textContent;
-    btnEl.disabled = true;
-    btnEl.innerHTML = '<span class="spinner"></span>Envoi...';
+    clearFieldErrors('profile');
+    setLoading('btn-profile', true);
+
     try {
       var resp = await fetch(paths.profile, {
         method: 'POST',
@@ -442,54 +486,58 @@
           email:    document.getElementById('email').value
         })
       });
-      if (resp.ok) notify('notif-profile', 'Profil mis à jour.', 'success');
-      else {
-        var err = await resp.json().catch(function() { return { error: 'Erreur inconnue' }; });
-        notify('notif-profile', err.error, 'error');
+      var data = await resp.json().catch(function() { return {}; });
+      if (resp.ok) {
+        notify('notif-profile', 'Profil mis à jour.', 'success');
+      } else if (data.errors) {
+        showFieldErrors('profile', data.errors);
+      } else {
+        notify('notif-profile', data.error || 'Erreur inconnue.', 'error');
       }
     } catch(ex) {
       notify('notif-profile', 'Erreur réseau.', 'error');
     } finally {
-      btnEl.disabled = false;
-      btnEl.textContent = orig;
+      setLoading('btn-profile', false, 'Enregistrer');
     }
   });
 
-  // Mot de passe
+  // ── Mot de passe ──
   document.getElementById('passwordForm').addEventListener('submit', async function(e) {
     e.preventDefault();
+    clearFieldErrors('password');
+
     var newPwd  = document.getElementById('newPassword').value;
     var confirm = document.getElementById('newPasswordConfirmation').value;
     if (newPwd !== confirm) {
-      notify('notif-password', 'Les mots de passe ne correspondent pas.', 'error');
+      showFieldErrors('password', { newPasswordConfirmation: 'Les mots de passe ne correspondent pas.' });
       return;
     }
-    var btnEl = document.getElementById('btn-password');
-    var orig  = btnEl.textContent;
-    btnEl.disabled = true;
-    btnEl.innerHTML = '<span class="spinner"></span>Mise à jour...';
+
+    setLoading('btn-password', true);
+
     try {
       var resp = await fetch(paths.password, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          currentPassword: document.getElementById('currentPassword').value,
-          newPassword: newPwd,
+          currentPassword:         document.getElementById('currentPassword').value,
+          newPassword:             newPwd,
           newPasswordConfirmation: confirm
         })
       });
+      var data = await resp.json().catch(function() { return {}; });
       if (resp.ok) {
         notify('notif-password', 'Mot de passe modifié.', 'success');
         e.target.reset();
+      } else if (data.errors) {
+        showFieldErrors('password', data.errors);
       } else {
-        var err = await resp.json().catch(function() { return { error: 'Erreur inconnue' }; });
-        notify('notif-password', err.error, 'error');
+        notify('notif-password', data.error || 'Erreur inconnue.', 'error');
       }
     } catch(ex) {
       notify('notif-password', 'Erreur réseau.', 'error');
     } finally {
-      btnEl.disabled = false;
-      btnEl.textContent = orig;
+      setLoading('btn-password', false, 'Mettre à jour');
     }
   });
 </script>

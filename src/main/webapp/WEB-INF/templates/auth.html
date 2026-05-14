@@ -5,146 +5,382 @@
   <meta charset="UTF-8">
   <title>Kanban — Authentification</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-    input { padding: 8px 12px; font-size: 14px; width: 100%; border: 0.5px solid #ccc; border-radius: 8px; outline: none; }
-    input:focus { border-color: #999; }
-    .btn-primary { padding: 9px; font-size: 14px; font-weight: 500; background: #1a1a1a; color: white; border: none; border-radius: 8px; cursor: pointer; width: 100%; margin-top: 0.5rem; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      background: #f5f5f3;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: white;
+      border: 1px solid #e8e8e8;
+      border-radius: 12px;
+      padding: 2rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: #f5f5f3;
+      border-radius: 8px;
+      padding: 4px;
+      margin-bottom: 2rem;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      background: transparent;
+      color: #888;
+      transition: background .15s, color .15s;
+    }
+
+    .tab.active {
+      background: white;
+      color: #1a1a1a;
+    }
+
+    /* Form header */
+    .form-title {
+      font-size: 20px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .form-subtitle {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 1.75rem;
+    }
+
+    /* Fields */
+    .fields {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #555;
+    }
+
+    .field input {
+      padding: 8px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      width: 100%;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color .15s;
+      background: #fafafa;
+    }
+
+    .field input:focus {
+      border-color: #bbb;
+      background: white;
+    }
+
+    .field input.has-error {
+      border-color: #fca5a5;
+      background: #fff;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    .field-error {
+      font-size: 12px;
+      color: #dc2626;
+      display: none;
+    }
+
+    /* Error box (erreurs génériques non liées à un champ) */
+    .error-box {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 1.25rem;
+      font-size: 13px;
+      color: #dc2626;
+    }
+
+    /* Submit */
+    .btn-primary {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 9px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: inherit;
+      background: #1a1a1a;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .15s;
+    }
+
     .btn-primary:hover { background: #333; }
+    .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+
+    .spinner {
+      display: inline-block;
+      width: 11px; height: 11px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin-right: 7px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
-<body style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem 0; background: #f5f5f3;">
+<body>
 
-<div style="width: 100%; max-width: 400px; background: white; border: 0.5px solid #e0e0e0; border-radius: 12px; padding: 2rem;">
+<div class="card">
 
-  <div style="display: flex; gap: 4px; background: #f5f5f3; border-radius: 8px; padding: 4px; margin-bottom: 2rem;">
-    <button id="tab-login" onclick="switchTab('login')" style="flex: 1; padding: 7px; font-size: 13px; font-weight: 500; border-radius: 6px; border: none; cursor: pointer; background: white; color: #1a1a1a;">
-      Se connecter
-    </button>
-    <button id="tab-register" onclick="switchTab('register')" style="flex: 1; padding: 7px; font-size: 13px; font-weight: 500; border-radius: 6px; border: none; cursor: pointer; background: transparent; color: #666;">
-      S'inscrire
-    </button>
+  <div class="tabs">
+    <button class="tab active" id="tab-login" onclick="switchTab('login')">Se connecter</button>
+    <button class="tab"        id="tab-register" onclick="switchTab('register')">S'inscrire</button>
   </div>
 
-  <div id="error-box" style="display: none; background: #fef2f2; border: 0.5px solid #fca5a5; border-radius: 8px; padding: 10px 14px; margin-bottom: 1.25rem;">
-    <p id="error-message" style="font-size: 13px; color: #dc2626; margin: 0;"></p>
-  </div>
-
+  <!-- ── Connexion ── -->
   <div id="form-login">
-    <div style="margin-bottom: 1.5rem;">
-      <h1 style="font-size: 20px; font-weight: 500; margin: 0 0 4px;">Connexion</h1>
-      <p style="font-size: 14px; color: #666; margin: 0;">Accédez à vos tableaux Kanban</p>
-    </div>
-    <div style="display: flex; flex-direction: column; gap: 1rem;">
-      <div style="display: flex; flex-direction: column; gap: 6px;">
-        <label style="font-size: 13px; font-weight: 500; color: #555;">Pseudo</label>
-        <input type="text" id="login-username" placeholder="votre_pseudo" />
+    <p class="form-title">Connexion</p>
+    <p class="form-subtitle">Accédez à vos tableaux Kanban</p>
+
+    <div id="error-login" class="error-box"></div>
+
+    <div class="fields">
+      <div class="field">
+        <label for="login-username">Pseudo</label>
+        <input type="text" id="login-username" placeholder="votre_pseudo" autocomplete="username" />
+        <span class="field-error" id="err-login-username"></span>
       </div>
-      <div style="display: flex; flex-direction: column; gap: 6px;">
-        <label style="font-size: 13px; font-weight: 500; color: #555;">Mot de passe</label>
-        <input type="password" id="login-password" placeholder="••••••••" />
+      <div class="field">
+        <label for="login-password">Mot de passe</label>
+        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" />
+        <span class="field-error" id="err-login-password"></span>
       </div>
-      <button class="btn-primary" onclick="submitLogin()">Se connecter</button>
+      <button class="btn-primary" id="btn-login" onclick="submitLogin()">Se connecter</button>
     </div>
   </div>
 
+  <!-- ── Inscription ── -->
   <div id="form-register" style="display: none;">
-    <div style="margin-bottom: 1.5rem;">
-      <h1 style="font-size: 20px; font-weight: 500; margin: 0 0 4px;">Créer un compte</h1>
-      <p style="font-size: 14px; color: #666; margin: 0;">Rejoignez Kanban et organisez vos projets</p>
-    </div>
-    <div style="display: flex; flex-direction: column; gap: 1rem;">
-      <div style="display: flex; flex-direction: column; gap: 6px;">
-        <label style="font-size: 13px; font-weight: 500; color: #555;">Pseudo</label>
-        <input type="text" id="register-username" placeholder="jean_dupont" />
+    <p class="form-title">Créer un compte</p>
+    <p class="form-subtitle">Rejoignez Kanban et organisez vos projets</p>
+
+    <div id="error-register" class="error-box"></div>
+
+    <div class="fields">
+      <div class="field">
+        <label for="register-username">Pseudo</label>
+        <input type="text" id="register-username" placeholder="jean_dupont" autocomplete="username" />
+        <span class="field-error" id="err-register-username"></span>
       </div>
-      <div style="display: flex; flex-direction: column; gap: 6px;">
-        <label style="font-size: 13px; font-weight: 500; color: #555;">Email</label>
-        <input type="email" id="register-email" placeholder="jean@exemple.fr" />
+      <div class="field">
+        <label for="register-email">Email</label>
+        <input type="email" id="register-email" placeholder="jean@exemple.fr" autocomplete="email" />
+        <span class="field-error" id="err-register-email"></span>
       </div>
-      <div style="display: flex; flex-direction: column; gap: 6px;">
-        <label style="font-size: 13px; font-weight: 500; color: #555;">Mot de passe</label>
-        <input type="password" id="register-password" placeholder="••••••••" />
-        <p style="font-size: 12px; color: #999;">8 caractères minimum</p>
+      <div class="field">
+        <label for="register-password">Mot de passe</label>
+        <input type="password" id="register-password" placeholder="••••••••" autocomplete="new-password" />
+        <span class="field-hint">8 caractères minimum</span>
+        <span class="field-error" id="err-register-password"></span>
       </div>
-      <div style="display: flex; flex-direction: column; gap: 6px;">
-        <label style="font-size: 13px; font-weight: 500; color: #555;">Confirmer le mot de passe</label>
-        <input type="password" id="register-confirm" placeholder="••••••••" />
+      <div class="field">
+        <label for="register-confirm">Confirmer le mot de passe</label>
+        <input type="password" id="register-confirm" placeholder="••••••••" autocomplete="new-password" />
+        <span class="field-error" id="err-register-passwordConfirmation"></span>
       </div>
-      <button class="btn-primary" onclick="submitRegister()">Créer mon compte</button>
+      <button class="btn-primary" id="btn-register" onclick="submitRegister()">Créer mon compte</button>
     </div>
   </div>
 
 </div>
 
 <script th:inline="javascript">
-  const contextPath ='http://localhost:8080/kanban_war_exploded';
+  var contextPath = /*[[@{/}]]*/ 'http://localhost:8080/kanban_war_exploded';
 
+  // ── Tab switch ──
   function switchTab(tab) {
-    const isLogin = tab === 'login';
-    document.getElementById('form-login').style.display = isLogin ? 'block' : 'none';
-    document.getElementById('form-register').style.display = isLogin ? 'none' : 'block';
-    document.getElementById('tab-login').style.background = isLogin ? 'white' : 'transparent';
-    document.getElementById('tab-login').style.color = isLogin ? '#1a1a1a' : '#666';
-    document.getElementById('tab-register').style.background = isLogin ? 'transparent' : 'white';
-    document.getElementById('tab-register').style.color = isLogin ? '#666' : '#1a1a1a';
-    hideError();
+    var isLogin = tab === 'login';
+    document.getElementById('form-login').style.display    = isLogin ? 'block' : 'none';
+    document.getElementById('form-register').style.display = isLogin ? 'none'  : 'block';
+    document.getElementById('tab-login').classList.toggle('active', isLogin);
+    document.getElementById('tab-register').classList.toggle('active', !isLogin);
+    clearAll();
   }
 
-  function showError(message) {
-    document.getElementById('error-message').textContent = message;
-    document.getElementById('error-box').style.display = 'block';
+  // ── Erreur générique (ex: 409 email déjà pris) ──
+  function showGenericError(formId, message) {
+    var box = document.getElementById('error-' + formId);
+    box.textContent = message;
+    box.style.display = 'block';
   }
 
-  function hideError() {
-    document.getElementById('error-box').style.display = 'none';
+  function hideGenericError(formId) {
+    var box = document.getElementById('error-' + formId);
+    box.style.display = 'none';
+    box.textContent = '';
   }
 
+  // ── Erreurs par champ ──
+  // prefix = 'login' | 'register', errors = { username: '...', password: '...' }
+  function showFieldErrors(prefix, errors) {
+    Object.keys(errors).forEach(function(key) {
+      var span  = document.getElementById('err-' + prefix + '-' + key);
+      var input = span ? span.closest('.field').querySelector('input') : null;
+      if (span) {
+        span.textContent = errors[key];
+        span.style.display = 'block';
+      }
+      if (input) input.classList.add('has-error');
+    });
+  }
+
+  function clearFieldErrors(prefix) {
+    document.querySelectorAll('[id^="err-' + prefix + '-"]').forEach(function(span) {
+      span.style.display = 'none';
+      span.textContent = '';
+      var input = span.closest('.field').querySelector('input');
+      if (input) input.classList.remove('has-error');
+    });
+  }
+
+  function clearAll() {
+    clearFieldErrors('login');
+    clearFieldErrors('register');
+    hideGenericError('login');
+    hideGenericError('register');
+  }
+
+  // ── Helpers bouton loading ──
+  function setLoading(btnId, loading, originalText) {
+    var btn = document.getElementById(btnId);
+    btn.disabled = loading;
+    btn.innerHTML = loading
+            ? '<span class="spinner"></span>Chargement...'
+            : originalText;
+  }
+
+  // ── Login ──
   function submitLogin() {
-    const username = document.getElementById('login-username').value;
-    const password = document.getElementById('login-password').value;
-    if (!username || !password) { showError('Veuillez remplir tous les champs'); return; }
+    clearFieldErrors('login');
+    hideGenericError('login');
 
-    fetch(contextPath + '/api/auth/login', {
+    var username = document.getElementById('login-username').value.trim();
+    var password = document.getElementById('login-password').value;
+
+    if (!username || !password) {
+      showGenericError('login', 'Veuillez remplir tous les champs.');
+      return;
+    }
+
+    setLoading('btn-login', true);
+
+    fetch(contextPath + 'api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password })
+      body: JSON.stringify({ username: username, password: password })
     })
-            .then(resp => resp.json())
-            .then(data => {
-              console.log(data)
-              if (data.redirectUrl) window.location.href = contextPath + data.redirectUrl;
-              else showError(data.error);
+            .then(function(resp) { return resp.json(); })
+            .then(function(data) {
+              if (data.redirectUrl) {
+                window.location.href = contextPath + data.redirectUrl;
+              } else if (data.errors) {
+                showFieldErrors('login', data.errors);
+              } else if (data.error) {
+                showGenericError('login', data.error);
+              }
             })
-            .catch((reason) => {
-              console.log(reason)
-              showError('Une erreur est survenue')
+            .catch(function() {
+              showGenericError('login', 'Une erreur est survenue, veuillez réessayer.');
+            })
+            .finally(function() {
+              setLoading('btn-login', false, 'Se connecter');
             });
   }
 
+  // ── Register ──
   function submitRegister() {
-    const username = document.getElementById('register-username').value;
-    const email = document.getElementById('register-email').value;
-    const password = document.getElementById('register-password').value;
-    const confirm = document.getElementById('register-confirm').value;
+    clearFieldErrors('register');
+    hideGenericError('register');
 
-    if (!username || !email || !password || !confirm) { showError('Veuillez remplir tous les champs'); return; }
-    if (password !== confirm) { showError('Les mots de passe ne correspondent pas'); return; }
-    if (password.length < 8) { showError('Le mot de passe doit contenir au moins 8 caractères'); return; }
+    var username = document.getElementById('register-username').value.trim();
+    var email    = document.getElementById('register-email').value.trim();
+    var password = document.getElementById('register-password').value;
+    var confirm  = document.getElementById('register-confirm').value;
 
-    fetch(contextPath + '/api/auth/register', {
+    if (!username || !email || !password || !confirm) {
+      showGenericError('register', 'Veuillez remplir tous les champs.');
+      return;
+    }
+
+    setLoading('btn-register', true);
+
+    fetch(contextPath + 'api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, email, password, passwordConfirmation: confirm })
+      body: JSON.stringify({
+        username: username,
+        email: email,
+        password: password,
+        passwordConfirmation: confirm
+      })
     })
-            .then(resp => resp.json())
-            .then(data => {
-              if (data.redirectUrl) window.location.href = contextPath + data.redirectUrl;
-              else showError(data.error);
+            .then(function(resp) { return resp.json(); })
+            .then(function(data) {
+              if (data.redirectUrl) {
+                window.location.href = contextPath + data.redirectUrl;
+              } else if (data.errors) {
+                showFieldErrors('register', data.errors);
+              } else if (data.error) {
+                showGenericError('register', data.error);
+              }
             })
-            .catch(() => showError('Une erreur est survenue'));
+            .catch(function() {
+              showGenericError('register', 'Une erreur est survenue, veuillez réessayer.');
+            })
+            .finally(function() {
+              setLoading('btn-register', false, 'Créer mon compte');
+            });
   }
 
-  const params = new URLSearchParams(window.location.search);
+  // ── Tab initial via query param ──
+  var params = new URLSearchParams(window.location.search);
   if (params.get('tab') === 'register') switchTab('register');
 </script>
 

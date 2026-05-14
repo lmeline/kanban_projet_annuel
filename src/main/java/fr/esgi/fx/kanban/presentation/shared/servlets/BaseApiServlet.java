@@ -2,8 +2,7 @@ package fr.esgi.fx.kanban.presentation.shared.servlets;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import fr.esgi.fx.kanban.presentation.shared.exceptions.ValidationException;
-import fr.esgi.fx.kanban.presentation.user.exceptions.UserValidationException;
+import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -82,6 +81,14 @@ public abstract class BaseApiServlet extends BaseServlet {
         sendJson(resp, Map.of("error", message != null ? message : "Erreur interne"));
     }
 
+    protected void sendErrors(HttpServletResponse resp, int status, Map<String, String> errors) {
+        resp.setStatus(status);
+        sendJson(resp, Map.of(
+                "error", "Erreur de validation",
+                "errors", errors
+        ));
+    }
+
     protected void sendSuccess(HttpServletResponse resp, int status) {
         resp.setStatus(status);
     }
@@ -92,7 +99,7 @@ public abstract class BaseApiServlet extends BaseServlet {
             return objectMapper.readValue(body, clazz);
         } catch (Exception e) {
             e.printStackTrace();
-            throw new ValidationException(e.getMessage());
+            throw new RequestValidationException("Format de la requête invalide (JSON malformé)");
         }
 
     }
@@ -104,7 +111,13 @@ public abstract class BaseApiServlet extends BaseServlet {
     }
 
     protected void handleException(HttpServletResponse resp, Exception e) {
-        if (Objects.requireNonNull(e) instanceof JsonProcessingException ex) {
+        if (e instanceof RequestValidationException ex) {
+            if (ex.hasFieldErrors()) {
+                sendErrors(resp, 400, ex.getErrors());
+            } else {
+                sendError(resp, 400, ex.getMessage());
+            }
+        } else if (Objects.requireNonNull(e) instanceof JsonProcessingException ex) {
             sendError(resp, 400, ex.getOriginalMessage());
         } else {
             sendError(resp, 500, "Erreur interne");
