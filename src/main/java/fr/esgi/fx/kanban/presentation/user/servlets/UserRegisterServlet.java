@@ -1,10 +1,7 @@
 package fr.esgi.fx.kanban.presentation.user.servlets;
 
-import fr.esgi.fx.kanban.application.user.commands.userregister.UserRegisterCommandHandler;
-import fr.esgi.fx.kanban.domain.user.exceptions.EmailException;
-import fr.esgi.fx.kanban.domain.user.exceptions.PasswordException;
+import fr.esgi.fx.kanban.application.user.commands.UserRegisterCommandHandler;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
-import fr.esgi.fx.kanban.domain.user.exceptions.UserNameException;
 import fr.esgi.fx.kanban.presentation.shared.servlets.BaseApiServlet;
 import fr.esgi.fx.kanban.presentation.user.requests.UserRegisterRequest;
 import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationException;

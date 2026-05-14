@@ -1,7 +1,7 @@
 package fr.esgi.fx.kanban.presentation.user.servlets;
 
-import fr.esgi.fx.kanban.application.user.commands.userdeleteaccount.UserDeleteAccountCommand;
-import fr.esgi.fx.kanban.application.user.commands.userdeleteaccount.UserDeleteAccountCommandHandler;
+import fr.esgi.fx.kanban.application.user.commands.UserDeleteAccountCommand;
+import fr.esgi.fx.kanban.application.user.commands.UserDeleteAccountCommandHandler;
 import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
@@ -13,8 +13,6 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
-import java.io.IOException;
 
 @WebServlet(name = "UserDeleteAccountServlet", value = "/user/delete-account")
 public class UserDeleteAccountServlet extends BaseHtmlServlet {

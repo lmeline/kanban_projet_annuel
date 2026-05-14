@@ -1,10 +1,8 @@
 package fr.esgi.fx.kanban.presentation.user.servlets;
 
-import fr.esgi.fx.kanban.application.user.commands.userupdateinfos.UserUpdateInfosCommandHandler;
+import fr.esgi.fx.kanban.application.user.commands.UserUpdateInfosCommandHandler;
 import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
-import fr.esgi.fx.kanban.domain.user.exceptions.EmailException;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
-import fr.esgi.fx.kanban.domain.user.exceptions.UserNameException;
 import fr.esgi.fx.kanban.presentation.shared.servlets.BaseApiServlet;
 import fr.esgi.fx.kanban.presentation.user.requests.UserUpdateInfosRequest;
 import jakarta.servlet.ServletConfig;
@@ -12,8 +10,6 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
-import java.io.IOException;
 
 import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationException;
 

@@ -1,12 +1,12 @@
 package fr.esgi.fx.kanban.presentation.user.requests;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import fr.esgi.fx.kanban.application.user.commands.userlogin.UserLoginCommand;
+import fr.esgi.fx.kanban.application.user.commands.UserLoginCommand;
 import fr.esgi.fx.kanban.domain.user.valueobjects.PlainPassword;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserName;
 import fr.esgi.fx.kanban.domain.user.exceptions.PasswordException;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserNameException;
-import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationException;
+
 import java.util.HashMap;
 import java.util.Map;
 

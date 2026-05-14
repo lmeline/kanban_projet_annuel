@@ -1,4 +1,4 @@
-package fr.esgi.fx.kanban.infrastructure.user.repositories.queryrepository;
+package fr.esgi.fx.kanban.infrastructure.user.persistence;
 
 import fr.esgi.fx.kanban.application.user.ports.UserQueryRepository;
 import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
@@ -38,15 +38,7 @@ public class H2UserQueryRepository implements UserQueryRepository {
         try {
             return database.queryOne(
                     "SELECT * FROM v_user_details WHERE id = ?",
-                    (rs) -> {
-                        return new UserReadModel(
-                                rs.getLong("id"),
-                                rs.getString("username"),
-                                rs.getString("email"),
-                                rs.getString("created_at"),
-                                rs.getString("last_modified_at")
-                        );
-                    },
+                    UserRowMapper::toReadModel,
                     id.value()
             );
         } catch (DatabaseException e) {

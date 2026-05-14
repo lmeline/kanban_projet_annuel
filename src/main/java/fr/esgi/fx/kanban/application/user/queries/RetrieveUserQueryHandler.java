@@ -1,4 +1,4 @@
-package fr.esgi.fx.kanban.application.user.queries.retrieveuser;
+package fr.esgi.fx.kanban.application.user.queries;
 
 import fr.esgi.fx.kanban.application.shared.queries.QueryHandler;
 import fr.esgi.fx.kanban.application.user.ports.UserQueryRepository;

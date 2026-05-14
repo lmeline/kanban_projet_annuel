@@ -9,21 +9,29 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
+/**
+ * Base Servlet providing common utilities for session management, security, and navigation.
+ */
 public abstract class BaseServlet extends HttpServlet {
 
+    /**
+     * Key used to store the user summary in the Request scope (after authentication filter).
+     */
+    public static final String CONNECTED_USER_ATTR = "connectedUser";
+
+    /**
+     * Returns a session store instance for the current request.
+     * Encapsulates the choice of implementation (currently HttpSession).
+     */
     protected SessionStore sessionStore(HttpServletRequest request) {
         return new HttpSessionStore(request);
     }
 
+    /**
+     * Retrieves the user injected by the AuthMiddleware from the request attributes.
+     * Preferred over direct session access for consistent security checks.
+     */
     protected UserSummary getConnectedUser(HttpServletRequest request) {
-        return (UserSummary) request.getAttribute("connectedUser");
-    }
-
-    protected void redirect(HttpServletResponse resp, String url) {
-        try {
-            resp.sendRedirect(url);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        return (UserSummary) request.getAttribute(CONNECTED_USER_ATTR);
     }
 }

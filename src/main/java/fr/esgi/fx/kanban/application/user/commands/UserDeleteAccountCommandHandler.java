@@ -1,4 +1,4 @@
-package fr.esgi.fx.kanban.application.user.commands.userdeleteaccount;
+package fr.esgi.fx.kanban.application.user.commands;
 
 import fr.esgi.fx.kanban.application.shared.commands.CommandHandler;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;

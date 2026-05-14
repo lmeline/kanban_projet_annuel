@@ -1,7 +1,7 @@
 package fr.esgi.fx.kanban.application.user.readmodels;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import fr.esgi.fx.kanban.domain.user.entities.User;
+import fr.esgi.fx.kanban.domain.user.User;
 
 public record UserSummary(
         Long id,

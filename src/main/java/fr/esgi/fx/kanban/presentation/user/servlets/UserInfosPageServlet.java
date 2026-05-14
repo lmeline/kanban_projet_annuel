@@ -1,7 +1,7 @@
 package fr.esgi.fx.kanban.presentation.user.servlets;
 
-import fr.esgi.fx.kanban.application.user.queries.retrieveuser.RetrieveUserQuery;
-import fr.esgi.fx.kanban.application.user.queries.retrieveuser.RetrieveUserQueryHandler;
+import fr.esgi.fx.kanban.application.user.queries.RetrieveUserQuery;
+import fr.esgi.fx.kanban.application.user.queries.RetrieveUserQueryHandler;
 import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
 import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
@@ -16,7 +16,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
 
 @WebServlet(name = "RetrieveUserServlet", value = "/user/account")
-public class RetrieveUserServlet extends BaseHtmlServlet {
+public class UserInfosPageServlet extends BaseHtmlServlet {
     RetrieveUserQueryHandler handler;
 
     @Override

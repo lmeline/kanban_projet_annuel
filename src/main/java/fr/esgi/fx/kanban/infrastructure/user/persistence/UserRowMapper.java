@@ -1,7 +1,8 @@
-package fr.esgi.fx.kanban.infrastructure.user.repositories.commandrepostiory;
+package fr.esgi.fx.kanban.infrastructure.user.persistence;
 
+import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.TimeStamps;
-import fr.esgi.fx.kanban.domain.user.entities.User;
+import fr.esgi.fx.kanban.domain.user.User;
 import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
 import fr.esgi.fx.kanban.domain.user.valueobjects.HashedPassword;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
@@ -33,6 +34,23 @@ public class UserRowMapper {
                         rs.getTimestamp("created_at").toLocalDateTime(),
                         rs.getTimestamp("last_modified_at").toLocalDateTime()
                 )
+        );
+    }
+
+    /**
+     * Maps a single row from the ResultSet to a User read model.
+     *
+     * @param rs The active ResultSet.
+     * @return A User projection.
+     * @throws SQLException if a column is missing or data conversion fails.
+     */
+    public static UserReadModel toReadModel(ResultSet rs) throws SQLException {
+        return new UserReadModel(
+                rs.getLong("id"),
+                rs.getString("username"),
+                rs.getString("email"),
+                rs.getString("created_at"),
+                rs.getString("last_modified_at")
         );
     }
 }
