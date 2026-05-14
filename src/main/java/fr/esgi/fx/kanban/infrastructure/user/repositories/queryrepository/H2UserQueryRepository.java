@@ -8,16 +8,31 @@ import fr.esgi.fx.kanban.infrastructure.shared.config.JdbcTemplate;
 import fr.esgi.fx.kanban.infrastructure.shared.exceptions.DatabaseException;
 
 import javax.sql.DataSource;
-import javax.xml.crypto.Data;
 import java.util.Optional;
 
+/**
+ * H2 Implementation of the UserQueryRepository port for query-side operations.
+ * Optimized for performance by using specific projections or views.
+ */
 public class H2UserQueryRepository implements UserQueryRepository {
     private final JdbcTemplate database;
 
+    /**
+     * Constructs the query repository.
+     * 
+     * @param pool Shared connection pool.
+     */
     public H2UserQueryRepository(DataSource pool) {
         this.database = new JdbcTemplate(pool);
     }
 
+    /**
+     * Retrieves an optimized read model from the 'v_user_details' view.
+     * 
+     * @param id The user ID.
+     * @return Optional containing the ReadModel.
+     * @throws UserException.RepositoryFailure if the query fails.
+     */
     @Override
     public Optional<UserReadModel> retrieveUser(UserId id) {
         try {
