@@ -24,12 +24,10 @@ public class UserInfosPageServlet extends BaseHtmlServlet {
         super.init(config);
         handler = (RetrieveUserQueryHandler)
                 getServletContext().getAttribute(RetrieveUserQueryHandler.class.getSimpleName());
-        System.out.println("RetrieveUserServlet init - handler=" + handler + " templateEngine=" + templateEngine);
     }
 
     @Override
     protected void handleGet(HttpServletRequest req, HttpServletResponse resp) {
-        System.out.println("coucou");
         UserSummary user = getConnectedUser(req);
 
         RetrieveUserQuery query = new RetrieveUserQuery(UserId.fromLong(user.id()));
