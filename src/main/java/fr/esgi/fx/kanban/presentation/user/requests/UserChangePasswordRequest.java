@@ -6,9 +6,12 @@ import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.domain.user.valueobjects.PlainPassword;
 import fr.esgi.fx.kanban.domain.user.valueobjects.RawPassword;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
-import fr.esgi.fx.kanban.presentation.user.exceptions.UserValidationException;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+
+import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationException;
+import java.util.HashMap;
+import java.util.Map;
 
 public record UserChangePasswordRequest(
         @NotNull
@@ -23,11 +26,29 @@ public record UserChangePasswordRequest(
         @NotBlank
         String newPasswordConfirmation
 ) {
-    public UserChangePasswordCommand toCommand(Long userId) {
-        if (!newPassword.equals(newPasswordConfirmation)) {
-            throw new UserValidationException.PasswordConfirmationDoesNotMatch();
+    public Map<String, String> validate() {
+        Map<String, String> errors = new HashMap<>();
+
+        try {
+            PlainPassword.fromString(currentPassword);
+        } catch (PasswordException e) {
+            errors.put("currentPassword", e.getMessage());
         }
 
+        try {
+            RawPassword.fromString(newPassword);
+        } catch (PasswordException e) {
+            errors.put("newPassword", e.getMessage());
+        }
+
+        if (newPassword != null && !newPassword.equals(newPasswordConfirmation)) {
+            errors.put("newPasswordConfirmation", "La confirmation ne correspond pas");
+        }
+
+        return errors;
+    }
+
+    public UserChangePasswordCommand toCommand(Long userId) {
         return new UserChangePasswordCommand(
                 UserId.fromLong(userId),
                 PlainPassword.fromString(currentPassword),

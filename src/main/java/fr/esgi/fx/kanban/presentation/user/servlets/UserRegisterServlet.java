@@ -6,7 +6,6 @@ import fr.esgi.fx.kanban.domain.user.exceptions.PasswordException;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserNameException;
 import fr.esgi.fx.kanban.presentation.shared.servlets.BaseApiServlet;
-import fr.esgi.fx.kanban.presentation.user.exceptions.UserValidationException;
 import fr.esgi.fx.kanban.presentation.user.requests.UserRegisterRequest;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
@@ -16,6 +15,8 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.util.Map;
+
+import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationException;
 
 @WebServlet(name = "UserRegisterServlet", value = "/api/auth/register")
 public class UserRegisterServlet extends BaseApiServlet {
@@ -31,6 +32,12 @@ public class UserRegisterServlet extends BaseApiServlet {
     @Override
     protected void handlePost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         UserRegisterRequest request = parseBody(req, UserRegisterRequest.class);
+
+        var errors = request.validate();
+        if (!errors.isEmpty()) {
+            throw new RequestValidationException(errors);
+        }
+
         handler.handle(request.toCommand());
         sendJson(resp, Map.of("redirectUrl", "/auth?tab=login"));
     }
@@ -39,14 +46,8 @@ public class UserRegisterServlet extends BaseApiServlet {
     protected void handleException(HttpServletResponse resp, Exception e) {
         e.printStackTrace();
         switch (e) {
-            case UserValidationException.PasswordConfirmationDoesNotMatch ex
-                    -> sendError(resp, 400, ex.getMessage());
-            case PasswordException ex
-                    -> sendError(resp, 400, ex.getMessage());
-            case UserNameException ex
-                    -> sendError(resp, 400, ex.getMessage());
-            case EmailException ex
-                    -> sendError(resp, 400, ex.getMessage());
+            case RequestValidationException ex
+                    -> super.handleException(resp, e);
             case UserException.EmailAlreadyTaken ex
                     -> sendError(resp, 409, ex.getMessage());
             case UserException.UserNameAlreadyTaken ex

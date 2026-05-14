@@ -16,6 +16,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Map;
 
+import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationException;
+
 @WebServlet(name = "UserLoginServlet", value = "/api/auth/login")
 public class UserLoginServlet extends BaseApiServlet {
     private UserLoginCommandHandler handler;
@@ -31,6 +33,11 @@ public class UserLoginServlet extends BaseApiServlet {
     protected void handlePost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         UserLoginRequest request = parseBody(req, UserLoginRequest.class);
 
+        var errors = request.validate();
+        if (!errors.isEmpty()) {
+            throw new RequestValidationException(errors);
+        }
+
         UserSummary user = handler.handle(request.toCommand());
 
         SessionStore sessionStore = new HttpSessionStore(req);
@@ -42,6 +49,8 @@ public class UserLoginServlet extends BaseApiServlet {
     @Override
     protected void handleException(HttpServletResponse resp, Exception e) {
         switch (e) {
+            case RequestValidationException ex
+                -> super.handleException(resp, e);
             case UserException.NotFound ex
                 -> sendError(resp, 404, ex.getMessage());
             case UserException.InvalidCredentials ex
