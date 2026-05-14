@@ -27,7 +27,6 @@ public class UserUpdateInfosServlet extends BaseApiServlet {
 
     @Override
     protected void handlePost(HttpServletRequest req, HttpServletResponse resp) throws Exception {
-        System.out.println("coucou");
         UserSummary user = getConnectedUser(req);
 
         UserUpdateInfosRequest request = parseBody(req, UserUpdateInfosRequest.class);

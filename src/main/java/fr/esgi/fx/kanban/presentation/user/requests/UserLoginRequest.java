@@ -6,7 +6,6 @@ import fr.esgi.fx.kanban.domain.user.valueobjects.PlainPassword;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserName;
 import fr.esgi.fx.kanban.domain.user.exceptions.PasswordException;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserNameException;
-
 import java.util.HashMap;
 import java.util.Map;
 
