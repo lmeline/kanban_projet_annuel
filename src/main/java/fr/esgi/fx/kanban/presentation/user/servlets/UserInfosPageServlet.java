@@ -14,6 +14,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Map;
+import java.util.Objects;
 
 @WebServlet(name = "RetrieveUserServlet", value = "/user/account")
 public class UserInfosPageServlet extends BaseHtmlServlet {
@@ -39,10 +40,10 @@ public class UserInfosPageServlet extends BaseHtmlServlet {
 
     @Override
     protected void handleException(HttpServletRequest req, HttpServletResponse resp, Exception e) {
-        switch (e) {
-            case UserException.NotFound ex
-                    -> renderError(req, resp, 404, "La ressource na pas été trouvée", ex.getMessage());
-            default -> super.handleException(req, resp, e);
+        if (Objects.requireNonNull(e) instanceof UserException.NotFound ex) {
+            renderError(req, resp, 404, "La ressource na pas été trouvée", ex.getMessage());
+        } else {
+            super.handleException(req, resp, e);
         }
     }
 }

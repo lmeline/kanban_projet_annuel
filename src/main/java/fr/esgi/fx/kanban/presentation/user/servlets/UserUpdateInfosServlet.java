@@ -26,7 +26,7 @@ public class UserUpdateInfosServlet extends BaseApiServlet {
     }
 
     @Override
-    protected void handlePost(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+    protected void handlePost(HttpServletRequest req, HttpServletResponse resp) {
         UserSummary user = getConnectedUser(req);
 
         UserUpdateInfosRequest request = parseBody(req, UserUpdateInfosRequest.class);
@@ -47,7 +47,7 @@ public class UserUpdateInfosServlet extends BaseApiServlet {
         e.printStackTrace();
         switch (e) {
             case RequestValidationException ex
-                    -> super.handleException(resp, e);
+                    -> super.handleException(resp, ex);
             case UserException.NotFound ex
                     -> sendError(resp, 404, ex.getMessage());
             case UserException.UserNameAlreadyTaken ex
