@@ -11,8 +11,15 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+/**
+ * Base class for servlets providing a JSON REST API.
+ * Automates request body parsing, JSON serialization, and standardized error handling.
+ */
 public abstract class BaseApiServlet extends BaseServlet {
 
+    /**
+     * Shared Jackson object mapper for JSON operations.
+     */
     protected final ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
@@ -66,6 +73,12 @@ public abstract class BaseApiServlet extends BaseServlet {
     protected void handlePatch(HttpServletRequest req, HttpServletResponse resp) throws Exception {}
     protected void handleDelete(HttpServletRequest req, HttpServletResponse resp) throws Exception {}
 
+    /**
+     * Sends a Java object as a JSON response.
+     * 
+     * @param resp Current response.
+     * @param data Object to serialize.
+     */
     protected void sendJson(HttpServletResponse resp, Object data) {
         try {
             resp.setContentType("application/json");
@@ -76,11 +89,25 @@ public abstract class BaseApiServlet extends BaseServlet {
         }
     }
 
+    /**
+     * Sends a simple JSON error message.
+     * 
+     * @param resp    Current response.
+     * @param status  HTTP status code.
+     * @param message Error description.
+     */
     protected void sendError(HttpServletResponse resp, int status, String message) {
         resp.setStatus(status);
         sendJson(resp, Map.of("error", message != null ? message : "Erreur interne"));
     }
 
+    /**
+     * Sends a JSON response containing multiple field-level validation errors.
+     * 
+     * @param resp   Current response.
+     * @param status HTTP status code (usually 400).
+     * @param errors Map of field names to error messages.
+     */
     protected void sendErrors(HttpServletResponse resp, int status, Map<String, String> errors) {
         resp.setStatus(status);
         sendJson(resp, Map.of(
@@ -89,10 +116,22 @@ public abstract class BaseApiServlet extends BaseServlet {
         ));
     }
 
+    /**
+     * Sets a success HTTP status code without a body.
+     */
     protected void sendSuccess(HttpServletResponse resp, int status) {
         resp.setStatus(status);
     }
 
+    /**
+     * Parses the HTTP request body into a Java object of the specified class.
+     * 
+     * @param req   Current request.
+     * @param clazz Target class for deserialization.
+     * @param <T>   The target type.
+     * @return The parsed object.
+     * @throws RequestValidationException if the JSON is malformed.
+     */
     protected <T> T parseBody(HttpServletRequest req, Class<T> clazz) {
         try {
             String body = req.getReader().lines().collect(Collectors.joining());
@@ -104,12 +143,22 @@ public abstract class BaseApiServlet extends BaseServlet {
 
     }
 
+    /**
+     * Helper to split the pathInfo into segments.
+     */
     protected String[] getPathParts(HttpServletRequest req) {
         String pathInfo = req.getPathInfo();
         if (pathInfo == null || pathInfo.equals("/")) return new String[0];
         return pathInfo.replaceFirst("^/", "").split("/");
     }
 
+    /**
+     * Centralized exception handler for API servlets.
+     * Translates RequestValidationException and Jackson errors into 400 responses.
+     * 
+     * @param resp Current response.
+     * @param e    The caught exception.
+     */
     protected void handleException(HttpServletResponse resp, Exception e) {
         if (e instanceof RequestValidationException ex) {
             if (ex.hasFieldErrors()) {

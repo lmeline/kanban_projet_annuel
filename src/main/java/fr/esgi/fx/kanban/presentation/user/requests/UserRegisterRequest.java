@@ -13,24 +13,26 @@ import fr.esgi.fx.kanban.domain.user.exceptions.UserNameException;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Data Transfer Object for user registration requests.
+ * Carries raw input and performs preliminary validation using domain rules.
+ */
 public record UserRegisterRequest(
-    @NotNull
-    @NotBlank(message = "L'email est obligatoire")
     String email,
 
     @JsonProperty("username")
-    @NotBlank(message = "Le pseudo d'utilisateur est obligatoire")
     String userName,
 
-    @NotNull
-    @NotBlank(message = "Le mot de passe est obligatoire")
     String password,
 
-    @NotNull
-    @NotBlank(message = "Le mot de passe est obligatoire")
     String passwordConfirmation
 ) {
 
+    /**
+     * Validates the request fields by attempting to construct domain value objects.
+     * 
+     * @return A map of field names to validation error messages.
+     */
     public Map<String, String> validate() {
         Map<String, String> errors = new HashMap<>();
 
@@ -59,6 +61,11 @@ public record UserRegisterRequest(
         return errors;
     }
 
+    /**
+     * Transforms the request into an application-level command.
+     * 
+     * @return A UserRegisterCommand.
+     */
     public UserRegisterCommand toCommand() {
         return new UserRegisterCommand(
             UserName.fromString(userName),

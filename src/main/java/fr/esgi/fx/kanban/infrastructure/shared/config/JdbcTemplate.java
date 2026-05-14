@@ -8,6 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Simple JDBC wrapper to simplify database operations and resource management.
+ * Provides a clean API for queries, updates, and transactions using functional interfaces.
+ */
 public class JdbcTemplate {
 
     private final DataSource pool;
@@ -16,8 +20,16 @@ public class JdbcTemplate {
         this.pool = pool;
     }
 
-    // --- Query ---
-
+    /**
+     * Executes a query expected to return at most one result.
+     * 
+     * @param sql    The SQL query.
+     * @param mapper The function to map the ResultSet row to an object.
+     * @param params Query parameters.
+     * @param <T>    The result type.
+     * @return An Optional containing the result if found.
+     * @throws DatabaseException.QueryFailed if an SQL error occurs.
+     */
     public <T> Optional<T> queryOne(String sql, RowMapper<T> mapper, Object... params) {
         try (Connection conn = pool.getConnection();
              PreparedStatement stmt = buildStatement(conn, sql, params)) {
@@ -30,6 +42,9 @@ public class JdbcTemplate {
         }
     }
 
+    /**
+     * Executes a query returning a list of results.
+     */
     public <T> List<T> queryMany(String sql, RowMapper<T> mapper, Object... params) {
         try (Connection conn = pool.getConnection();
              PreparedStatement stmt = buildStatement(conn, sql, params)) {
@@ -43,8 +58,11 @@ public class JdbcTemplate {
         }
     }
 
-    // --- Update ---
-
+    /**
+     * Executes an UPDATE, INSERT, or DELETE statement.
+     * 
+     * @return The number of rows affected.
+     */
     public int update(String sql, Object... params) {
         try (Connection conn = pool.getConnection();
              PreparedStatement stmt = buildStatement(conn, sql, params)) {
@@ -55,14 +73,21 @@ public class JdbcTemplate {
         }
     }
 
+    /**
+     * Variant of update that uses an existing connection (for transactions).
+     */
     public int update(Connection conn, String sql, Object... params) throws SQLException {
         try (PreparedStatement stmt = buildStatement(conn, sql, params)) {
             return stmt.executeUpdate();
         }
     }
 
-    // --- Insert with generated key ---
-
+    /**
+     * Executes an INSERT and retrieves the auto-generated primary key.
+     * 
+     * @return The generated Long ID.
+     * @throws DatabaseException.GeneratedKeyFailed if no key was generated.
+     */
     public Long insert(String sql, Object... params) {
         try (Connection conn = pool.getConnection();
              PreparedStatement stmt = buildStatementWithKeys(conn, sql, params)) {
@@ -74,6 +99,9 @@ public class JdbcTemplate {
         }
     }
 
+    /**
+     * Variant of insert that uses an existing connection.
+     */
     public Long insert(Connection conn, String sql, Object... params) throws SQLException {
         try (PreparedStatement stmt = buildStatementWithKeys(conn, sql, params)) {
             stmt.executeUpdate();
@@ -81,8 +109,9 @@ public class JdbcTemplate {
         }
     }
 
-    // --- Batch ---
-
+    /**
+     * Executes a batch update for a list of items.
+     */
     public <T> void batch(Connection conn, String sql, List<T> items, BatchMapper<T> mapper) throws SQLException {
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             for (T item : items) {
@@ -93,8 +122,10 @@ public class JdbcTemplate {
         }
     }
 
-    // --- Transaction ---
-
+    /**
+     * Wraps multiple operations in a single database transaction.
+     * Ensures atomic commit or rollback.
+     */
     public void transaction(TransactionCallback callback) {
         try (Connection conn = pool.getConnection()) {
             conn.setAutoCommit(false);

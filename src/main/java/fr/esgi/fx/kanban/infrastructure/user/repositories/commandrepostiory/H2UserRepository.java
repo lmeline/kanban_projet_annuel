@@ -12,13 +12,29 @@ import fr.esgi.fx.kanban.infrastructure.shared.exceptions.DatabaseException;
 import javax.sql.DataSource;
 import java.util.Optional;
 
+/**
+ * H2 Implementation of the UserRepository port for command-side operations.
+ * Uses JDBC and a JdbcTemplate to interact with the H2 relational database.
+ */
 public class H2UserRepository implements UserRepository {
     private final JdbcTemplate database;
 
+    /**
+     * Constructs the repository with a shared connection pool.
+     * 
+     * @param pool The DataSource (HikariCP) for database connections.
+     */
     public H2UserRepository(DataSource pool) {
         this.database = new JdbcTemplate(pool);
     }
 
+    /**
+     * Inserts a new user into the 'users' table.
+     * 
+     * @param newUser The aggregate to persist.
+     * @return A restored User instance with the generated database ID.
+     * @throws UserException.RepositoryFailure if the SQL insert fails.
+     */
     @Override
     public User add(User newUser) {
         try {
@@ -44,6 +60,12 @@ public class H2UserRepository implements UserRepository {
 
     }
 
+    /**
+     * Retrieves a user by their username for command processing.
+     * 
+     * @param username Unique username.
+     * @return Optional of User.
+     */
     @Override
     public Optional<User> findUserByUsername(UserName username) {
         try {
@@ -60,6 +82,12 @@ public class H2UserRepository implements UserRepository {
         }
     }
 
+    /**
+     * Retrieves a user by their ID for command processing.
+     * 
+     * @param id Unique identifier.
+     * @return Optional of User.
+     */
     @Override
     public Optional<User> findUserById(UserId id) {
         try {
@@ -76,18 +104,34 @@ public class H2UserRepository implements UserRepository {
         }
     }
 
+    /**
+     * Retrieves a user by their email for command processing.
+     * 
+     * @param email Unique email address.
+     * @return Optional of User.
+     */
     @Override
     public Optional<User> findUserByEmail(Email email) {
-        return database.queryOne(
-                """
-                    SELECT id, username, email, password_hash, created_at, last_modified_at
-                    FROM users WHERE email = ?;
-                    """,
-                UserRowMapper::toAggregate,
-                email.value()
-        );
+        try {
+            return database.queryOne(
+                    """
+                        SELECT id, username, email, password_hash, created_at, last_modified_at
+                        FROM users WHERE email = ?;
+                        """,
+                    UserRowMapper::toAggregate,
+                    email.value()
+            );
+        } catch (DatabaseException e) {
+            throw new UserException.RepositoryFailure(e);
+        }
     }
 
+    /**
+     * Updates an existing user's fields in the database.
+     * 
+     * @param user The aggregate state to synchronize.
+     * @throws UserException.RepositoryFailure if the SQL update fails.
+     */
     @Override
     public void save(User user) {
         try {
@@ -111,6 +155,12 @@ public class H2UserRepository implements UserRepository {
         }
     }
 
+    /**
+     * Deletes a user from the 'users' table.
+     * 
+     * @param userId The ID of the user to remove.
+     * @throws UserException.RepositoryFailure if the SQL delete fails.
+     */
     @Override
     public void delete(UserId userId) {
         try {

@@ -7,6 +7,7 @@ import fr.esgi.fx.kanban.presentation.shared.services.SessionStore;
 import fr.esgi.fx.kanban.presentation.shared.services.impl.HttpSessionStore;
 import fr.esgi.fx.kanban.presentation.shared.servlets.BaseApiServlet;
 import fr.esgi.fx.kanban.presentation.user.requests.UserLoginRequest;
+import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationException;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -16,8 +17,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Map;
 
-import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationException;
-
+/**
+ * Servlet handling user authentication via the API.
+ * Validates credentials and initializes a user session upon success.
+ */
 @WebServlet(name = "UserLoginServlet", value = "/api/auth/login")
 public class UserLoginServlet extends BaseApiServlet {
     private UserLoginCommandHandler handler;
@@ -29,6 +32,10 @@ public class UserLoginServlet extends BaseApiServlet {
                 getServletContext().getAttribute(UserLoginCommandHandler.class.getSimpleName());
     }
 
+    /**
+     * Handles POST requests for user login.
+     * Validates input and saves the authenticated user summary in the session.
+     */
     @Override
     protected void handlePost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         UserLoginRequest request = parseBody(req, UserLoginRequest.class);
@@ -46,6 +53,9 @@ public class UserLoginServlet extends BaseApiServlet {
         sendJson(resp, Map.of("redirectUrl", "/"));
     }
 
+    /**
+     * Maps authentication-specific exceptions to HTTP status codes.
+     */
     @Override
     protected void handleException(HttpServletResponse resp, Exception e) {
         switch (e) {

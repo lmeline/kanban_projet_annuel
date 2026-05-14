@@ -12,6 +12,10 @@ import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 import java.io.IOException;
 import java.util.Map;
 
+/**
+ * Base class for servlets rendering HTML content using the Thymeleaf engine.
+ * Handles the boilerplate code for template processing and standard error pages.
+ */
 public abstract class BaseHtmlServlet extends BaseServlet {
 
     protected TemplateEngine templateEngine;
@@ -33,7 +37,6 @@ public abstract class BaseHtmlServlet extends BaseServlet {
 
     @Override
     protected final void doPost(HttpServletRequest req, HttpServletResponse resp) {
-        System.out.println("test");
         try {
             handlePost(req, resp);
         } catch (Exception e) {
@@ -54,6 +57,14 @@ public abstract class BaseHtmlServlet extends BaseServlet {
     protected void handlePost(HttpServletRequest req, HttpServletResponse resp) throws Exception {}
     protected void handleDelete(HttpServletRequest req, HttpServletResponse resp) throws Exception {}
 
+    /**
+     * Renders a Thymeleaf template with a provided data model.
+     * 
+     * @param req      Current request.
+     * @param resp     Current response.
+     * @param template Template name (relative to configured prefix).
+     * @param model    Data to be made available in the template.
+     */
     protected void render(HttpServletRequest req, HttpServletResponse resp, String template, Map<String, Object> model) {
         try {
             resp.setContentType("text/html;charset=UTF-8");
@@ -72,10 +83,22 @@ public abstract class BaseHtmlServlet extends BaseServlet {
         }
     }
 
+    /**
+     * Renders a template without additional model data.
+     */
     protected void render(HttpServletRequest req, HttpServletResponse resp, String template) {
         render(req, resp, template, Map.of());
     }
 
+    /**
+     * Renders a standardized error page.
+     * 
+     * @param req     Current request.
+     * @param resp    Current response.
+     * @param status  HTTP status code.
+     * @param title   Error title for the user.
+     * @param message Detailed error message.
+     */
     protected void renderError(HttpServletRequest req, HttpServletResponse resp, int status, String title, String message) {
         resp.setStatus(status);
         render(req, resp, "error", Map.of(
@@ -85,7 +108,12 @@ public abstract class BaseHtmlServlet extends BaseServlet {
         ));
     }
 
+    /**
+     * Default exception handler for HTML servlets.
+     * Displays a generic 500 error page.
+     */
     protected void handleException(HttpServletRequest req, HttpServletResponse resp, Exception e) {
+        e.printStackTrace();
         renderError(req, resp, 500, "Erreur interne", "Une erreur inattendue s'est produite.");
     }
 }
