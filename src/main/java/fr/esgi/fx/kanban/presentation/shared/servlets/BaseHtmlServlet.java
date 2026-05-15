@@ -54,7 +54,6 @@ public abstract class BaseHtmlServlet extends BaseServlet {
     }
 
     protected void handleGet(HttpServletRequest req, HttpServletResponse resp) throws Exception {
-        redirectBack(req, resp);
     }
     protected void handlePost(HttpServletRequest req, HttpServletResponse resp) throws Exception {}
     protected void handleDelete(HttpServletRequest req, HttpServletResponse resp) throws Exception {}
@@ -93,30 +92,27 @@ public abstract class BaseHtmlServlet extends BaseServlet {
     }
 
     /**
-     * Renders a standardized error page.
-     * 
-     * @param req     Current request.
-     * @param resp    Current response.
-     * @param status  HTTP status code.
-     * @param title   Error title for the user.
-     * @param message Detailed error message.
+     * Sends an error to the container to be handled by web.xml configuration.
      */
-    protected void renderError(HttpServletRequest req, HttpServletResponse resp, int status, String title, String message) {
-        resp.setStatus(status);
-        render(req, resp, "error", Map.of(
-                "status", status,
-                "title", title,
-                "message", message
-        ));
+    protected void sendError(HttpServletResponse resp, int status, String message) {
+        try {
+            if (message != null) {
+                resp.sendError(status, message);
+            } else {
+                resp.sendError(status);
+            }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
      * Default exception handler for HTML servlets.
-     * Displays a generic 500 error page.
+     * Delegates the error rendering to the container.
      */
     protected void handleException(HttpServletRequest req, HttpServletResponse resp, Exception e) {
         e.printStackTrace();
-        renderError(req, resp, 500, "Erreur interne", "Une erreur inattendue s'est produite.");
+        sendError(resp, 500, null);
     }
 
     /**

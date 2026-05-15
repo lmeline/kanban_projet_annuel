@@ -6,7 +6,7 @@ import java.util.Map;
 import jakarta.servlet.http.*;
 import jakarta.servlet.annotation.*;
 
-@WebServlet(name = "homePageServlet", value = "/")
+@WebServlet(name = "homePageServlet", value = "/home")
 public class HomePageServlet extends BaseHtmlServlet {
 
     public void handleGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
