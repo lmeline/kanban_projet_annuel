@@ -67,11 +67,21 @@ public abstract class BaseApiServlet extends BaseServlet {
         }
     }
 
-    protected void handleGet(HttpServletRequest req, HttpServletResponse resp) throws Exception {}
-    protected void handlePost(HttpServletRequest req, HttpServletResponse resp) throws Exception {}
-    protected void handlePut(HttpServletRequest req, HttpServletResponse resp) throws Exception {}
-    protected void handlePatch(HttpServletRequest req, HttpServletResponse resp) throws Exception {}
-    protected void handleDelete(HttpServletRequest req, HttpServletResponse resp) throws Exception {}
+    protected void handleGet(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+        sendError(resp, 405, "Méthode non supportée");
+    }
+    protected void handlePost(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+        sendError(resp, 405, "Méthode non supportée");
+    }
+    protected void handlePut(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+        sendError(resp, 405, "Méthode non supportée");
+    }
+    protected void handlePatch(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+        sendError(resp, 405, "Méthode non supportée");
+    }
+    protected void handleDelete(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+        sendError(resp, 405, "Méthode non supportée");
+    }
 
     /**
      * Sends a Java object as a JSON response.

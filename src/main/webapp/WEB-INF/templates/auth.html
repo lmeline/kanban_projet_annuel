@@ -320,7 +320,7 @@
             .then(function(data) {
               if (data.redirectUrl) {
                 console.log(data.redirectUrl)
-                window.location.href = contextPath;
+                window.location.href = contextPath + "home";
               } else if (data.errors) {
                 showFieldErrors('login', data.errors);
               } else if (data.error) {

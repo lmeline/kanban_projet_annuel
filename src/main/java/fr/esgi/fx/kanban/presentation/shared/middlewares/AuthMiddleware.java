@@ -23,6 +23,11 @@ public class AuthMiddleware extends BaseMiddleware {
 
         HttpServletRequest request = (HttpServletRequest) req;
         HttpServletResponse response = (HttpServletResponse) resp;
+
+        if (req.getDispatcherType() == DispatcherType.ERROR) {
+            chain.doFilter(req, resp);
+            return;
+        }
         
         if (isPublicRoute(request)) {
             chain.doFilter(req, resp);
