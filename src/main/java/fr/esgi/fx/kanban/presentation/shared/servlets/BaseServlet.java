@@ -1,4 +1,34 @@
 package fr.esgi.fx.kanban.presentation.shared.servlets;
 
-public abstract class BaseServlet {
+import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
+import fr.esgi.fx.kanban.presentation.shared.services.SessionStore;
+import fr.esgi.fx.kanban.presentation.shared.services.impl.HttpSessionStore;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+
+/**
+ * Base Servlet providing common utilities for session management, security, and navigation.
+ */
+public abstract class BaseServlet extends HttpServlet {
+
+    /**
+     * Key used to store the user summary in the Request scope (after authentication filter).
+     */
+    public static final String CONNECTED_USER_ATTR = "connectedUser";
+
+    /**
+     * Returns a session store instance for the current request.
+     * Encapsulates the choice of implementation (currently HttpSession).
+     */
+    protected SessionStore sessionStore(HttpServletRequest request) {
+        return new HttpSessionStore(request);
+    }
+
+    /**
+     * Retrieves the user injected by the AuthMiddleware from the request attributes.
+     * Preferred over direct session access for consistent security checks.
+     */
+    protected UserSummary getConnectedUser(HttpServletRequest request) {
+        return (UserSummary) request.getAttribute(CONNECTED_USER_ATTR);
+    }
 }
