@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" th:content="${csrf}">
   <title>Mon compte — Kanban</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -308,6 +309,7 @@
         </a>
         <hr>
         <form th:action="@{/auth/logout}" action="/auth/logout" method="POST" style="display: contents;">
+          <input type="hidden" name="_csrf" th:value="${csrf}" />
           <button type="submit" class="danger" role="menuitem">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
@@ -402,6 +404,7 @@
         </p>
         <form th:action="@{/user/delete-account}" action="/user/delete-account" method="POST"
               onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.');">
+          <input type="hidden" name="_csrf" th:value="${csrf}" />
           <button type="submit" class="btn btn-danger">Supprimer mon compte</button>
         </form>
       </div>
@@ -415,6 +418,9 @@
     profile:  /*[[@{/api/user/update-infos}]]*/ '/api/user/update-infos',
     password: /*[[@{/api/user/change-password}]]*/ '/api/user/change-password'
   };
+
+  // Read the CSRF token injected by the server in the page <head>.
+  var csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
   // ── Dropdown ──
   var btn = document.getElementById('userBtn');
@@ -480,7 +486,10 @@
     try {
       var resp = await fetch(paths.profile, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken
+        },
         body: JSON.stringify({
           userName: document.getElementById('userName').value,
           email:    document.getElementById('email').value
@@ -518,7 +527,10 @@
     try {
       var resp = await fetch(paths.password, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken
+        },
         body: JSON.stringify({
           currentPassword:         document.getElementById('currentPassword').value,
           newPassword:             newPwd,

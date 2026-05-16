@@ -120,20 +120,24 @@ public class User {
     }
 
     /**
-     * Compares this user with another object for equality based on all fields.
+     * Equality is defined by identity (the aggregate id), not by state.
+     * Two users sharing the same id are considered equal regardless of their other fields.
+     * Transient users (id == null) are never equal to anything but themselves by reference,
+     * because their identity has not yet been established.
      */
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        User user = (User) o;
-        return Objects.equals(id, user.id) && Objects.equals(userName, user.userName) && Objects.equals(email, user.email) && Objects.equals(password, user.password) && Objects.equals(timeStamps, user.timeStamps);
+        if (this == o) return true;
+        if (!(o instanceof User user)) return false;
+        if (id == null || user.id == null) return false;
+        return id.equals(user.id);
     }
 
     /**
-     * Generates a hash code based on all user fields.
+     * Hash code derived from the aggregate id only, consistent with equals.
      */
     @Override
     public int hashCode() {
-        return Objects.hash(id, userName, email, password, timeStamps);
+        return Objects.hash(id);
     }
 }

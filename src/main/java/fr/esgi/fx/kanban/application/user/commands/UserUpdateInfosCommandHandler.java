@@ -38,7 +38,7 @@ public final class UserUpdateInfosCommandHandler implements ResultingCommandHand
 
         if (!user.getUserName().equals(command.userName())) {
             repository.findUserByUsername(command.userName()).ifPresent(existing -> {
-                if (!existing.getId().equals(user.getId())) {
+                if (!existing.equals(user)) {
                     throw new UserException.UserNameAlreadyTaken(command.userName());
                 }
             });
@@ -48,7 +48,7 @@ public final class UserUpdateInfosCommandHandler implements ResultingCommandHand
 
         if (!user.getEmail().equals(command.email())) {
             repository.findUserByEmail(command.email()).ifPresent(existing -> {
-                if (!existing.getId().equals(user.getId())) {
+                if (!existing.equals(user)) {
                     throw new UserException.EmailAlreadyTaken(command.email());
                 }
             });

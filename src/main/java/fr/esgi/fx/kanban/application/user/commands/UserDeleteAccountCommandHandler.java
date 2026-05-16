@@ -22,17 +22,15 @@ public final class UserDeleteAccountCommandHandler implements CommandHandler<Use
 
     /**
      * Processes the account deletion request.
-     * 
+     *
      * @param command The data identifying the account to delete.
-     * @throws UserException.NotFound if the user ID is invalid or the operation fails.
+     * @throws UserException.NotFound if the user does not exist.
      */
     @Override
     public void handle(UserDeleteAccountCommand command) {
-        try {
-            repository.delete(command.userId());
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new UserException.NotFound(command.userId());
-        }
+        repository.findUserById(command.userId())
+                .orElseThrow(() -> new UserException.NotFound(command.userId()));
+
+        repository.delete(command.userId());
     }
 }
