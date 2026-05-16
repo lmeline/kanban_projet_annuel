@@ -58,14 +58,14 @@ public class UserLoginServlet extends BaseApiServlet {
      */
     @Override
     protected void handleException(HttpServletResponse resp, Exception e) {
-        switch (e) {
-            case RequestValidationException ex
-                -> super.handleException(resp, e);
-            case UserException.NotFound ex
-                -> sendError(resp, 404, ex.getMessage());
-            case UserException.InvalidCredentials ex
-                -> sendError(resp, 403, ex.getMessage());
-            default -> super.handleException(resp, e);
+        if (e instanceof RequestValidationException) {
+            super.handleException(resp, e);
+        } else if (e instanceof UserException.NotFound) {
+            sendError(resp, 404, e.getMessage());
+        } else if (e instanceof UserException.InvalidCredentials) {
+            sendError(resp, 403, e.getMessage());
+        } else {
+            super.handleException(resp, e);
         }
     }
 }

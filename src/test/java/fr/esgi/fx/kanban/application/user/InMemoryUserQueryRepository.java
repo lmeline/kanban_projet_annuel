@@ -13,7 +13,7 @@ public class InMemoryUserQueryRepository implements UserQueryRepository {
     private final Map<UserId, UserReadModel> store = new HashMap<>();
 
     public void add(UserId id, String email, String userName) {
-        store.put(id, new UserReadModel(id.value(), email, userName, LocalDateTime.now(), LocalDateTime.now()));
+        store.put(id, new UserReadModel(id.value(), userName, email, LocalDateTime.now().toString(), LocalDateTime.now().toString()));
     }
 
     @Override
