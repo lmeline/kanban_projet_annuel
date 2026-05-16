@@ -3,7 +3,6 @@ package fr.esgi.fx.kanban.presentation.shared.middlewares;
 import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
 import fr.esgi.fx.kanban.presentation.shared.servlets.BaseServlet;
 import jakarta.servlet.*;
-import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -13,8 +12,8 @@ import java.util.Optional;
 /**
  * Filter checking for authentication on all non-public routes.
  * Populates the request attribute 'connectedUser' for use in downstream servlets and templates.
+ * Mapping and filter order are declared in web.xml.
  */
-@WebFilter("/*")
 public class AuthMiddleware extends BaseMiddleware {
 
     @Override

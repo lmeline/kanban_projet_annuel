@@ -1,13 +1,15 @@
 package fr.esgi.fx.kanban.presentation.shared.middlewares;
 
 import jakarta.servlet.*;
-import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-@WebFilter("/*")
+/**
+ * Filter that redirects already-authenticated users away from public routes (login/register).
+ * Mapping and filter order are declared in web.xml.
+ */
 public class GuestMiddleware extends BaseMiddleware {
 
     @Override

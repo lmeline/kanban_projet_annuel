@@ -60,7 +60,9 @@ public abstract class BaseHtmlServlet extends BaseServlet {
 
     /**
      * Renders a Thymeleaf template with a provided data model.
-     * 
+     * The current CSRF token is exposed to every template under the {@code csrf} variable
+     * so it can be embedded in forms (hidden input) and meta tags.
+     *
      * @param req      Current request.
      * @param resp     Current response.
      * @param template Template name (relative to configured prefix).
@@ -76,6 +78,7 @@ public abstract class BaseHtmlServlet extends BaseServlet {
                     .buildExchange(req, resp);
             WebContext context = new WebContext(webExchange);
 
+            context.setVariable("csrf", sessionStore(req).csrfToken());
             model.forEach(context::setVariable);
 
             templateEngine.process(template, context, resp.getWriter());

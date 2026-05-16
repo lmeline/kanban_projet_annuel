@@ -41,7 +41,7 @@ public class UserInfosPageServlet extends BaseHtmlServlet {
     @Override
     protected void handleException(HttpServletRequest req, HttpServletResponse resp, Exception e) {
         if (Objects.requireNonNull(e) instanceof UserException.NotFound ex) {
-            renderError(req, resp, 404, "La ressource na pas été trouvée", ex.getMessage());
+            sendError(resp, 404, ex.getMessage());
         } else {
             super.handleException(req, resp, e);
         }

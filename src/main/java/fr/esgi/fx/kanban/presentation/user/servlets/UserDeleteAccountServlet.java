@@ -41,9 +41,8 @@ public class UserDeleteAccountServlet extends BaseHtmlServlet {
     @Override
     protected void handleException(HttpServletRequest req, HttpServletResponse resp, Exception e) {
         e.printStackTrace();
-        switch(e) {
-            case UserException.NotFound ex
-                    -> renderError(req, resp, 404, "La ressource na pas été trouvée", ex.getMessage());
+        switch (e) {
+            case UserException.NotFound ex -> sendError(resp, 404, ex.getMessage());
             default -> super.handleException(req, resp, e);
         }
     }

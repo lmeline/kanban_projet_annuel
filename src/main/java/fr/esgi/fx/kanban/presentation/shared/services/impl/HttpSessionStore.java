@@ -1,6 +1,7 @@
 package fr.esgi.fx.kanban.presentation.shared.services.impl;
 
 import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
+import fr.esgi.fx.kanban.presentation.shared.services.CsrfTokenService;
 import fr.esgi.fx.kanban.presentation.shared.services.SessionStore;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -13,27 +14,33 @@ import java.util.Optional;
  */
 public class HttpSessionStore implements SessionStore {
     private static final String USER_SESSION_KEY = "currentUser";
+    private static final String CSRF_TOKEN_KEY   = "csrfToken";
+
     private final HttpServletRequest request;
+    private final CsrfTokenService csrfTokenService;
 
     public HttpSessionStore(HttpServletRequest request) {
+        this(request, new CsrfTokenService());
+    }
+
+    public HttpSessionStore(HttpServletRequest request, CsrfTokenService csrfTokenService) {
         this.request = request;
+        this.csrfTokenService = csrfTokenService;
     }
 
     /**
      * Saves the user in the session.
      * Always creates a new session ID to prevent session fixation attacks.
-     * 
+     * A fresh CSRF token is generated for the new session on first access.
+     *
      * @param user The user summary to store.
      */
     @Override
     public void save(UserSummary user) {
-        // 1. Invalidate old session to change session ID (Security)
         HttpSession oldSession = request.getSession(false);
         if (oldSession != null) {
             oldSession.invalidate();
         }
-        
-        // 2. Create new session and store user
         request.getSession(true).setAttribute(USER_SESSION_KEY, user);
     }
 
@@ -56,5 +63,28 @@ public class HttpSessionStore implements SessionStore {
         if (session != null) {
             session.invalidate();
         }
+    }
+
+    /**
+     * Returns the CSRF token for the current session, generating one on first access.
+     * The token lives for the entire session and is invalidated when the session ends.
+     */
+    @Override
+    public String csrfToken() {
+        HttpSession session = request.getSession(true);
+        String token = (String) session.getAttribute(CSRF_TOKEN_KEY);
+        if (token == null) {
+            token = csrfTokenService.generate();
+            session.setAttribute(CSRF_TOKEN_KEY, token);
+        }
+        return token;
+    }
+
+    /**
+     * Generates and stores a new CSRF token, replacing the previous one.
+     */
+    @Override
+    public void rotateCsrfToken() {
+        request.getSession(true).setAttribute(CSRF_TOKEN_KEY, csrfTokenService.generate());
     }
 }
