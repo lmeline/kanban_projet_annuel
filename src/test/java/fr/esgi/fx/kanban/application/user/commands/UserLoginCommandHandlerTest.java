@@ -5,10 +5,7 @@ import fr.esgi.fx.kanban.application.user.InMemoryUserRepository;
 import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
 import fr.esgi.fx.kanban.domain.user.User;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
-import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
-import fr.esgi.fx.kanban.domain.user.valueobjects.HashedPassword;
-import fr.esgi.fx.kanban.domain.user.valueobjects.PlainPassword;
-import fr.esgi.fx.kanban.domain.user.valueobjects.UserName;
+import fr.esgi.fx.kanban.domain.user.valueobjects.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -32,9 +29,7 @@ class UserLoginCommandHandlerTest {
     @DisplayName("Should return UserSummary when credentials are correct")
     void shouldLoginSuccessfully() {
         UserName userName = UserName.fromString("johndoe");
-        HashedPassword hashed = passwordHasher.hash(null); // Just to get a hash format
-        // Actually FakePasswordHasher hashes based on RawPassword value
-        HashedPassword actualHash = HashedPassword.fromString("hashed:Abcdef1!");
+        HashedPassword actualHash = passwordHasher.hash(RawPassword.fromString("Abcdef1!"));
         
         repository.add(User.create(userName, Email.fromString("john@doe.com"), actualHash));
 
