@@ -9,11 +9,21 @@ import java.util.Optional;
  */
 public interface SessionStore {
     /**
-     * Persists the user's session data.
+     * Starts a new authenticated session for the given user.
+     * Implementations should rotate the session id to prevent session fixation.
      *
      * @param user The user projection to store.
      */
     void save(UserSummary user);
+
+    /**
+     * Updates the user data of an already authenticated session in place,
+     * without rotating the session id or any session-scoped tokens (e.g. CSRF).
+     * Falls back to {@link #save(UserSummary)} if no session exists yet.
+     *
+     * @param user The updated user projection.
+     */
+    void refresh(UserSummary user);
 
     /**
      * Retrieves the currently logged-in user from the session.
