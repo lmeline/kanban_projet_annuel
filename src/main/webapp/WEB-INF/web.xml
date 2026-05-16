@@ -3,4 +3,56 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
          version="6.0">
+
+    <!-- ============================================================ -->
+    <!-- Filters                                                      -->
+    <!-- Order is significant: Guest -> Auth -> Csrf.                 -->
+    <!--   Guest redirects logged-in users away from /auth pages.     -->
+    <!--   Auth blocks anonymous access to protected pages.           -->
+    <!--   Csrf validates the token on mutating requests.             -->
+    <!-- ============================================================ -->
+
+    <filter>
+        <filter-name>GuestMiddleware</filter-name>
+        <filter-class>fr.esgi.fx.kanban.presentation.shared.middlewares.GuestMiddleware</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>GuestMiddleware</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <filter>
+        <filter-name>AuthMiddleware</filter-name>
+        <filter-class>fr.esgi.fx.kanban.presentation.shared.middlewares.AuthMiddleware</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>AuthMiddleware</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <filter>
+        <filter-name>CsrfMiddleware</filter-name>
+        <filter-class>fr.esgi.fx.kanban.presentation.shared.middlewares.CsrfMiddleware</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>CsrfMiddleware</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <!-- ============================================================ -->
+    <!-- Error pages                                                  -->
+    <!-- ============================================================ -->
+
+    <error-page>
+        <error-code>404</error-code>
+        <location>/error</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/error</location>
+    </error-page>
+    <error-page>
+        <exception-type>java.lang.Throwable</exception-type>
+        <location>/error</location>
+    </error-page>
 </web-app>
