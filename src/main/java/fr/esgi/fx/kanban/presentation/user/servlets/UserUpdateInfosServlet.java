@@ -37,7 +37,7 @@ public class UserUpdateInfosServlet extends BaseApiServlet {
         }
 
         UserSummary updatedUser = userUpdateInfosCommandHandler.handle(request.toCommand(user.id()));
-        sessionStore(req).save(updatedUser);
+        sessionStore(req).refresh(updatedUser);
 
         sendSuccess(resp, 204);
     }

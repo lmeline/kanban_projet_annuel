@@ -45,6 +45,21 @@ public class HttpSessionStore implements SessionStore {
     }
 
     /**
+     * Updates the stored user without rotating the session id.
+     * Preserves session-scoped attributes such as the CSRF token,
+     * so a logged-in client doesn't get invalidated by a profile update.
+     */
+    @Override
+    public void refresh(UserSummary user) {
+        HttpSession session = request.getSession(false);
+        if (session == null) {
+            save(user);
+            return;
+        }
+        session.setAttribute(USER_SESSION_KEY, user);
+    }
+
+    /**
      * Retrieves the current user from the session without creating one if it doesn't exist.
      */
     @Override
