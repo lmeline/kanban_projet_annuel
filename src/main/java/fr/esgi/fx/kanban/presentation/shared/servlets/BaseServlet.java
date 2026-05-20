@@ -47,4 +47,30 @@ public abstract class BaseServlet extends HttpServlet {
             throw new RequestValidationException("Paramètre `" + name + "` invalide");
         }
     }
+
+    /**
+     * Reads a Long path parameter at the given segment index.
+     *
+     * @throws RequestValidationException if missing or non-numeric.
+     */
+    protected Long pathLong(HttpServletRequest req, int index) {
+        String[] parts = pathParts(req);
+        if (index >= parts.length || parts[index].isBlank()) {
+            throw new RequestValidationException("Paramètre de chemin manquant");
+        }
+        try {
+            return Long.parseLong(parts[index]);
+        } catch (NumberFormatException e) {
+            throw new RequestValidationException("Paramètre de chemin invalide : " + parts[index]);
+        }
+    }
+
+    /**
+     * Splits pathInfo into segments. Returns an empty array if null or "/".
+     */
+    protected String[] pathParts(HttpServletRequest req) {
+        String pathInfo = req.getPathInfo();
+        if (pathInfo == null || pathInfo.equals("/")) return new String[0];
+        return pathInfo.substring(1).split("/");
+    }
 }

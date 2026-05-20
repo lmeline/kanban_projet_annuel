@@ -1,8 +1,12 @@
 package fr.esgi.fx.kanban.application.board.ports;
 
 import fr.esgi.fx.kanban.application.board.queries.RetrieveUserBoardsQuery;
+import fr.esgi.fx.kanban.application.board.readmodels.BoardReadModel;
 import fr.esgi.fx.kanban.application.board.readmodels.BoardSummary;
 import fr.esgi.fx.kanban.application.shared.readmodels.Paginator;
+import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
+
+import java.util.Optional;
 
 /**
  * Port for the read side of the Board context.
@@ -18,4 +22,12 @@ public interface BoardQueryRepository {
      * @return a paginator of board summaries.
      */
     Paginator<BoardSummary> retrieveUserBoards(RetrieveUserBoardsQuery query);
+
+    /**
+     * Retrieves the full read model of a single board by its identity.
+     *
+     * @param id the board identity.
+     * @return the board read model if found, empty otherwise.
+     */
+    Optional<BoardReadModel> retrieveBoardById(BoardId id);
 }
