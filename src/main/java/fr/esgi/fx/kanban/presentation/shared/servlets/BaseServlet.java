@@ -1,6 +1,7 @@
 package fr.esgi.fx.kanban.presentation.shared.servlets;
 
 import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
+import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationException;
 import fr.esgi.fx.kanban.presentation.shared.services.SessionStore;
 import fr.esgi.fx.kanban.presentation.shared.services.impl.HttpSessionStore;
 import jakarta.servlet.http.HttpServlet;
@@ -30,5 +31,20 @@ public abstract class BaseServlet extends HttpServlet {
      */
     protected UserSummary getConnectedUser(HttpServletRequest request) {
         return (UserSummary) request.getAttribute(CONNECTED_USER_ATTR);
+    }
+
+    /**
+     * Reads an optional Integer query parameter. Returns null if absent or blank.
+     *
+     * @throws RequestValidationException if present but non-numeric.
+     */
+    protected Integer queryInt(HttpServletRequest req, String name) {
+        String raw = req.getParameter(name);
+        if (raw == null || raw.isBlank()) return null;
+        try {
+            return Integer.parseInt(raw);
+        } catch (NumberFormatException e) {
+            throw new RequestValidationException("Paramètre `" + name + "` invalide");
+        }
     }
 }
