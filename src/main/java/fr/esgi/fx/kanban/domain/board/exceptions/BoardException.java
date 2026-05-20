@@ -1,6 +1,7 @@
 package fr.esgi.fx.kanban.domain.board.exceptions;
 
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
+import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 
 /**
  * Base class for all domain exceptions raised by the Board aggregate.
@@ -17,6 +18,26 @@ public class BoardException extends RuntimeException {
     public static final class NotFound extends BoardException {
         public NotFound(BoardId id) {
             super("Board introuvable : " + id.value());
+        }
+    }
+
+    public static final class Unauthorized extends BoardException {
+        public Unauthorized() {
+            super("Action/Accès non autorisée sur ce board");
+        }
+    }
+
+    public static final class MemberNotFound extends BoardException {
+        public MemberNotFound(UserId userId) { super("Membre introuvable : " + userId.value()); }
+    }
+
+    /**
+     * Thrown when persistence of a board fails at the infrastructure layer.
+     * Wraps the underlying {@link Throwable} cause so it can be inspected upstream.
+     */
+    public static final class RepositoryFailure extends BoardException {
+        public RepositoryFailure(Throwable cause) {
+            super("Erreur lors de la sauvegarde du board : " + cause.getMessage());
         }
     }
 }
