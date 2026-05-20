@@ -23,24 +23,32 @@ public class BoardMember {
     /**
      * Builds a membership with the provided user and role.
      * Used both for creation and rehydration since members have no transient state.
+     *
+     * @param id   The user's unique identifier.
+     * @param role The role assigned to the user on the board.
+     * @return A new BoardMember instance.
      */
     public static BoardMember of(UserId id, BoardRole role) {
         return new BoardMember(id, role);
     }
 
+    /** @return The user's unique identifier. */
     public UserId id() { return this.id; }
 
+    /** @return The current role of the member within the board. */
     public BoardRole role() { return this.role; }
 
     /**
      * Replaces the current role. The caller (typically the {@link Board} aggregate) is
      * responsible for any business rule around role transitions.
+     *
+     * @param newRole The new role to assign.
      */
     public void changeRole(BoardRole newRole) {
         this.role = Objects.requireNonNull(newRole, "newRole");
     }
 
-    /** Identity equality: two memberships are equal when their user ids match. */
+    /** Identity equality: two memberships are equal when their user IDs match. */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -48,6 +56,7 @@ public class BoardMember {
         return Objects.equals(id, that.id);
     }
 
+    /** @return A hash code based on the user identity. */
     @Override
     public int hashCode() {
         return Objects.hashCode(id);
