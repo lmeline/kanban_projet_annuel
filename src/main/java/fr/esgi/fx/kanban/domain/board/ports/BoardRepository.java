@@ -1,6 +1,7 @@
 package fr.esgi.fx.kanban.domain.board.ports;
 
 import fr.esgi.fx.kanban.domain.board.Board;
+import fr.esgi.fx.kanban.domain.board.exceptions.BoardException;
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
 
 import java.util.Optional;
@@ -21,12 +22,12 @@ public interface BoardRepository {
      * @param boardId the board identity.
      * @return the aggregate if found, empty otherwise.
      */
-    Optional<Board> findById(BoardId boardId);
+    Optional<Board> findById(BoardId boardId) throws BoardException.RepositoryFailure;
 
     /**
      * Persists changes applied to an existing Board aggregate.
      *
      * @param board the aggregate whose state must be saved.
      */
-    void save(Board board);
+    void save(Board board) throws BoardException.RepositoryFailure;
 }

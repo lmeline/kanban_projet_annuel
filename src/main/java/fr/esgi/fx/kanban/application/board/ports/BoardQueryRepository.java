@@ -4,6 +4,7 @@ import fr.esgi.fx.kanban.application.board.queries.RetrieveUserBoardsQuery;
 import fr.esgi.fx.kanban.application.board.readmodels.BoardReadModel;
 import fr.esgi.fx.kanban.application.board.readmodels.BoardSummary;
 import fr.esgi.fx.kanban.application.shared.readmodels.Paginator;
+import fr.esgi.fx.kanban.domain.board.exceptions.BoardException;
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
 
 import java.util.Optional;
@@ -21,7 +22,7 @@ public interface BoardQueryRepository {
      * @param query the query carrying the connected user id and pagination parameters.
      * @return a paginator of board summaries.
      */
-    Paginator<BoardSummary> retrieveUserBoards(RetrieveUserBoardsQuery query);
+    Paginator<BoardSummary> retrieveUserBoards(RetrieveUserBoardsQuery query) throws BoardException.RepositoryFailure;
 
     /**
      * Retrieves the full read model of a single board by its identity.
@@ -29,5 +30,5 @@ public interface BoardQueryRepository {
      * @param id the board identity.
      * @return the board read model if found, empty otherwise.
      */
-    Optional<BoardReadModel> retrieveBoardById(BoardId id);
+    Optional<BoardReadModel> retrieveBoardById(BoardId id) throws BoardException.RepositoryFailure;
 }

@@ -1,8 +1,10 @@
 package fr.esgi.fx.kanban.domain.board;
 
+import fr.esgi.fx.kanban.domain.board.exceptions.BoardException;
 import fr.esgi.fx.kanban.domain.board.valueobjects.*;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Color;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.RichTimeStamps;
+import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -83,6 +85,44 @@ public class Board {
     public List<TaskType> taskTypes() { return List.copyOf(this.taskTypes); }
 
     public RichTimeStamps timeStamps() { return this.timeStamps; }
+
+    /*----------------------------------------
+        BUSINESS METHODS
+     ---------------------------------------*/
+    // BOARD
+
+    public void rename(BoardTitle newTitle) {
+        this.title = Objects.requireNonNull(newTitle, "newTitle");
+        touchModified();
+    }
+
+    public void changeColor(Color newColor) {
+        this.color = Objects.requireNonNull(newColor, "newColor");
+        touchModified();
+    }
+
+    // MEMBERS
+
+    public void requireRole(UserId memberId, BoardRole minimum) {
+        if (!this.findMemberById(memberId).role().isAtLeast(minimum)) {
+            throw new BoardException.Unauthorized();
+        }
+    }
+
+    /*----------------------------------------
+        UTILS METHODS
+     ---------------------------------------*/
+
+    private void touchModified() {
+        timeStamps = timeStamps.touchModified();
+    }
+
+    private BoardMember findMemberById(UserId memberId) {
+        return this.members.stream()
+                .filter(m -> m.id().equals(memberId))
+                .findFirst()
+                .orElseThrow(() -> new BoardException.MemberNotFound(memberId));
+    }
 
     /**
      * Identity equality: two Boards are equal when they share the same id.
