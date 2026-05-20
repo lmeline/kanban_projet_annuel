@@ -40,4 +40,22 @@ public class BoardException extends RuntimeException {
             super("Erreur lors de la sauvegarde du board : " + cause.getMessage());
         }
     }
+
+    public static final class NoColumns extends BoardException {
+        public NoColumns() {
+            super("Un board doit avoir au moins une colonne");
+        }
+    }
+
+    public static final class NoTaskTypes extends BoardException {
+        public NoTaskTypes() {
+            super("Un board doit avoir au moins un type de tâche");
+        }
+    }
+
+    public static final class NoOwner extends BoardException {
+        public NoOwner() {
+            super("Un board doit avoir au moins un OWNER");
+        }
+    }
 }

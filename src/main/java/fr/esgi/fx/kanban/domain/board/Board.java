@@ -55,6 +55,21 @@ public class Board {
         this.columns = new ArrayList<>(Objects.requireNonNull(columns, "columns"));
         this.taskTypes = new ArrayList<>(Objects.requireNonNull(taskTypes, "taskTypes"));
         this.timeStamps = Objects.requireNonNull(timeStamps, "timeStamps");
+        validateInvariants();
+    }
+
+    /**
+     * Enforces the structural invariants of the aggregate: at least one column,
+     * at least one task type, and at least one OWNER among the members.
+     * Called from the constructor so any entry point (rehydration or future creation)
+     * that would yield an invalid Board fails fast.
+     */
+    private void validateInvariants() {
+        if (this.columns.isEmpty()) throw new BoardException.NoColumns();
+        if (this.taskTypes.isEmpty()) throw new BoardException.NoTaskTypes();
+        if (this.members.stream().noneMatch(m -> m.role() == BoardRole.OWNER)) {
+            throw new BoardException.NoOwner();
+        }
     }
 
     /**
