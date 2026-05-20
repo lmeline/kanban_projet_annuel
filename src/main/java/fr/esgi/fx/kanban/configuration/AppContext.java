@@ -1,6 +1,8 @@
 package fr.esgi.fx.kanban.configuration;
 
 
+import fr.esgi.fx.kanban.application.board.queries.RetrieveBoardQuery;
+import fr.esgi.fx.kanban.application.board.queries.RetrieveBoardQueryHandler;
 import fr.esgi.fx.kanban.application.board.queries.RetrieveUserBoardsQueryHandler;
 import fr.esgi.fx.kanban.application.user.commands.UserChangePasswordCommandHandler;
 import fr.esgi.fx.kanban.application.user.commands.UserDeleteAccountCommandHandler;
@@ -60,7 +62,8 @@ public class AppContext implements ServletContextListener {
                     // Commands
 
                     // Queries
-                    new RetrieveUserBoardsQueryHandler(boardQueryRepsitory)
+                    new RetrieveUserBoardsQueryHandler(boardQueryRepsitory),
+                    new RetrieveBoardQueryHandler(boardQueryRepsitory)
             ));
             System.out.println("✅ Board Context OK");
 

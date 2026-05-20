@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="csrf-token" th:content="${csrf}">
+  <title th:text="${board.title()} + ' — Kanban'">Tableau — Kanban</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f3;
+      min-height: 100vh;
+      color: #1a1a1a;
+    }
+
+    .page {
+      max-width: 100%;
+      padding: 1.5rem 2rem;
+    }
+
+    /* ====== Header ====== */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #e8e8e8;
+      margin-bottom: 1.5rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #666;
+      font-size: 13px;
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: background .15s, color .15s;
+    }
+
+    .back-link:hover { background: #ececea; color: #1a1a1a; }
+
+    .board-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .board-color-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .board-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1a1a1a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ====== Members ====== */
+    .members {
+      display: flex;
+      align-items: center;
+    }
+
+    .member-avatar {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #f5f5f3;
+      margin-left: -6px;
+      cursor: default;
+      box-sizing: border-box;
+    }
+
+    .member-avatar:first-child { margin-left: 0; }
+
+    .member-avatar.c0 { background: #FF6B6B; }
+    .member-avatar.c1 { background: #4ECDC4; }
+    .member-avatar.c2 { background: #FFD166; }
+    .member-avatar.c3 { background: #95E1D3; }
+    .member-avatar.c4 { background: #A8DADC; }
+    .member-avatar.c5 { background: #F77F00; }
+    .member-avatar.c6 { background: #9B5DE5; }
+    .member-avatar.c7 { background: #06A77D; }
+
+    .member-tooltip {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1a1a1a;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 400;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .15s;
+      z-index: 20;
+    }
+
+    .member-tooltip strong { display: block; font-weight: 600; }
+    .member-tooltip > span { color: #bbb; font-size: 10px; }
+
+    .member-avatar:hover .member-tooltip { opacity: 1; }
+
+    .member-more {
+      margin-left: 6px;
+      font-size: 11px;
+      color: #777;
+      background: #ececea;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-weight: 500;
+    }
+
+    /* ====== Kanban grid ====== */
+    .kanban {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 1rem;
+      align-items: flex-start;
+      scroll-snap-type: x proximity;
+    }
+
+    .column {
+      flex: 0 0 280px;
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 160px);
+      scroll-snap-align: start;
+      box-shadow: 0 1px 2px rgba(0,0,0,.02);
+    }
+
+    .column-header {
+      padding: 0.9rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .column-color-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .column-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a1a1a;
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .column-count {
+      font-size: 11px;
+      color: #999;
+      background: #f5f5f3;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+
+    .column-body {
+      padding: 0.75rem;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 80px;
+    }
+
+    .task-empty {
+      font-size: 12px;
+      color: #bbb;
+      text-align: center;
+      padding: 1.5rem 0.5rem;
+      font-style: italic;
+    }
+
+    /* ====== Task type legend (footer) ====== */
+    .task-types {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e8e8e8;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .task-types-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-right: 4px;
+    }
+
+    .task-type-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 4px 10px;
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 14px;
+      color: #555;
+    }
+
+    .task-type-chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="header">
+    <a th:href="@{/home}" class="back-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Mes tableaux
+    </a>
+
+    <div class="board-title-row">
+      <span class="board-color-dot" th:style="'background:' + ${board.color()}"></span>
+      <h1 class="board-title" th:text="${board.title()}">Titre du tableau</h1>
+    </div>
+
+    <div class="members">
+      <span class="member-avatar"
+            th:each="m, iter : ${board.members()}"
+            th:if="${iter.index < 3}"
+            th:classappend="'c' + ${m.userId() % 8}">
+        <span th:text="${#strings.toUpperCase(#strings.substring(m.userName(), 0, 1))}">F</span>
+        <span class="member-tooltip">
+          <strong th:text="${m.userName()}">username</strong>
+          <span th:text="${m.email()}">email</span>
+        </span>
+      </span>
+      <span class="member-more"
+            th:if="${board.members().size() > 3}"
+            th:text="'+' + ${board.members().size() - 3}">+0</span>
+    </div>
+  </header>
+
+  <div class="kanban">
+    <div class="column" th:each="col : ${board.columns()}" th:attr="data-column-id=${col.id()}">
+      <div class="column-header">
+        <span class="column-color-dot" th:style="'background:' + ${col.color()}"></span>
+        <span class="column-label" th:text="${col.label()}">Label</span>
+        <span class="column-count">0</span>
+      </div>
+      <div class="column-body">
+        <p class="task-empty">Aucune tâche</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="task-types" th:if="${!#lists.isEmpty(board.taskTypes())}">
+    <span class="task-types-label">Types de tâches</span>
+    <span class="task-type-chip" th:each="tt : ${board.taskTypes()}">
+      <span class="task-type-chip-dot" th:style="'background:' + ${tt.color()}"></span>
+      <span th:text="${tt.label()}">Label</span>
+    </span>
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -21,6 +21,18 @@ public class BoardReadModelRowMapper extends RowMapper {
         );
     }
 
+    public static BoardReadModel toReadModel(ResultSet rs) throws SQLException {
+        return new BoardReadModel(
+                rs.getLong("id"),
+                rs.getString("title"),
+                rs.getString("color"),
+                rs.getString("last_activity_at"),
+                toColumnsReadModels(rs),
+                toTaskTypesReadModels(rs),
+                toMembersReadModels(rs)
+        );
+    }
+
     private static List<BoardMemberReadModel> toMembersReadModels(ResultSet rs) throws SQLException {
         try {
             return OBJECT_MAPPER.readValue(
@@ -29,6 +41,28 @@ public class BoardReadModelRowMapper extends RowMapper {
             );
         } catch (JsonProcessingException e) {
             throw new SQLException("Failed to deserialize members", e);
+        }
+    }
+
+    private static List<ColumnReadModel> toColumnsReadModels(ResultSet rs) throws SQLException {
+        try {
+            return OBJECT_MAPPER.readValue(
+                    rs.getString("columns"),
+                    new TypeReference<List<ColumnReadModel>>() {}
+            );
+        } catch (JsonProcessingException e) {
+            throw new SQLException("Failed to deserialize columns", e);
+        }
+    }
+
+    private static List<TaskTypeReadModel> toTaskTypesReadModels(ResultSet rs) throws SQLException {
+        try {
+            return OBJECT_MAPPER.readValue(
+                    rs.getString("task_types"),
+                    new TypeReference<List<TaskTypeReadModel>>() {}
+            );
+        } catch (JsonProcessingException e) {
+            throw new SQLException("Failed to deserialize task_types", e);
         }
     }
 }
