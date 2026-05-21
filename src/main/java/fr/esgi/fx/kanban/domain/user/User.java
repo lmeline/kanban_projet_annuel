@@ -53,7 +53,7 @@ public class User {
         HashedPassword password
     ) {
         return new User(
-            null,
+            UserId.generate(),
             userName,
             email,
             password,

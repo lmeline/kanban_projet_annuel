@@ -39,7 +39,7 @@ public class H2UserQueryRepository implements UserQueryRepository {
             return database.queryOne(
                     "SELECT * FROM v_user_details WHERE id = ?",
                     UserRowMapper::toReadModel,
-                    id.value()
+                    id.toLong()
             );
         } catch (DatabaseException e) {
             throw new UserException.RepositoryFailure(e);
