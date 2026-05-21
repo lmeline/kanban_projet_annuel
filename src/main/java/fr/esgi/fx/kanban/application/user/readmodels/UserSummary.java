@@ -11,7 +11,7 @@ public record UserSummary(
 ) {
     public static UserSummary fromUserEntity(User user) {
         return new UserSummary(
-                user.getId().value(),
+                user.getId().toLong(),
                 user.getEmail().value(),
                 user.getUserName().value()
         );

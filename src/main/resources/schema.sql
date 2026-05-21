@@ -16,7 +16,7 @@ DROP TABLE IF EXISTS boards;
 DROP TABLE IF EXISTS users;
 
 CREATE TABLE users (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    id BIGINT PRIMARY KEY,
     username VARCHAR(70) UNIQUE NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
@@ -349,13 +349,15 @@ CREATE VIEW v_user_details AS
 SELECT id, username, email, created_at, last_modified_at FROM users;
 
 -- USERS
-INSERT INTO users (username, email, password_hash)
+-- Seed identifiers use small explicit BIGINTs (the column accepts any 64-bit value).
+-- Runtime registrations use TSID-generated IDs (~10^18 range), no collision possible.
+INSERT INTO users (id, username, email, password_hash)
 VALUES
-    ('faroe', 'faroe@mail.com', '$2a$12$2WCVBoYUejMGGLN4RikHiuqMFfr.hJAR52q2qdyC9OJp48OqR1RvC'),
-    ('bob', 'bob@okina.dev', 'hash2'),
-    ('charlie', 'charlie@okina.dev', 'hash3'),
-    ('diane', 'diane@okina.dev', 'hash4'),
-    ('ethan', 'ethan@okina.dev', 'hash5');
+    (1, 'faroe', 'faroe@mail.com', '$2a$12$2WCVBoYUejMGGLN4RikHiuqMFfr.hJAR52q2qdyC9OJp48OqR1RvC'),
+    (2, 'bob', 'bob@okina.dev', 'hash2'),
+    (3, 'charlie', 'charlie@okina.dev', 'hash3'),
+    (4, 'diane', 'diane@okina.dev', 'hash4'),
+    (5, 'ethan', 'ethan@okina.dev', 'hash5');
 
 INSERT INTO boards (title, color) VALUES
     ('Okina SaaS Roadmap', '#4CAF50');
