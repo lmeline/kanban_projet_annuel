@@ -1,0 +1,61 @@
+package fr.esgi.fx.kanban.domain.board.exceptions;
+
+import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
+import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
+
+/**
+ * Base class for all domain exceptions raised by the Board aggregate.
+ * Each specific failure mode is declared as a sealed-style nested final subclass
+ * so callers can react with pattern matching on the exact case.
+ */
+public class BoardException extends RuntimeException {
+
+    protected BoardException(String message) { super(message); }
+
+    /**
+     * Thrown when a Board cannot be loaded from persistence.
+     */
+    public static final class NotFound extends BoardException {
+        public NotFound(BoardId id) {
+            super("Board introuvable : " + id.value());
+        }
+    }
+
+    public static final class Unauthorized extends BoardException {
+        public Unauthorized() {
+            super("Action/Accès non autorisée sur ce board");
+        }
+    }
+
+    public static final class MemberNotFound extends BoardException {
+        public MemberNotFound(UserId userId) { super("Membre introuvable : " + userId.value()); }
+    }
+
+    /**
+     * Thrown when persistence of a board fails at the infrastructure layer.
+     * Wraps the underlying {@link Throwable} cause so it can be inspected upstream.
+     */
+    public static final class RepositoryFailure extends BoardException {
+        public RepositoryFailure(Throwable cause) {
+            super("Erreur lors de la sauvegarde du board : " + cause.getMessage());
+        }
+    }
+
+    public static final class NoColumns extends BoardException {
+        public NoColumns() {
+            super("Un board doit avoir au moins une colonne");
+        }
+    }
+
+    public static final class NoTaskTypes extends BoardException {
+        public NoTaskTypes() {
+            super("Un board doit avoir au moins un type de tâche");
+        }
+    }
+
+    public static final class NoOwner extends BoardException {
+        public NoOwner() {
+            super("Un board doit avoir au moins un OWNER");
+        }
+    }
+}

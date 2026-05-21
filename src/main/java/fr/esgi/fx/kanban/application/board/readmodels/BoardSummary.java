@@ -1,0 +1,16 @@
+package fr.esgi.fx.kanban.application.board.readmodels;
+
+import java.util.List;
+
+/**
+ * Projection of a board for listing screens (dashboard).
+ * Lightweight on purpose: only the data needed to render a board card.
+ */
+public record BoardSummary(
+        Long id,
+        String title,
+        String color,
+        String lastActivityAt,
+        long tasksCount,
+        List<BoardMemberReadModel> members
+) { }
