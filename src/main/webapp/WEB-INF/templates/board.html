@@ -281,16 +281,44 @@
     }
     .input-edit-type-label:focus { border-color: #1a1a1a; }
 
-    .save-type-btn, .cancel-type-btn {
+    .save-type-btn, .cancel-type-btn,
+    .save-type-add-btn, .cancel-type-add-btn {
       background: none; border: none; padding: 3px;
       cursor: pointer; display: flex; align-items: center;
       border-radius: 4px; transition: background .15s, color .15s;
     }
-    .save-type-btn { color: #1a1a1a; }
-    .save-type-btn:hover { background: #e8f5e8; color: #2ecc71; }
-    .save-type-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .cancel-type-btn { color: #999; }
-    .cancel-type-btn:hover { background: #fdeaea; color: #c0392b; }
+    .save-type-btn, .save-type-add-btn { color: #1a1a1a; }
+    .save-type-btn:hover, .save-type-add-btn:hover { background: #e8f5e8; color: #2ecc71; }
+    .save-type-btn:disabled, .save-type-add-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .cancel-type-btn, .cancel-type-add-btn { color: #999; }
+    .cancel-type-btn:hover, .cancel-type-add-btn:hover { background: #fdeaea; color: #c0392b; }
+
+    /* Task type — add new */
+    .type-chip-add { border-style: dashed; color: #999; }
+    .type-chip-add:hover { border-color: #999; color: #1a1a1a; background: #fff; }
+    .type-chip-add[data-mode="edit"] { border-style: solid; border-color: #ddd; }
+
+    .add-type-btn {
+      background: none; border: none; padding: 0;
+      cursor: pointer; display: flex; align-items: center; gap: 6px;
+      color: inherit; font-family: inherit; font-size: inherit; font-weight: inherit;
+    }
+
+    .input-add-type-color {
+      width: 20px; height: 20px; padding: 0;
+      border: 1px solid #ddd; border-radius: 50%;
+      background: none; cursor: pointer; overflow: hidden; flex-shrink: 0;
+    }
+    .input-add-type-color::-webkit-color-swatch-wrapper { padding: 0; }
+    .input-add-type-color::-webkit-color-swatch { border: none; border-radius: 50%; }
+
+    .input-add-type-label {
+      font-size: 12px; font-family: inherit;
+      padding: 3px 6px; width: 110px;
+      border: 1px solid #ddd; border-radius: 6px;
+      outline: none; transition: border-color .15s;
+    }
+    .input-add-type-label:focus { border-color: #1a1a1a; }
 
     /* ====== Kanban Grid ====== */
     .kanban-container {
@@ -481,6 +509,29 @@
             </div>
           </th:block>
         </div>
+
+        <th:block th:each="m : ${board.members()}" th:if="${m.userId() == connectedUser.id() && (m.role() == 'ADMIN' || m.role() == 'OWNER')}">
+          <div class="type-chip type-chip-add" data-mode="view">
+            <div class="type-chip-view">
+              <button class="add-type-btn" type="button" title="Ajouter un type">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                <span>Ajouter</span>
+              </button>
+            </div>
+            <div class="type-chip-edit">
+              <input type="color" class="input-add-type-color" value="#888888">
+              <input type="text" class="input-add-type-label" placeholder="Nom du type" maxlength="50">
+              <button class="save-type-add-btn" type="button" title="Valider">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button class="cancel-type-add-btn" type="button" title="Annuler">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+        </th:block>
       </div>
     </div>
   </div>
@@ -504,6 +555,31 @@
     </button>
   </div>
 </main>
+
+<template id="task-type-chip-template">
+  <div class="type-chip" data-mode="view">
+    <div class="type-chip-view">
+      <span class="type-dot"></span>
+      <span class="type-label"></span>
+      <button class="edit-type-btn" type="button" title="Modifier le type">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="type-chip-edit">
+      <input type="color" class="input-edit-type-color">
+      <input type="text" class="input-edit-type-label" maxlength="50">
+      <button class="save-type-btn" type="button" title="Valider">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </button>
+      <button class="cancel-type-btn" type="button" title="Annuler">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+</template>
 
 <script th:inline="javascript">
   document.addEventListener('DOMContentLoaded', () => {
@@ -568,38 +644,47 @@
       });
     }
 
+    // Shared helper — extracts a readable message from an error response
+    async function extractErrorMessage(response) {
+      const body = await response.json().catch(() => null);
+      if (body?.errors) {
+        return Object.entries(body.errors)
+          .map(([field, msg]) => `${field} : ${msg}`)
+          .join('\n');
+      }
+      return body?.error || `Erreur (${response.status})`;
+    }
+
     // Inline Editing — Task Types (ADMIN/OWNER only)
-    document.querySelectorAll('.edit-type-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
+    function wireUpTypeChip(chip) {
+      const editBtn = chip.querySelector('.edit-type-btn');
+      const cancelBtn = chip.querySelector('.cancel-type-btn');
+      const saveBtn = chip.querySelector('.save-type-btn');
+      if (!editBtn) return; // chip rendered for non-admin: no edit affordance
+
+      editBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const chip = btn.closest('.type-chip');
         chip.dataset.mode = 'edit';
         const input = chip.querySelector('.input-edit-type-label');
         input.focus();
         input.select();
       });
-    });
 
-    document.querySelectorAll('.cancel-type-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
+      cancelBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const chip = btn.closest('.type-chip');
         chip.querySelector('.input-edit-type-label').value = chip.dataset.originalLabel;
         chip.querySelector('.input-edit-type-color').value = chip.dataset.originalColor;
         chip.dataset.mode = 'view';
       });
-    });
 
-    document.querySelectorAll('.save-type-btn').forEach(btn => {
-      btn.addEventListener('click', async (e) => {
+      saveBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
-        const chip = btn.closest('.type-chip');
         const taskTypeId = chip.dataset.typeId;
         const newLabel = chip.querySelector('.input-edit-type-label').value.trim();
         const newColor = chip.querySelector('.input-edit-type-color').value;
         if (!newLabel) return alert('Label requis');
 
-        btn.disabled = true;
+        saveBtn.disabled = true;
         try {
           const response = await fetch('/api/boards/update-task-type-infos', {
             method: 'POST',
@@ -618,33 +703,104 @@
             chip.dataset.originalColor = newColor;
             chip.dataset.mode = 'view';
           } else {
-            const body = await response.json().catch(() => null);
-            let message;
-            if (body?.errors) {
-              message = Object.entries(body.errors)
-                .map(([field, msg]) => `${field} : ${msg}`)
-                .join('\n');
-            } else {
-              message = body?.error || `Erreur (${response.status})`;
-            }
-            alert(message);
+            alert(await extractErrorMessage(response));
           }
         } catch (err) {
           console.error(err);
           alert('Erreur réseau');
         } finally {
-          btn.disabled = false;
+          saveBtn.disabled = false;
         }
       });
-    });
+    }
 
-    // Filter Chips
-    document.querySelectorAll('.member-avatar, .type-chip').forEach(el => {
-      el.addEventListener('click', () => {
-        if (el.dataset.mode === 'edit') return;
-        el.classList.toggle('active');
+    // Build a chip for a freshly-added task type from the template
+    function buildTaskTypeChip(id, label, color) {
+      const template = document.getElementById('task-type-chip-template');
+      const chip = template.content.firstElementChild.cloneNode(true);
+      chip.dataset.typeId = id;
+      chip.dataset.originalLabel = label;
+      chip.dataset.originalColor = color;
+      chip.querySelector('.type-dot').style.background = color;
+      chip.querySelector('.type-label').textContent = label;
+      chip.querySelector('.input-edit-type-color').value = color;
+      chip.querySelector('.input-edit-type-label').value = label;
+      wireUpTypeChip(chip);
+      wireUpFilterToggle(chip);
+      return chip;
+    }
+
+    // Filter toggle behavior on a chip (skipped when editing)
+    function wireUpFilterToggle(chip) {
+      chip.addEventListener('click', () => {
+        if (chip.dataset.mode === 'edit') return;
+        chip.classList.toggle('active');
         // Filter logic to be implemented with tasks
       });
+    }
+
+    document.querySelectorAll('.type-chip:not(.type-chip-add)').forEach(chip => {
+      wireUpTypeChip(chip);
+      wireUpFilterToggle(chip);
+    });
+
+    // Add Task Type
+    const addChip = document.querySelector('.type-chip-add');
+    if (addChip) {
+      const addBtn = addChip.querySelector('.add-type-btn');
+      const saveAddBtn = addChip.querySelector('.save-type-add-btn');
+      const cancelAddBtn = addChip.querySelector('.cancel-type-add-btn');
+      const labelInput = addChip.querySelector('.input-add-type-label');
+      const colorInput = addChip.querySelector('.input-add-type-color');
+      const defaultColor = colorInput.value;
+
+      const resetAddForm = () => {
+        labelInput.value = '';
+        colorInput.value = defaultColor;
+        addChip.dataset.mode = 'view';
+      };
+
+      addBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        addChip.dataset.mode = 'edit';
+        labelInput.focus();
+      });
+
+      cancelAddBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        resetAddForm();
+      });
+
+      saveAddBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const label = labelInput.value.trim();
+        const color = colorInput.value;
+        if (!label) return alert('Label requis');
+
+        saveAddBtn.disabled = true;
+        try {
+          const response = await fetch('/api/boards/add-task-type', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            body: JSON.stringify({ boardId: parseInt(boardId), label, color })
+          });
+          if (response.ok) {
+            location.reload();
+          } else {
+            alert(await extractErrorMessage(response));
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Erreur réseau');
+        } finally {
+          saveAddBtn.disabled = false;
+        }
+      });
+    }
+
+    // Member filter chips (type chips already wired above)
+    document.querySelectorAll('.member-avatar').forEach(el => {
+      el.addEventListener('click', () => el.classList.toggle('active'));
     });
   });
 </script>

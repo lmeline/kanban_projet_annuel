@@ -37,7 +37,6 @@ public class UpdateTaskTypeInfosServlet extends BaseApiServlet {
     protected void handleException(HttpServletResponse resp, Exception e) {
         e.printStackTrace();
         switch (e) {
-            case RequestValidationException ex -> super.handleException(resp, ex);
             case BoardException.NotFound ex -> sendError(resp, 404, ex.getMessage());
             case BoardException.Unauthorized ex -> sendError(resp, 403, ex.getMessage());
             case BoardException.TaskTypeNotFound ex -> sendError(resp, 404, ex.getMessage());

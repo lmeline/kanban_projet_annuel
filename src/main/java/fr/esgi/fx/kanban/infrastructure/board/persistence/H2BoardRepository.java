@@ -1,6 +1,7 @@
 package fr.esgi.fx.kanban.infrastructure.board.persistence;
 
 import fr.esgi.fx.kanban.domain.board.Board;
+import fr.esgi.fx.kanban.domain.board.TaskType;
 import fr.esgi.fx.kanban.domain.board.exceptions.BoardException;
 import fr.esgi.fx.kanban.domain.board.ports.BoardRepository;
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
@@ -8,6 +9,9 @@ import fr.esgi.fx.kanban.infrastructure.shared.config.JdbcTemplate;
 import fr.esgi.fx.kanban.infrastructure.shared.exceptions.DatabaseException;
 import fr.esgi.fx.kanban.infrastructure.shared.persistence.H2Repository;
 
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.List;
 import java.util.Optional;
 
 public class H2BoardRepository extends H2Repository implements BoardRepository {
@@ -41,20 +45,25 @@ public class H2BoardRepository extends H2Repository implements BoardRepository {
                         }
                 );
 
-                database.batch(
-                        conn,
-                        "UPDATE task_types SET label = ?, color = ? WHERE id = ?",
-                        board.taskTypes(),
-                        (stmt, tt) -> {
-                            stmt.setString(1, tt.label().value());
-                            stmt.setString(2, tt.color().value());
-                            stmt.setLong(3, tt.id().toLong());
-                        }
-                );
+                syncTaskTypes(conn, board.id(), board.taskTypes());
             });
         } catch (DatabaseException e) {
             throw new BoardException.RepositoryFailure(e);
         }
+    }
+
+    private void syncTaskTypes(Connection conn, BoardId boardId, List<TaskType> taskTypes) throws SQLException {
+        database.batch(
+                conn,
+                "MERGE INTO task_types (id, label, color, board_id) KEY(id) VALUES (?, ?, ?, ?)",
+                taskTypes,
+                (stmt, tt) -> {
+                    stmt.setLong(1, tt.id().toLong());
+                    stmt.setString(2, tt.label().value());
+                    stmt.setString(3, tt.color().value());
+                    stmt.setLong(4, boardId.toLong());
+                }
+        );
     }
 
     @Override
