@@ -1,6 +1,7 @@
 package fr.esgi.fx.kanban.configuration;
 
 
+import fr.esgi.fx.kanban.application.board.commands.AddTaskTypeCommandHandler;
 import fr.esgi.fx.kanban.application.board.commands.UpdateBoardInfosCommandHandler;
 import fr.esgi.fx.kanban.application.board.commands.UpdateTaskTypeInfosCommandHandler;
 import fr.esgi.fx.kanban.application.board.queries.RetrieveBoardQuery;
@@ -64,6 +65,7 @@ public class AppContext implements ServletContextListener {
 
             addToContext(sce, List.of(
                     // Commands
+                    new AddTaskTypeCommandHandler(boardWriteRepository),
                     new UpdateBoardInfosCommandHandler(boardWriteRepository),
                     new UpdateTaskTypeInfosCommandHandler(boardWriteRepository),
                     // Queries
