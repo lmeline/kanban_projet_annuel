@@ -27,15 +27,15 @@ public class Column {
     }
 
     /**
-     * Builds a brand new column not yet persisted (id will be assigned on save).
+     * Builds a brand new column with its identity assigned upfront.
      *
      * @param label    The column's label.
      * @param color    The column's representative color.
      * @param position The position of the column within the board.
-     * @return A new transient Column instance.
+     * @return A new Column instance.
      */
     public static Column create(Label label, Color color, Position position) {
-        return new Column(null, label, color, position);
+        return new Column(ColumnId.generate(), label, color, position);
     }
 
     /**

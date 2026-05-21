@@ -1,21 +1,33 @@
 package fr.esgi.fx.kanban.domain.board.valueobjects;
 
-import fr.esgi.fx.kanban.domain.shared.exceptions.IdentifierException;
+import fr.esgi.fx.kanban.domain.shared.valueobjects.Identifier;
 
 /**
  * Strongly typed identifier of a {@link fr.esgi.fx.kanban.domain.board.Board} aggregate.
- * Wrapping the raw Long prevents accidental mixups with other identifiers (UserId, ColumnId, ...).
+ *
+ * @param value The wrapped {@link Identifier}.
  */
-public record BoardId(Long value) {
+public record BoardId(Identifier value) {
 
-    public BoardId {
-        if (value == null || value.equals(0L)) {
-            throw new IdentifierException.NullValue();
-        }
+    /**
+     * Reconstructs a BoardId from its persisted Long representation.
+     * Null/zero validation is delegated to {@link Identifier}.
+     */
+    public static BoardId fromLong(Long value) {
+        return new BoardId(Identifier.fromLong(value));
     }
 
     /**
-     * Factory method for callers that hold the raw persistence value.
+     * Factory Method to generate a brand new BoardId.
      */
-    public static BoardId fromLong(Long value) { return new BoardId(value); }
+    public static BoardId generate() {
+        return new BoardId(Identifier.generate());
+    }
+
+    /**
+     * Convenience shortcut to extract the raw numerical value.
+     */
+    public long toLong() {
+        return value.toLong();
+    }
 }
