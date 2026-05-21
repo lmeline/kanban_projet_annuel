@@ -17,7 +17,7 @@ public class BoardException extends RuntimeException {
      */
     public static final class NotFound extends BoardException {
         public NotFound(BoardId id) {
-            super("Board introuvable : " + id.value());
+            super("Board introuvable : " + id.toLong());
         }
     }
 
@@ -28,7 +28,7 @@ public class BoardException extends RuntimeException {
     }
 
     public static final class MemberNotFound extends BoardException {
-        public MemberNotFound(UserId userId) { super("Membre introuvable : " + userId.value()); }
+        public MemberNotFound(UserId userId) { super("Membre introuvable : " + userId.toLong()); }
     }
 
     /**
