@@ -3,6 +3,7 @@ package fr.esgi.fx.kanban.domain.board;
 import fr.esgi.fx.kanban.domain.board.exceptions.BoardException;
 import fr.esgi.fx.kanban.domain.board.valueobjects.*;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Color;
+import fr.esgi.fx.kanban.domain.shared.valueobjects.Label;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.RichTimeStamps;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 
@@ -170,6 +171,32 @@ public class Board {
         }
     }
 
+    // Task Types
+
+    public void renameTaskType(Label newLabel, TaskTypeId taskTypeId) {
+        boolean labelAlreadyTaken = this.taskTypes.stream()
+                .filter(tt -> !tt.id().equals(taskTypeId))
+                .anyMatch(tt -> tt.label().equals(newLabel));
+
+        if (labelAlreadyTaken) throw new BoardException.TaskTypeLabelAlreadyTaken(newLabel);
+
+        this.findTaskTypeById(taskTypeId).rename(newLabel);
+
+        touchModified();
+    }
+
+    public void changeTaskTypeColor(Color newColor, TaskTypeId taskTypeId) {
+        boolean colorAlreadyTaken = this.taskTypes.stream()
+                .filter(tt -> !tt.id().equals(taskTypeId))
+                .anyMatch(tt -> tt.color().equals(newColor));
+
+        if (colorAlreadyTaken) throw new BoardException.TaskTypeColorAlreadyTaken(newColor);
+
+        this.findTaskTypeById(taskTypeId).changeColor(newColor);
+
+        touchModified();
+    }
+
     /*----------------------------------------
         UTILS METHODS
      ---------------------------------------*/
@@ -193,6 +220,13 @@ public class Board {
                 .filter(m -> m.id().equals(memberId))
                 .findFirst()
                 .orElseThrow(() -> new BoardException.MemberNotFound(memberId));
+    }
+
+    private TaskType findTaskTypeById(TaskTypeId taskTypeId) {
+        return this.taskTypes.stream()
+                .filter(tt -> tt.id().equals(taskTypeId))
+                .findFirst()
+                .orElseThrow(() -> new BoardException.TaskTypeNotFound(taskTypeId));
     }
 
     /**

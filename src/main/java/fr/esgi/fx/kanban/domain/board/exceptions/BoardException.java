@@ -1,6 +1,9 @@
 package fr.esgi.fx.kanban.domain.board.exceptions;
 
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
+import fr.esgi.fx.kanban.domain.board.valueobjects.TaskTypeId;
+import fr.esgi.fx.kanban.domain.shared.valueobjects.Color;
+import fr.esgi.fx.kanban.domain.shared.valueobjects.Label;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 
 /**
@@ -56,6 +59,24 @@ public class BoardException extends RuntimeException {
     public static final class NoOwner extends BoardException {
         public NoOwner() {
             super("Un board doit avoir au moins un OWNER");
+        }
+    }
+
+    public static final class TaskTypeNotFound extends BoardException {
+        public TaskTypeNotFound(TaskTypeId taskTypeId) {
+            super("Le type de tâche demandé n'existe pas dans le board : " + taskTypeId.value());
+        }
+    }
+
+    public static final class TaskTypeLabelAlreadyTaken extends BoardException {
+        public TaskTypeLabelAlreadyTaken(Label label) {
+            super("Un type de tâche avec ce label existe déjà dans le board : " + label.value());
+        }
+    }
+
+    public static final class TaskTypeColorAlreadyTaken extends BoardException {
+        public TaskTypeColorAlreadyTaken(Color color) {
+            super("Un type de tâche avec cette couleur existe déjà dans le board : " + color.value());
         }
     }
 }
