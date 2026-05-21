@@ -1,4 +1,4 @@
-DROP VIEw IF EXISTS v_user_details;
+DROP VIEW IF EXISTS v_user_details;
 DROP VIEW IF EXISTS list_tasks;
 DROP VIEW IF EXISTS v_board_aggregate;
 DROP VIEW IF EXISTS v_task_aggregate;
@@ -11,6 +11,7 @@ DROP TABLE IF EXISTS tasks;
 DROP TABLE IF EXISTS boards_members;
 DROP TABLE IF EXISTS columns;
 DROP TABLE IF EXISTS task_types;
+DROP TABLE IF EXISTS payments;
 DROP TABLE IF EXISTS boards;
 DROP TABLE IF EXISTS users;
 
@@ -26,38 +27,64 @@ CREATE TABLE users (
 CREATE TABLE boards (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     title VARCHAR(50) NOT NULL,
-    external_payment_id VARCHAR(255) UNIQUE NOT NULL,
+    color CHAR(7) NOT NULL,
+    -- created_at : instant de création, immuable.
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    -- updated_at : technique. Maintenu automatiquement par la base à chaque UPDATE SQL.
+    --              Ne jamais lire depuis le domaine. Utile pour audit / debug / sync.
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    -- last_modified_at : métier. Touche dès que l'agrégat Board change structurellement
+    --                    (titre, couleur, membres, colonnes, task types).
     last_modified_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    -- last_activity_at : métier. Touche quand une activité a lieu dans le scope du board
+    --                    (ajout/déplacement de tâche, commentaire…), via domain event.
     last_activity_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE payments (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    provider_intent_id VARCHAR(255) UNIQUE NOT NULL,
+    amount BIGINT NOT NULL,
+    currency CHAR(3) NOT NULL,
+    status VARCHAR(20) NOT NULL,
+    subject_type VARCHAR(30) NOT NULL,
+    subject_id BIGINT,
+    subject_payload TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE task_types (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    label VARCHAR(20) UNIQUE NOT NULL,
-    hex_color CHAR(7) UNIQUE NOT NULL,
+    label VARCHAR(20) NOT NULL,
+    color CHAR(7) NOT NULL,
     board_id BIGINT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    last_modified_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (board_id) REFERENCES boards(id) ON DELETE CASCADE,
-    UNIQUE(label, board_id)
+    UNIQUE(label, board_id),
+    UNIQUE(color, board_id)
 );
 
 CREATE TABLE `columns` (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     label VARCHAR(50) NOT NULL,
+    color CHAR(7) NOT NULL,
     position INTEGER NOT NULL,
     board_id BIGINT NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (board_id) REFERENCES boards(id) ON DELETE CASCADE,
-    UNIQUE (label, board_id)
+    UNIQUE (label, board_id),
+    UNIQUE (color, board_id)
 );
 
 CREATE TABLE boards_members (
     user_id BIGINT,
     board_id BIGINT,
-    board_role ENUM('OWNER', 'MEMBER', 'VIEWER'),
+    board_role ENUM('OWNER', 'MEMBER'),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (board_id) REFERENCES boards(id) ON DELETE CASCADE,
     PRIMARY KEY(board_id, user_id)
@@ -70,10 +97,11 @@ CREATE TABLE tasks (
     `priority` ENUM('LOW', 'MEDIUM', 'HIGH'),
     position INTEGER NOT NULL,
     board_id BIGINT NOT NULL,
-    task_type_id BIGINT,
-    column_id BIGINT,
+    task_type_id BIGINT NOT NULL,
+    column_id BIGINT NOT NULL,
     assignee_id BIGINT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     last_modified_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     last_activity_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(title, board_id),
@@ -115,6 +143,7 @@ CREATE VIEW board_details AS
 SELECT
     b.id,
     b.title,
+    b.color,
     b.last_activity_at,
     b.last_modified_at,
     (
@@ -132,8 +161,9 @@ SELECT
         SELECT JSON_ARRAYAGG(JSON_OBJECT(
                 KEY 'id' VALUE c.id,
                 KEY 'label' VALUE c.label,
+                KEY 'color' VALUE c.color,
                 KEY 'position' VALUE c.position
-                             ))
+                             ) ORDER BY c.position)
         FROM columns c
         WHERE c.board_id = b.id
     ) as columns,
@@ -141,7 +171,7 @@ SELECT
         SELECT JSON_ARRAYAGG(JSON_OBJECT(
                 KEY 'id' VALUE tt.id,
                 KEY 'label' VALUE tt.label,
-                KEY 'color' VALUE tt.hex_color
+                KEY 'color' VALUE tt.color
                              ))
         FROM task_types tt
         WHERE tt.board_id = b.id
@@ -149,9 +179,10 @@ SELECT
 FROM boards b;
 
 CREATE VIEW list_boards AS (
-   SELECT DISTINCT
+   SELECT
        b.id,
        b.title,
+       b.color,
        b.last_activity_at,
        b.last_modified_at,
        (
@@ -170,7 +201,7 @@ CREATE VIEW list_boards AS (
    FROM boards b
         JOIN boards_members bm ON b.id = bm.board_id
         JOIN users u ON bm.user_id = u.id
-   GROUP BY b.id, b.title, b.last_activity_at, b.last_modified_at
+   GROUP BY b.id, b.title, b.color, b.last_activity_at, b.last_modified_at
 );
 
 CREATE VIEW list_tasks AS (
@@ -186,7 +217,7 @@ CREATE VIEW list_tasks AS (
       JSON_OBJECT(
               KEY 'id' VALUE tt.id,
               KEY 'label' VALUE tt.label,
-              KEY 'color' VALUE tt.hex_color
+              KEY 'color' VALUE tt.color
       ) as task_type,
       JSON_OBJECT(
               KEY 'id' VALUE u.id,
@@ -195,7 +226,7 @@ CREATE VIEW list_tasks AS (
       ) as assignee
   FROM tasks t
     JOIN task_types tt ON t.task_type_id = tt.id
-    JOIN users u ON u.id = t.assignee_id
+    LEFT JOIN users u ON u.id = t.assignee_id
 );
 
 CREATE VIEW task_details AS
@@ -210,7 +241,7 @@ SELECT
     t.last_modified_at,
     JSON_OBJECT(KEY 'id' VALUE c.id, KEY 'label' VALUE c.label, KEY 'position' VALUE c.position) as parent_column,
     JSON_OBJECT(KEY 'id' VALUE ta.id, KEY 'username' VALUE ta.username, KEY 'email' VALUE ta.email) as assignee,
-    JSON_OBJECT(KEY 'id' VALUE tt.id, KEY 'label' VALUE tt.label, KEY 'color' VALUE tt.hex_color) as task_type,
+    JSON_OBJECT(KEY 'id' VALUE tt.id, KEY 'label' VALUE tt.label, KEY 'color' VALUE tt.color) as task_type,
     (
         SELECT JSON_ARRAYAGG(JSON_OBJECT(KEY 'id' VALUE tat.id, KEY 'filepath' VALUE tat.filepath))
         FROM attachments tat
@@ -219,24 +250,24 @@ SELECT
     (
         SELECT JSON_ARRAYAGG(
                        JSON_OBJECT(
-                           KEY 'id' VALUE c.id,
-                           KEY 'content' VALUE c.content,
+                           KEY 'id' VALUE cm.id,
+                           KEY 'content' VALUE cm.content,
                            KEY 'author_id' VALUE ca.id,
                            KEY 'author_username' VALUE ca.username,
                            KEY 'author_email' VALUE ca.email,
                            KEY 'attachments' VALUE (
                     SELECT JSON_ARRAYAGG(JSON_OBJECT(KEY 'id' VALUE cat.id, KEY 'filepath' VALUE cat.filepath))
                     FROM attachments cat
-                    WHERE cat.related_comment_id = c.id
+                    WHERE cat.related_comment_id = cm.id
                 )
             )
                )
-        FROM comments c
-                 JOIN users ca ON c.author_id = ca.id
-        WHERE c.task_id = t.id
+        FROM comments cm
+                 JOIN users ca ON cm.author_id = ca.id
+        WHERE cm.task_id = t.id
     ) as comments
 FROM tasks t
-         JOIN users ta ON t.assignee_id = ta.id
+         LEFT JOIN users ta ON t.assignee_id = ta.id
          JOIN task_types tt ON t.task_type_id = tt.id
          JOIN columns c ON t.column_id = c.id;
 
@@ -244,19 +275,22 @@ CREATE VIEW v_board_aggregate AS
 SELECT
     b.id,
     b.title,
-    b.external_payment_id,
+    b.color,
+    b.created_at,
+    b.last_modified_at,
+    b.last_activity_at,
     (
         SELECT JSON_ARRAYAGG(JSON_OBJECT(KEY 'user_id' VALUE bm.user_id, KEY 'role' VALUE bm.board_role))
         FROM boards_members bm
         WHERE bm.board_id = b.id
     ) as members,
     (
-        SELECT JSON_ARRAYAGG(JSON_OBJECT(KEY 'id' VALUE c.id, KEY 'label' VALUE c.label, KEY 'position' VALUE c.position))
+        SELECT JSON_ARRAYAGG(JSON_OBJECT(KEY 'id' VALUE c.id, KEY 'label' VALUE c.label, KEY 'color' VALUE c.color, KEY 'position' VALUE c.position) ORDER BY c.position)
         FROM columns c
         WHERE c.board_id = b.id
     ) as columns,
     (
-        SELECT JSON_ARRAYAGG(JSON_OBJECT(KEY 'id' VALUE tt.id, KEY 'label' VALUE tt.label, KEY 'color' VALUE tt.hex_color))
+        SELECT JSON_ARRAYAGG(JSON_OBJECT(KEY 'id' VALUE tt.id, KEY 'label' VALUE tt.label, KEY 'color' VALUE tt.color))
         FROM task_types tt
         WHERE tt.board_id = b.id
     ) as task_types
@@ -323,27 +357,30 @@ VALUES
     ('diane', 'diane@okina.dev', 'hash4'),
     ('ethan', 'ethan@okina.dev', 'hash5');
 
-INSERT INTO boards (title, external_payment_id) VALUES
-    ('Okina SaaS Roadmap', 'stripe_12345');
+INSERT INTO boards (title, color) VALUES
+    ('Okina SaaS Roadmap', '#4CAF50');
+
+INSERT INTO payments (provider_intent_id, amount, currency, status, subject_type, subject_id, subject_payload) VALUES
+    ('pi_seed_okina', 500, 'EUR', 'PROCESSED', 'BOARD', 1, '{"title":"Okina SaaS Roadmap","color":"#4CAF50"}');
 
 INSERT INTO boards_members (user_id, board_id, board_role) VALUES
                                                                (1, 1, 'OWNER'),
                                                                (2, 1, 'MEMBER'),
                                                                (3, 1, 'MEMBER'),
                                                                (4, 1, 'MEMBER'),
-                                                               (5, 1, 'VIEWER');
+                                                               (5, 1, 'MEMBER');
 
-INSERT INTO task_types (label, hex_color, board_id) VALUES
+INSERT INTO task_types (label, color, board_id) VALUES
                                                         ('Feature', '#4CAF50', 1),
                                                         ('Bug', '#F44336', 1),
                                                         ('Improvement', '#2196F3', 1),
                                                         ('Tech Debt', '#FF9800', 1);
 
-INSERT INTO `columns` (label, position, board_id) VALUES
-                                                      ('Todo', 1, 1),
-                                                      ('In Progress', 2, 1),
-                                                      ('Review', 3, 1),
-                                                      ('Done', 4, 1);
+INSERT INTO `columns` (label, color, position, board_id) VALUES
+                                                             ('Todo', '#9E9E9E', 1, 1),
+                                                             ('In Progress', '#2196F3', 2, 1),
+                                                             ('Review', '#FF9800', 3, 1),
+                                                             ('Done', '#4CAF50', 4, 1);
 
 INSERT INTO tasks
 (title, content, priority, position, board_id, task_type_id, column_id, assignee_id)
@@ -613,3 +650,46 @@ INSERT INTO attachments (filepath, uploaded_by_id, related_task_id, related_comm
                                                                                             ('uploads/bug_screenshot.png', 3, 4, NULL),
                                                                                             ('uploads/comment_discussion.txt', 2, NULL, 1),
                                                                                             ('uploads/review_notes.md', 4, NULL, 5);
+
+
+-- ============================================================
+-- Additional boards
+-- Board 2 : faroe (user_id=1) is NOT a member → 403 testing
+-- Board 3 & 4 : faroe is OWNER → visible on dashboard
+-- ============================================================
+
+INSERT INTO boards (title, color) VALUES
+    ('Refonte UI Mobile', '#2196F3'),       -- id=2
+    ('Beta Testing Pipeline', '#F44336'),   -- id=3
+    ('Marketing Q3', '#FF9800');            -- id=4
+
+INSERT INTO boards_members (user_id, board_id, board_role) VALUES
+    -- Board 2 : owner=bob, members=charlie+diane (PAS faroe)
+    (2, 2, 'OWNER'),
+    (3, 2, 'MEMBER'),
+    (4, 2, 'MEMBER'),
+    -- Board 3 : owner=faroe, member=bob
+    (1, 3, 'OWNER'),
+    (2, 3, 'MEMBER'),
+    -- Board 4 : owner=faroe, member=ethan
+    (1, 4, 'OWNER'),
+    (5, 4, 'MEMBER');
+
+INSERT INTO task_types (label, color, board_id) VALUES
+    ('Feature', '#4CAF50', 2),
+    ('Bug',     '#F44336', 2),
+    ('Feature', '#4CAF50', 3),
+    ('Bug',     '#F44336', 3),
+    ('Feature', '#4CAF50', 4),
+    ('Bug',     '#F44336', 4);
+
+INSERT INTO `columns` (label, color, position, board_id) VALUES
+    ('Todo',        '#9E9E9E', 1, 2),
+    ('In Progress', '#2196F3', 2, 2),
+    ('Done',        '#4CAF50', 3, 2),
+    ('Todo',        '#9E9E9E', 1, 3),
+    ('In Progress', '#2196F3', 2, 3),
+    ('Done',        '#4CAF50', 3, 3),
+    ('Todo',        '#9E9E9E', 1, 4),
+    ('In Progress', '#2196F3', 2, 4),
+    ('Done',        '#4CAF50', 3, 4);

@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="csrf-token" th:content="${csrf}">
+  <title th:text="${board.title()} + ' — Kanban'">Tableau — Kanban</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f3;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: #1a1a1a;
+      overflow: hidden;
+    }
+
+    /* ====== Header (Dashboard Sync) ====== */
+    .header {
+      background: #fff;
+      border-bottom: 1px solid #e8e8e8;
+      padding: 0.75rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 100;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 20px; }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #1a1a1a;
+      text-decoration: none;
+    }
+
+    .back-link {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #666;
+      font-size: 13px;
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: background .15s, color .15s;
+    }
+    .back-link:hover { background: #f5f5f3; color: #1a1a1a; }
+
+    /* User dropdown */
+    .user-menu { position: relative; }
+    .user-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1a1a1a;
+    }
+    .user-btn:hover { background: #fafafa; border-color: #ccc; }
+    .chevron { width: 12px; height: 12px; color: #999; transition: transform .2s; }
+    .user-btn[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+
+    .dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 6px;
+      min-width: 170px;
+      display: none;
+      z-index: 100;
+      box-shadow: 0 4px 16px rgba(0,0,0,.08);
+    }
+    .dropdown.open { display: block; }
+    .dropdown a, .dropdown button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 13px;
+      color: #1a1a1a;
+      background: none;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+    }
+    .dropdown a:hover, .dropdown button:hover { background: #f5f5f3; }
+    .dropdown hr { border: none; border-top: 1px solid #f0f0f0; margin: 4px 0; }
+    .dropdown .danger { color: #c0392b; }
+
+    /* ====== Board Title Area ====== */
+    .board-header {
+      padding: 1.5rem 2rem 1rem;
+      background: #fff;
+      border-bottom: 1px solid #e8e8e8;
+      flex-shrink: 0;
+    }
+
+    .board-title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .board-color-dot { width: 16px; height: 16px; border-radius: 50%; }
+    .board-title { font-size: 20px; font-weight: 700; color: #1a1a1a; }
+
+    .edit-board-btn {
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      padding: 6px;
+      color: #999;
+      cursor: pointer;
+      border-radius: 8px;
+      opacity: 0;
+      transition: all .2s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .board-title-row:hover .edit-board-btn { opacity: 1; }
+    .edit-board-btn:hover { color: #1a1a1a; border-color: #ddd; background: #f9f9f9; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+    .board-edit-form {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: #f9f9f9;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #eee;
+      margin-bottom: 12px;
+      animation: slideIn .2s ease-out;
+    }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+    .board-edit-form.active { display: flex; }
+    .board-title-row.hidden { display: none; }
+
+    .input-edit-title {
+      font-size: 16px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      outline: none;
+      width: 300px;
+      transition: border-color .15s;
+    }
+    .input-edit-title:focus { border-color: #1a1a1a; }
+    .input-edit-color { width: 32px; height: 32px; cursor: pointer; border: 2px solid #fff; border-radius: 50%; background: none; box-shadow: 0 0 0 1px #ddd; overflow: hidden; }
+    .input-edit-color::-webkit-color-swatch-wrapper { padding: 0; }
+    .input-edit-color::-webkit-color-swatch { border: none; border-radius: 50%; }
+
+    .save-board-btn { background: #1a1a1a; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .cancel-board-btn { background: none; border: none; color: #666; font-size: 13px; font-weight: 500; cursor: pointer; }
+
+    /* ====== Filters Bar ====== */
+    .filters-bar {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .filter-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .member-filters { display: flex; align-items: center; }
+    .member-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+      margin-left: -8px;
+      cursor: pointer;
+      transition: all .2s;
+      position: relative;
+    }
+    .member-avatar:first-child { margin-left: 0; }
+    .member-avatar:hover { transform: translateY(-2px); z-index: 10; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+    .member-avatar.active { transform: translateY(-4px); border-color: #1a1a1a; z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+
+    .member-avatar.c0 { background: #FF6B6B; }
+    .member-avatar.c1 { background: #4ECDC4; }
+    .member-avatar.c2 { background: #FFD166; }
+    .member-avatar.c3 { background: #95E1D3; }
+    .member-avatar.c4 { background: #A8DADC; }
+    .member-avatar.c5 { background: #F77F00; }
+    .member-avatar.c6 { background: #9B5DE5; }
+    .member-avatar.c7 { background: #06A77D; }
+
+    .type-filters { display: flex; gap: 8px; }
+    .type-chip {
+      font-size: 12px;
+      padding: 5px 12px;
+      background: #f5f5f3;
+      border: 1px solid #e8e8e8;
+      border-radius: 16px;
+      color: #666;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all .2s;
+      font-weight: 500;
+    }
+    .type-chip:hover { border-color: #ccc; color: #1a1a1a; background: #fff; }
+    .type-chip.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+    .type-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    /* ====== Kanban Grid ====== */
+    .kanban-container {
+      flex: 1;
+      padding: 1.5rem 2rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
+    }
+
+    .column {
+      flex: 0 0 300px;
+      background: #ebecf0;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      max-height: 100%;
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .column-header {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .column-title-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .column-color-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .column-title { font-size: 14px; font-weight: 700; color: #1a1a1a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .column-count { font-size: 12px; color: #777; font-weight: 600; background: rgba(0,0,0,0.05); padding: 2px 8px; border-radius: 10px; }
+
+    .column-body {
+      padding: 8px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    /* Task Card Placeholder */
+    .task-card {
+      background: #fff;
+      padding: 14px;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .task-card:hover { border-color: #ccc; box-shadow: 0 4px 10px rgba(0,0,0,0.06); transform: translateY(-1px); }
+
+    .task-type-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; display: inline-block; padding: 2px 6px; border-radius: 4px; }
+    .task-title { font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 10px; line-height: 1.4; }
+    
+    .task-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+    .task-meta { display: flex; align-items: center; gap: 12px; color: #999; font-size: 11px; font-weight: 500; }
+    .task-assignee { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #fff; font-weight: 700; border: 2px solid #fff; }
+
+    .add-task-btn {
+      margin: 8px;
+      padding: 10px;
+      background: none;
+      border: none;
+      border-radius: 8px;
+      color: #666;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all .15s;
+    }
+    .add-task-btn:hover { background: rgba(0,0,0,0.06); color: #1a1a1a; }
+
+    .empty-state { text-align: center; color: #999; padding: 2.5rem 1rem; font-size: 13px; font-style: italic; }
+
+    /* Scrollbar */
+    .column-body::-webkit-scrollbar { width: 6px; }
+    .column-body::-webkit-scrollbar-track { background: transparent; }
+    .column-body::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
+    .kanban-container::-webkit-scrollbar { height: 8px; }
+    .kanban-container::-webkit-scrollbar-track { background: transparent; }
+    .kanban-container::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <a th:href="@{/}" class="logo">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      Kanban
+    </a>
+    <a th:href="@{/home}" class="back-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Tableaux
+    </a>
+  </div>
+
+  <div class="user-menu">
+    <button class="user-btn" id="userBtn" type="button" aria-haspopup="true" aria-expanded="false">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span th:text="${connectedUser.userName}">User</span>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="dropdown" id="dropdown">
+      <a th:href="@{/user/account}">Mon compte</a>
+      <hr>
+      <form method="POST" th:action="@{/auth/logout}" style="display: contents;">
+        <input type="hidden" name="_csrf" th:value="${csrf}" />
+        <button type="submit" class="danger">Déconnecter</button>
+      </form>
+    </div>
+  </div>
+</header>
+
+<div class="board-header">
+  <div class="board-title-row" id="boardView">
+    <span class="board-color-dot" id="boardColorDisplay" th:style="'background:' + ${board.color()}"></span>
+    <h1 class="board-title" id="boardTitleDisplay" th:text="${board.title()}">Titre</h1>
+    
+    <th:block th:each="m : ${board.members()}" th:if="${m.userId() == connectedUser.id() && (m.role() == 'ADMIN' || m.role() == 'OWNER')}">
+      <button class="edit-board-btn" id="editBoardBtn" title="Modifier">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+      </button>
+    </th:block>
+  </div>
+
+  <th:block th:each="m : ${board.members()}" th:if="${m.userId() == connectedUser.id() && (m.role() == 'ADMIN' || m.role() == 'OWNER')}">
+    <div class="board-edit-form" id="boardEditForm" th:attr="data-board-id=${board.id()}">
+      <input type="color" class="input-edit-color" id="inputBoardColor" th:value="${board.color()}">
+      <input type="text" class="input-edit-title" id="inputBoardTitle" th:value="${board.title()}">
+      <button class="save-board-btn" id="saveBoardBtn">Valider</button>
+      <button class="cancel-board-btn" id="cancelBoardBtn">Annuler</button>
+    </div>
+  </th:block>
+
+  <div class="filters-bar">
+    <div class="filter-group">
+      <span class="filter-label">Membres</span>
+      <div class="member-filters">
+        <div class="member-avatar" 
+             th:each="m : ${board.members()}" 
+             th:classappend="'c' + ${m.userId() % 8}"
+             th:title="${m.userName()}"
+             th:attr="data-user-id=${m.userId()}">
+          <span th:text="${#strings.toUpperCase(#strings.substring(m.userName(), 0, 1))}">U</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-group" th:if="${!#lists.isEmpty(board.taskTypes())}">
+      <span class="filter-label">Types</span>
+      <div class="type-filters">
+        <div class="type-chip" th:each="tt : ${board.taskTypes()}" th:attr="data-type-id=${tt.id()}">
+          <span class="type-dot" th:style="'background:' + ${tt.color()}"></span>
+          <span th:text="${tt.label()}">Type</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="kanban-container">
+  <div class="column" th:each="col : ${board.columns()}" th:attr="data-column-id=${col.id()}">
+    <div class="column-header">
+      <div class="column-title-group">
+        <span class="column-color-dot" th:style="'background:' + ${col.color()}"></span>
+        <span class="column-title" th:text="${col.label()}">En cours</span>
+      </div>
+      <span class="column-count">0</span>
+    </div>
+    <div class="column-body">
+      <div class="empty-state">Aucune tâche</div>
+    </div>
+    <button class="add-task-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Ajouter
+    </button>
+  </div>
+</main>
+
+<script th:inline="javascript">
+  document.addEventListener('DOMContentLoaded', () => {
+    // Dropdown User
+    const userBtn = document.getElementById('userBtn');
+    const dropdown = document.getElementById('dropdown');
+    userBtn.addEventListener('click', () => {
+      const isOpen = dropdown.classList.toggle('open');
+      userBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+    document.addEventListener('click', (e) => {
+      if (!userBtn.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.classList.remove('open');
+        userBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // Inline Editing
+    const editBoardBtn = document.getElementById('editBoardBtn');
+    if (editBoardBtn) {
+      const boardView = document.getElementById('boardView');
+      const boardEditForm = document.getElementById('boardEditForm');
+      const cancelBoardBtn = document.getElementById('cancelBoardBtn');
+      const saveBoardBtn = document.getElementById('saveBoardBtn');
+      const inputBoardTitle = document.getElementById('inputBoardTitle');
+      const inputBoardColor = document.getElementById('inputBoardColor');
+      const boardTitleDisplay = document.getElementById('boardTitleDisplay');
+      const boardColorDisplay = document.getElementById('boardColorDisplay');
+      const boardId = boardEditForm.dataset.boardId;
+      const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
+      const toggleEdit = () => {
+        boardView.classList.toggle('hidden');
+        boardEditForm.classList.toggle('active');
+        if (boardEditForm.classList.contains('active')) inputBoardTitle.focus();
+      };
+
+      editBoardBtn.addEventListener('click', toggleEdit);
+      cancelBoardBtn.addEventListener('click', toggleEdit);
+
+      saveBoardBtn.addEventListener('click', async () => {
+        const newTitle = inputBoardTitle.value.trim();
+        const newColor = inputBoardColor.value;
+        if (!newTitle) return alert('Titre requis');
+        
+        saveBoardBtn.disabled = true;
+        try {
+          const response = await fetch('/api/boards/update-infos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            body: JSON.stringify({ boardId: parseInt(boardId), title: newTitle, color: newColor })
+          });
+          if (response.ok) {
+            boardTitleDisplay.textContent = newTitle;
+            boardColorDisplay.style.background = newColor;
+            document.title = `${newTitle} — Kanban`;
+            toggleEdit();
+          }
+        } catch (err) { console.error(err); }
+        finally { saveBoardBtn.disabled = false; }
+      });
+    }
+
+    // Filter Chips
+    document.querySelectorAll('.member-avatar, .type-chip').forEach(el => {
+      el.addEventListener('click', () => {
+        el.classList.toggle('active');
+        // Filter logic to be implemented with tasks
+      });
+    });
+  });
+</script>
+
+</body>
+</html>

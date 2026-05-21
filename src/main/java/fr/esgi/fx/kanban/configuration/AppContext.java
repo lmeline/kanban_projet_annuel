@@ -1,6 +1,10 @@
 package fr.esgi.fx.kanban.configuration;
 
 
+import fr.esgi.fx.kanban.application.board.commands.UpdateBoardInfosCommandHandler;
+import fr.esgi.fx.kanban.application.board.queries.RetrieveBoardQuery;
+import fr.esgi.fx.kanban.application.board.queries.RetrieveBoardQueryHandler;
+import fr.esgi.fx.kanban.application.board.queries.RetrieveUserBoardsQueryHandler;
 import fr.esgi.fx.kanban.application.user.commands.UserChangePasswordCommandHandler;
 import fr.esgi.fx.kanban.application.user.commands.UserDeleteAccountCommandHandler;
 import fr.esgi.fx.kanban.application.user.commands.UserLoginCommandHandler;
@@ -9,7 +13,10 @@ import fr.esgi.fx.kanban.application.user.commands.UserUpdateInfosCommandHandler
 
 import fr.esgi.fx.kanban.application.user.queries.RetrieveUserQueryHandler;
 import fr.esgi.fx.kanban.domain.user.ports.PasswordHasher;
+import fr.esgi.fx.kanban.infrastructure.board.persistence.H2BoardQueryRepository;
+import fr.esgi.fx.kanban.infrastructure.board.persistence.H2BoardRepository;
 import fr.esgi.fx.kanban.infrastructure.shared.config.H2DatabaseConfig;
+import fr.esgi.fx.kanban.infrastructure.shared.config.JdbcTemplate;
 import fr.esgi.fx.kanban.infrastructure.user.adapters.BcryptPasswordHasher;
 import fr.esgi.fx.kanban.infrastructure.user.persistence.H2UserRepository;
 import fr.esgi.fx.kanban.infrastructure.user.persistence.H2UserQueryRepository;
@@ -26,11 +33,15 @@ public class AppContext implements ServletContextListener {
     public void contextInitialized(ServletContextEvent sce) {
         try {
             DataSource pool = H2DatabaseConfig.getPool();
+            JdbcTemplate jdbcTemplate = new JdbcTemplate(pool);
             System.out.println("✅ Pool OK");
 
             H2UserRepository userWriteRepository = new H2UserRepository(pool);
             H2UserQueryRepository userQueryRepository = new H2UserQueryRepository(pool);
             System.out.println("✅ User Repos OK");
+
+            H2BoardQueryRepository boardQueryRepository = new H2BoardQueryRepository(jdbcTemplate);
+            H2BoardRepository boardWriteRepository = new H2BoardRepository(jdbcTemplate);
 
             PasswordHasher passwordHasher = new BcryptPasswordHasher();
 
@@ -49,6 +60,15 @@ public class AppContext implements ServletContextListener {
                 new RetrieveUserQueryHandler(userQueryRepository)
             ));
             System.out.println("✅ User Context OK");
+
+            addToContext(sce, List.of(
+                    // Commands
+                    new UpdateBoardInfosCommandHandler(boardWriteRepository),
+                    // Queries
+                    new RetrieveUserBoardsQueryHandler(boardQueryRepository),
+                    new RetrieveBoardQueryHandler(boardQueryRepository)
+            ));
+            System.out.println("✅ Board Context OK");
 
 
         } catch (Exception e) {
