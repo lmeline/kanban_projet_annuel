@@ -1,6 +1,9 @@
 package fr.esgi.fx.kanban.domain.board.exceptions;
 
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
+import fr.esgi.fx.kanban.domain.board.valueobjects.TaskTypeId;
+import fr.esgi.fx.kanban.domain.shared.valueobjects.Color;
+import fr.esgi.fx.kanban.domain.shared.valueobjects.Label;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 
 /**
@@ -56,6 +59,56 @@ public class BoardException extends RuntimeException {
     public static final class NoOwner extends BoardException {
         public NoOwner() {
             super("Un board doit avoir au moins un OWNER");
+        }
+    }
+
+    /**
+     * Thrown when a task type cannot be located within the board by its id.
+     */
+    public static final class TaskTypeNotFound extends BoardException {
+        public TaskTypeNotFound(TaskTypeId taskTypeId) {
+            super("Le type de tâche demandé n'existe pas dans le board : " + taskTypeId.toLong());
+        }
+    }
+
+    /**
+     * Thrown when adding or updating a task type with a label already used by another
+     * task type within the same board.
+     */
+    public static final class TaskTypeLabelAlreadyTaken extends BoardException {
+        public TaskTypeLabelAlreadyTaken(Label label) {
+            super("Un type de tâche avec ce label existe déjà dans le board : " + label.value());
+        }
+    }
+
+    /**
+     * Thrown when adding or updating a task type with a color already used by another
+     * task type within the same board.
+     */
+    public static final class TaskTypeColorAlreadyTaken extends BoardException {
+        public TaskTypeColorAlreadyTaken(Color color) {
+            super("Un type de tâche avec cette couleur existe déjà dans le board : " + color.value());
+        }
+    }
+
+    /**
+     * Thrown when a task type removal is refused because tasks still reference it.
+     * The cross-aggregate check is performed by the application layer before the
+     * mutation is attempted.
+     */
+    public static final class TaskTypeHasDependencies extends BoardException {
+        public TaskTypeHasDependencies(TaskTypeId id) {
+            super("Le type de tâche " + id.toLong() + " est référencé par des tâches, supprimez ou mettez à jour ces tâches avant de retenter");
+        }
+    }
+
+    /**
+     * Thrown when removing a task type would leave the board without any,
+     * violating the aggregate invariant of at least one task type per board.
+     */
+    public static final class LastTaskTypeProtected extends BoardException {
+        public LastTaskTypeProtected(TaskTypeId id) {
+            super("Le type de tâche " + id.toLong() + " est le dernier du board et ne peut pas être supprimé");
         }
     }
 }
