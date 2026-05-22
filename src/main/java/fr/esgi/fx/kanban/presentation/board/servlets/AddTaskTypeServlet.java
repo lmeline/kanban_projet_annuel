@@ -47,6 +47,7 @@ public class AddTaskTypeServlet extends BaseApiServlet {
         e.printStackTrace();
         switch (e) {
             case BoardException.NotFound ex -> sendError(resp, 404, ex.getMessage());
+            case BoardException.Unauthorized ex -> sendError(resp, 403, ex.getMessage());
             case BoardException.TaskTypeLabelAlreadyTaken ex -> sendError(resp, 409, ex.getMessage());
             case BoardException.TaskTypeColorAlreadyTaken ex -> sendError(resp, 409, ex.getMessage());
             default -> super.handleException(resp, e);

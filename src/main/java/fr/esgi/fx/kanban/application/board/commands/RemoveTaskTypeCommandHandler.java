@@ -7,7 +7,12 @@ import fr.esgi.fx.kanban.domain.board.exceptions.BoardException;
 import fr.esgi.fx.kanban.domain.board.ports.BoardRepository;
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardRole;
 
-
+/**
+ * Command handler responsible for removing a task type from a board.
+ * Authorization is restricted to ADMIN role or above. The removal is refused
+ * if any task references the type ({@link TaskTypeDependenciesChecker}), and
+ * the aggregate further protects the invariant of at least one task type per board.
+ */
 public final class RemoveTaskTypeCommandHandler implements CommandHandler<RemoveTaskTypeCommand> {
     private final BoardRepository repository;
     private final TaskTypeDependenciesChecker taskTypeDependenciesChecker;

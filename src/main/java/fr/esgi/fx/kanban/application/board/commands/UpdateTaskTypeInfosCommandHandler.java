@@ -6,6 +6,11 @@ import fr.esgi.fx.kanban.domain.board.exceptions.BoardException;
 import fr.esgi.fx.kanban.domain.board.ports.BoardRepository;
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardRole;
 
+/**
+ * Command handler responsible for updating both the label and the color of an
+ * existing task type within a board. Authorization is restricted to ADMIN role
+ * or above, and the update is applied atomically by the aggregate.
+ */
 public final class UpdateTaskTypeInfosCommandHandler implements CommandHandler<UpdateTaskTypeInfosCommand> {
     private final BoardRepository repository;
 
@@ -20,8 +25,7 @@ public final class UpdateTaskTypeInfosCommandHandler implements CommandHandler<U
 
         board.requireRole(command.authorId(), BoardRole.ADMIN);
 
-        board.renameTaskType(command.label(), command.taskTypeId());
-        board.changeTaskTypeColor(command.color(), command.taskTypeId());
+        board.updateTaskTypeInfos(command.taskTypeId(), command.label(), command.color());
 
         repository.save(board);
     }

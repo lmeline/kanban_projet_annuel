@@ -4,11 +4,8 @@ import fr.esgi.fx.kanban.domain.board.valueobjects.TaskTypeId;
 
 /**
  * Application-layer lookup port answering whether a task type is referenced
- * by any task on the system. Used by command handlers to decide whether a
- * removal is safe.
- *
- * <p>Owned by the Board context (consumer of the lookup), implemented by the
- * Task context's infrastructure layer.</p>
+ * by any task in the system. Used by command handlers to decide whether a
+ * removal is safe before delegating to the aggregate.
  */
 public interface TaskTypeDependenciesChecker {
 
