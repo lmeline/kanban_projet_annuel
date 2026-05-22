@@ -12,12 +12,12 @@ import java.util.Optional;
  */
 public interface UserRepository {
     /**
-     * Persists a new user in the system.
-     * 
+     * Persists a new user in the system. The aggregate's identity must already
+     * be set by the caller (generated via {@code IdGenerator}).
+     *
      * @param newUser The aggregate to add.
-     * @return The persisted user with its generated identity.
      */
-    User add(User newUser);
+    void add(User newUser);
 
     /**
      * Finds a user by their unique username.

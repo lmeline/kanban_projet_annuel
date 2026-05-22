@@ -26,7 +26,7 @@ public class UserRowMapper {
      */
     public static User toAggregate(ResultSet rs) throws SQLException {
         return User.restore(
-                new UserId(rs.getLong("id")),
+                UserId.fromLong(rs.getLong("id")),
                 new UserName(rs.getString("username")),
                 new Email(rs.getString("email")),
                 new HashedPassword(rs.getString("password_hash")),

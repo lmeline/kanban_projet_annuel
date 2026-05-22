@@ -24,14 +24,14 @@ public class TaskType {
     }
 
     /**
-     * Builds a brand new task type not yet persisted (id will be assigned on save).
+     * Builds a brand new task type with its identity assigned upfront.
      *
      * @param label The task type's label.
      * @param color The task type's representative color.
-     * @return A new transient TaskType instance.
+     * @return A new TaskType instance.
      */
     public static TaskType create(Label label, Color color) {
-        return new TaskType(null, label, color);
+        return new TaskType(TaskTypeId.generate(), label, color);
     }
 
     /**

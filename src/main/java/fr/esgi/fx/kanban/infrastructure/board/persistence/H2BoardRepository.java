@@ -26,7 +26,7 @@ public class H2BoardRepository extends H2Repository implements BoardRepository {
                         board.color().value(),
                         board.timeStamps().lastModifiedAt(),
                         board.timeStamps().lastActivityAt(),
-                        board.id().value()
+                        board.id().toLong()
                 );
 
                 database.batch(
@@ -37,7 +37,7 @@ public class H2BoardRepository extends H2Repository implements BoardRepository {
                             stmt.setString(1, c.label().value());
                             stmt.setString(2, c.color().value());
                             stmt.setInt(3, c.position().value());
-                            stmt.setLong(4, c.id().value());
+                            stmt.setLong(4, c.id().toLong());
                         }
                 );
 
@@ -48,7 +48,7 @@ public class H2BoardRepository extends H2Repository implements BoardRepository {
                         (stmt, tt) -> {
                             stmt.setString(1, tt.label().value());
                             stmt.setString(2, tt.color().value());
-                            stmt.setLong(3, tt.id().value());
+                            stmt.setLong(3, tt.id().toLong());
                         }
                 );
             });
@@ -63,7 +63,7 @@ public class H2BoardRepository extends H2Repository implements BoardRepository {
             return database.queryOne(
                     "SELECT * FROM v_board_aggregate WHERE id = ?",
                     BoardRowMapper::toAggregate,
-                    boardId.value()
+                    boardId.toLong()
             );
         } catch (DatabaseException e) {
             throw new BoardException.RepositoryFailure(e);

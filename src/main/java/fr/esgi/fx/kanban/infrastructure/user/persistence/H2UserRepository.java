@@ -29,35 +29,27 @@ public class H2UserRepository implements UserRepository {
     }
 
     /**
-     * Inserts a new user into the 'users' table.
-     * 
+     * Inserts a new user into the 'users' table using the identity already
+     * carried by the aggregate (assigned by the domain via an IdGenerator).
+     *
      * @param newUser The aggregate to persist.
-     * @return A restored User instance with the generated database ID.
      * @throws UserException.RepositoryFailure if the SQL insert fails.
      */
     @Override
-    public User add(User newUser) {
+    public void add(User newUser) {
         try {
-            Long generatedId = database.insert(
-                    "INSERT INTO users (username, email, password_hash, created_at, last_modified_at) VALUES (?,?,?,?,?);",
+            database.update(
+                    "INSERT INTO users (id, username, email, password_hash, created_at, last_modified_at) VALUES (?,?,?,?,?,?)",
+                    newUser.getId().toLong(),
                     newUser.getUserName().value(),
                     newUser.getEmail().value(),
                     newUser.getPassword().value(),
                     newUser.getTimeStamps().createdAt(),
                     newUser.getTimeStamps().updatedAt()
             );
-
-            return User.restore(
-                    new UserId(generatedId),
-                    newUser.getUserName(),
-                    newUser.getEmail(),
-                    newUser.getPassword(),
-                    newUser.getTimeStamps()
-            );
         } catch (DatabaseException e) {
             throw new UserException.RepositoryFailure(e);
         }
-
     }
 
     /**
@@ -97,7 +89,7 @@ public class H2UserRepository implements UserRepository {
                     FROM users WHERE id = ?;
                     """,
                 UserRowMapper::toAggregate,
-                id.value()
+                id.toLong()
             );
         } catch (DatabaseException e) {
             throw new UserException.RepositoryFailure(e);
@@ -148,7 +140,7 @@ public class H2UserRepository implements UserRepository {
                     user.getEmail().value(),
                     user.getPassword().value(),
                     user.getTimeStamps().updatedAt(),
-                    user.getId().value()
+                    user.getId().toLong()
             );
         } catch (DatabaseException e) {
             throw new UserException.RepositoryFailure(e);
@@ -157,7 +149,7 @@ public class H2UserRepository implements UserRepository {
 
     /**
      * Deletes a user from the 'users' table.
-     * 
+     *
      * @param userId The ID of the user to remove.
      * @throws UserException.RepositoryFailure if the SQL delete fails.
      */
@@ -166,7 +158,7 @@ public class H2UserRepository implements UserRepository {
         try {
             database.update(
                     "DELETE FROM users WHERE id = ?",
-                    userId.value()
+                    userId.toLong()
             );
         } catch (DatabaseException e) {
             throw new UserException.RepositoryFailure(e);
