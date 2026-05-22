@@ -50,9 +50,9 @@ public record UserChangePasswordRequest(
      * @param userId The ID of the user performing the change.
      * @return A UserChangePasswordCommand.
      */
-    public UserChangePasswordCommand toCommand(Long userId) {
+    public UserChangePasswordCommand toCommand(String userId) {
         return new UserChangePasswordCommand(
-                UserId.fromLong(userId),
+                UserId.fromString(userId),
                 PlainPassword.fromString(currentPassword),
                 RawPassword.fromString(newPassword)
         );

@@ -8,9 +8,9 @@ public record RetrieveUserBoardsRequest(
         Integer page,
         Integer size
 ) {
-    public RetrieveUserBoardsQuery toQuery(Long userId) {
+    public RetrieveUserBoardsQuery toQuery(String userId) {
         return new RetrieveUserBoardsQuery(
-                UserId.fromLong(userId),
+                UserId.fromString(userId),
                 Pagination.create(page, size)
         );
     }

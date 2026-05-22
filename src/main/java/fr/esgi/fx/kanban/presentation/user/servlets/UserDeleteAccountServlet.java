@@ -29,7 +29,7 @@ public class UserDeleteAccountServlet extends BaseHtmlServlet {
     protected void handlePost(HttpServletRequest req, HttpServletResponse resp) {
         UserSummary user = getConnectedUser(req);
 
-        UserDeleteAccountCommand command = new UserDeleteAccountCommand(UserId.fromLong(user.id()));
+        UserDeleteAccountCommand command = new UserDeleteAccountCommand(UserId.fromString(user.id()));
         handler.handle(command);
 
         SessionStore sessionStore = new HttpSessionStore(req);

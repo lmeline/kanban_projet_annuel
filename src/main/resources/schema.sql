@@ -42,7 +42,7 @@ CREATE TABLE boards (
 );
 
 CREATE TABLE payments (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    id BIGINT PRIMARY KEY,
     provider_intent_id VARCHAR(255) UNIQUE NOT NULL,
     amount BIGINT NOT NULL,
     currency CHAR(3) NOT NULL,
@@ -91,7 +91,7 @@ CREATE TABLE boards_members (
 );
 
 CREATE TABLE tasks (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    id BIGINT PRIMARY KEY,
     title VARCHAR(50) NOT NULL,
     content TEXT NOT NULL,
     `priority` ENUM('LOW', 'MEDIUM', 'HIGH'),
@@ -112,7 +112,7 @@ CREATE TABLE tasks (
 );
 
 CREATE TABLE comments (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    id BIGINT PRIMARY KEY,
     content TEXT NOT NULL,
     author_id BIGINT,
     task_id BIGINT,
@@ -123,7 +123,7 @@ CREATE TABLE comments (
 );
 
 CREATE TABLE attachments (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    id BIGINT PRIMARY KEY,
     filepath TEXT NOT NULL,
     uploaded_by_id BIGINT,
     related_task_id BIGINT,
@@ -349,47 +349,49 @@ CREATE VIEW v_user_details AS
 SELECT id, username, email, created_at, last_modified_at FROM users;
 
 -- USERS
--- Seed identifiers use small explicit BIGINTs (the column accepts any 64-bit value).
--- Runtime registrations use TSID-generated IDs (~10^18 range), no collision possible.
+-- Seed identifiers use TSID-shaped explicit BIGINTs (prefix encodes entity type):
+--   71xxxxx = users, 72xxxxx = boards, 73xxxxx = task_types, 74xxxxx = columns,
+--   75xxxxx = tasks, 76xxxxx = comments, 77xxxxx = attachments, 78xxxxx = payments.
 INSERT INTO users (id, username, email, password_hash)
 VALUES
-    (1, 'faroe', 'faroe@mail.com', '$2a$12$2WCVBoYUejMGGLN4RikHiuqMFfr.hJAR52q2qdyC9OJp48OqR1RvC'),
-    (2, 'bob', 'bob@okina.dev', 'hash2'),
-    (3, 'charlie', 'charlie@okina.dev', 'hash3'),
-    (4, 'diane', 'diane@okina.dev', 'hash4'),
-    (5, 'ethan', 'ethan@okina.dev', 'hash5');
+    (7100000000000000001, 'faroe', 'faroe@mail.com', '$2a$12$2WCVBoYUejMGGLN4RikHiuqMFfr.hJAR52q2qdyC9OJp48OqR1RvC'),
+    (7100000000000000002, 'bob', 'bob@okina.dev', 'hash2'),
+    (7100000000000000003, 'charlie', 'charlie@okina.dev', 'hash3'),
+    (7100000000000000004, 'diane', 'diane@okina.dev', 'hash4'),
+    (7100000000000000005, 'ethan', 'ethan@okina.dev', 'hash5');
 
 INSERT INTO boards (id, title, color) VALUES
-    (1, 'Okina SaaS Roadmap', '#4CAF50');
+    (7200000000000000001, 'Okina SaaS Roadmap', '#4CAF50');
 
-INSERT INTO payments (provider_intent_id, amount, currency, status, subject_type, subject_id, subject_payload) VALUES
-    ('pi_seed_okina', 500, 'EUR', 'PROCESSED', 'BOARD', 1, '{"title":"Okina SaaS Roadmap","color":"#4CAF50"}');
+INSERT INTO payments (id, provider_intent_id, amount, currency, status, subject_type, subject_id, subject_payload) VALUES
+    (7800000000000000001, 'pi_seed_okina', 500, 'EUR', 'PROCESSED', 'BOARD', 7200000000000000001, '{"title":"Okina SaaS Roadmap","color":"#4CAF50"}');
 
 INSERT INTO boards_members (user_id, board_id, board_role) VALUES
-                                                               (1, 1, 'OWNER'),
-                                                               (2, 1, 'MEMBER'),
-                                                               (3, 1, 'MEMBER'),
-                                                               (4, 1, 'MEMBER'),
-                                                               (5, 1, 'MEMBER');
+    (7100000000000000001, 7200000000000000001, 'OWNER'),
+    (7100000000000000002, 7200000000000000001, 'MEMBER'),
+    (7100000000000000003, 7200000000000000001, 'MEMBER'),
+    (7100000000000000004, 7200000000000000001, 'MEMBER'),
+    (7100000000000000005, 7200000000000000001, 'MEMBER');
 
 INSERT INTO task_types (id, label, color, board_id) VALUES
-                                                        (1, 'Feature', '#4CAF50', 1),
-                                                        (2, 'Bug', '#F44336', 1),
-                                                        (3, 'Improvement', '#2196F3', 1),
-                                                        (4, 'Tech Debt', '#FF9800', 1);
+    (7300000000000000001, 'Feature',     '#4CAF50', 7200000000000000001),
+    (7300000000000000002, 'Bug',         '#F44336', 7200000000000000001),
+    (7300000000000000003, 'Improvement', '#2196F3', 7200000000000000001),
+    (7300000000000000004, 'Tech Debt',   '#FF9800', 7200000000000000001);
 
 INSERT INTO `columns` (id, label, color, position, board_id) VALUES
-                                                             (1, 'Todo', '#9E9E9E', 1, 1),
-                                                             (2, 'In Progress', '#2196F3', 2, 1),
-                                                             (3, 'Review', '#FF9800', 3, 1),
-                                                             (4, 'Done', '#4CAF50', 4, 1);
+    (7400000000000000001, 'Todo',        '#9E9E9E', 1, 7200000000000000001),
+    (7400000000000000002, 'In Progress', '#2196F3', 2, 7200000000000000001),
+    (7400000000000000003, 'Review',      '#FF9800', 3, 7200000000000000001),
+    (7400000000000000004, 'Done',        '#4CAF50', 4, 7200000000000000001);
 
 INSERT INTO tasks
-(title, content, priority, position, board_id, task_type_id, column_id, assignee_id)
+(id, title, content, priority, position, board_id, task_type_id, column_id, assignee_id)
 VALUES
 
 -- TODO
 (
+    7500000000000000001,
     'Concevoir système de notifications',
     '# 🔔 Notifications
 
@@ -409,10 +411,11 @@ VALUES
     - Stockage en base ou Redis ?
     - Notifications email nécessaires ?
     ',
-    'MEDIUM', 1, 1, 1, 1, 4
+    'MEDIUM', 1, 7200000000000000001, 7300000000000000001, 7400000000000000001, 7100000000000000004
 ),
 
 (
+    7500000000000000002,
     'Créer endpoint API boards',
     '# 🌐 API Boards
 
@@ -431,11 +434,12 @@ VALUES
     ## Validation
     - title requis (max 50 chars)
     ',
-    'HIGH', 2, 1, 1, 1, 2
+    'HIGH', 2, 7200000000000000001, 7300000000000000001, 7400000000000000001, 7100000000000000002
 ),
 
 -- IN PROGRESS
 (
+    7500000000000000003,
     'Implémenter drag and drop',
     '# 🧩 Drag and Drop
 
@@ -454,10 +458,11 @@ VALUES
     - déplacement rapide
     - conflits de position
     ',
-    'HIGH', 1, 1, 3, 2, 3
+    'HIGH', 1, 7200000000000000001, 7300000000000000003, 7400000000000000002, 7100000000000000003
 ),
 
 (
+    7500000000000000004,
     'Corriger bug duplication tâches',
     '# 🐛 Bug duplication
 
@@ -476,11 +481,12 @@ VALUES
     debounce(createTask, 300)
     ~~~
     ',
-    'HIGH', 2, 1, 2, 2, 3
+    'HIGH', 2, 7200000000000000001, 7300000000000000002, 7400000000000000002, 7100000000000000003
 ),
 
 -- REVIEW
 (
+    7500000000000000005,
     'Ajouter pièces jointes',
     '# 📎 Attachments
 
@@ -500,11 +506,12 @@ VALUES
     - vérifier MIME type
     - limiter taille (5MB)
     ',
-    'MEDIUM', 1, 1, 1, 3, 1
+    'MEDIUM', 1, 7200000000000000001, 7300000000000000001, 7400000000000000003, 7100000000000000001
 ),
 
 -- DONE
 (
+    7500000000000000006,
     'Mettre en place authentification',
     '# 🔐 Authentification
 
@@ -520,10 +527,11 @@ VALUES
     ## Notes
     Système stable en production
     ',
-    'HIGH', 1, 1, 1, 4, 1
+    'HIGH', 1, 7200000000000000001, 7300000000000000001, 7400000000000000004, 7100000000000000001
 ),
 
 (
+    7500000000000000007,
     'Créer schéma base de données',
     '# 🧱 Database
 
@@ -541,117 +549,102 @@ VALUES
     - ajouter index
     - optimiser requêtes
     ',
-    'HIGH', 2, 1, 4, 4, 2
+    'HIGH', 2, 7200000000000000001, 7300000000000000004, 7400000000000000004, 7100000000000000002
 );
 
 
-INSERT INTO comments (content, author_id, task_id) VALUES
+INSERT INTO comments (id, content, author_id, task_id) VALUES
+    (7600000000000000001,
+     'Franchement la partie notifications mérite qu''on anticipe Redis dès maintenant.
 
-                                                       (
-                                                           'Franchement la partie notifications mérite qu''on anticipe Redis dès maintenant.
+      Sinon on va devoir tout refactor plus tard 😅',
+     7100000000000000002, 7500000000000000001),
 
-                                                           Sinon on va devoir tout refactor plus tard 😅',
-                                                           2, 1
-                                                       ),
+    (7600000000000000002,
+     'Pas faux.
 
-                                                       (
-                                                           'Pas faux.
+      On peut partir sur DB pour le MVP et abstraire avec un service pour switch facilement.',
+     7100000000000000001, 7500000000000000001),
 
-                                                           On peut partir sur DB pour le MVP et abstraire avec un service pour switch facilement.',
-                                                           1, 1
-                                                       ),
+    (7600000000000000003,
+     'Pour l''API boards, pense à filtrer par utilisateur connecté.
 
-                                                       (
-                                                           'Pour l''API boards, pense à filtrer par utilisateur connecté.
+      Sinon on expose toutes les boards 😬',
+     7100000000000000003, 7500000000000000002),
 
-                                                           Sinon on expose toutes les boards 😬',
-                                                           3, 2
-                                                       ),
+    (7600000000000000004,
+     'Oui bien vu.
 
-                                                       (
-                                                           'Oui bien vu.
+      Je vais ajouter un scope + middleware.',
+     7100000000000000002, 7500000000000000002),
 
-                                                           Je vais ajouter un scope + middleware.',
-                                                           2, 2
-                                                       ),
+    (7600000000000000005,
+     'Le drag and drop fonctionne bien en local 👍
 
-                                                       (
-                                                           'Le drag and drop fonctionne bien en local 👍
+      Par contre j''ai un bug quand je change rapidement de colonne.',
+     7100000000000000004, 7500000000000000003),
 
-                                                           Par contre j''ai un bug quand je change rapidement de colonne.',
-                                                           4, 3
-                                                       ),
+    (7600000000000000006,
+     'Yes j''ai vu aussi.
 
-                                                       (
-                                                           'Yes j''ai vu aussi.
+      Je pense que c''est un problème de state non synchronisé.',
+     7100000000000000003, 7500000000000000003),
 
-                                                           Je pense que c''est un problème de state non synchronisé.',
-                                                           3, 3
-                                                       ),
+    (7600000000000000007,
+     'Le debounce corrige bien le bug de duplication.
 
-                                                       (
-                                                           'Le debounce corrige bien le bug de duplication.
+      Testé avec spam click 👌',
+     7100000000000000005, 7500000000000000004),
 
-                                                           Testé avec spam click 👌',
-                                                           5, 4
-                                                       ),
+    (7600000000000000008,
+     'Nice !
 
-                                                       (
-                                                           'Nice !
+      On devrait aussi désactiver le bouton pendant la requête.',
+     7100000000000000002, 7500000000000000004),
 
-                                                           On devrait aussi désactiver le bouton pendant la requête.',
-                                                           2, 4
-                                                       ),
+    (7600000000000000009,
+     'Pour les pièces jointes, on limite à 5MB c''est suffisant ?
 
-                                                       (
-                                                           'Pour les pièces jointes, on limite à 5MB c''est suffisant ?
+      Certains users vont vouloir uploader des gros PDF.',
+     7100000000000000001, 7500000000000000005),
 
-                                                           Certains users vont vouloir uploader des gros PDF.',
-                                                           1, 5
-                                                       ),
+    (7600000000000000010,
+     'On peut commencer comme ça et ajuster selon usage.
 
-                                                       (
-                                                           'On peut commencer comme ça et ajuster selon usage.
+      Sinon stockage va exploser.',
+     7100000000000000004, 7500000000000000005),
 
-                                                           Sinon stockage va exploser.',
-                                                           4, 5
-                                                       ),
+    (7600000000000000011,
+     'L''auth fonctionne nickel.
 
-                                                       (
-                                                           'L''auth fonctionne nickel.
+      Testé login + register + logout.',
+     7100000000000000003, 7500000000000000006),
 
-                                                           Testé login + register + logout.',
-                                                           3, 6
-                                                       ),
+    (7600000000000000012,
+     'Top 👍
 
-                                                       (
-                                                           'Top 👍
+      Prochaine étape : refresh token.',
+     7100000000000000002, 7500000000000000006),
 
-                                                           Prochaine étape : refresh token.',
-                                                           2, 6
-                                                       ),
+    (7600000000000000013,
+     'La base est clean.
 
-                                                       (
-                                                           'La base est clean.
+      Par contre il manque des index sur tasks.',
+     7100000000000000005, 7500000000000000007),
 
-                                                           Par contre il manque des index sur tasks.',
-                                                           5, 7
-                                                       ),
+    (7600000000000000014,
+     'Oui clairement.
 
-                                                       (
-                                                           'Oui clairement.
+      On ajoutera ça avant la mise en prod.',
+     7100000000000000001, 7500000000000000007);
 
-                                                           On ajoutera ça avant la mise en prod.',
-                                                           1, 7
-                                                       );
-
-INSERT INTO attachments (filepath, uploaded_by_id, related_task_id, related_comment_id) VALUES
-                                                                                            ('uploads/specs_notifications_v1.pdf', 1, 1, NULL),
-                                                                                            ('uploads/api_boards_postman_collection.json', 2, 2, NULL),
-                                                                                            ('uploads/drag_drop_demo.gif', 4, 3, NULL),
-                                                                                            ('uploads/bug_screenshot.png', 3, 4, NULL),
-                                                                                            ('uploads/comment_discussion.txt', 2, NULL, 1),
-                                                                                            ('uploads/review_notes.md', 4, NULL, 5);
+INSERT INTO attachments (id, filepath, uploaded_by_id, related_task_id, related_comment_id) VALUES
+    (7700000000000000001, 'uploads/specs_notifications_v1.pdf',        7100000000000000001, 7500000000000000001, NULL),
+    (7700000000000000002, 'uploads/api_boards_postman_collection.json',7100000000000000002, 7500000000000000002, NULL),
+    (7700000000000000003, 'uploads/drag_drop_demo.gif',                7100000000000000004, 7500000000000000003, NULL),
+    (7700000000000000004, 'uploads/bug_screenshot.png',                7100000000000000003, 7500000000000000004, NULL),
+    (7700000000000000005, 'uploads/comment_discussion.txt',            7100000000000000002, NULL,                 7600000000000000001),
+    (7700000000000000006, 'uploads/review_notes.md',                   7100000000000000004, NULL,                 7600000000000000005);
 
 
 -- ============================================================
@@ -661,37 +654,37 @@ INSERT INTO attachments (filepath, uploaded_by_id, related_task_id, related_comm
 -- ============================================================
 
 INSERT INTO boards (id, title, color) VALUES
-    (2, 'Refonte UI Mobile', '#2196F3'),
-    (3, 'Beta Testing Pipeline', '#F44336'),
-    (4, 'Marketing Q3', '#FF9800');
+    (7200000000000000002, 'Refonte UI Mobile',     '#2196F3'),
+    (7200000000000000003, 'Beta Testing Pipeline', '#F44336'),
+    (7200000000000000004, 'Marketing Q3',          '#FF9800');
 
 INSERT INTO boards_members (user_id, board_id, board_role) VALUES
     -- Board 2 : owner=bob, members=charlie+diane (PAS faroe)
-    (2, 2, 'OWNER'),
-    (3, 2, 'MEMBER'),
-    (4, 2, 'MEMBER'),
+    (7100000000000000002, 7200000000000000002, 'OWNER'),
+    (7100000000000000003, 7200000000000000002, 'MEMBER'),
+    (7100000000000000004, 7200000000000000002, 'MEMBER'),
     -- Board 3 : owner=faroe, member=bob
-    (1, 3, 'OWNER'),
-    (2, 3, 'MEMBER'),
+    (7100000000000000001, 7200000000000000003, 'OWNER'),
+    (7100000000000000002, 7200000000000000003, 'MEMBER'),
     -- Board 4 : owner=faroe, member=ethan
-    (1, 4, 'OWNER'),
-    (5, 4, 'MEMBER');
+    (7100000000000000001, 7200000000000000004, 'OWNER'),
+    (7100000000000000005, 7200000000000000004, 'MEMBER');
 
 INSERT INTO task_types (id, label, color, board_id) VALUES
-    (5,  'Feature', '#4CAF50', 2),
-    (6,  'Bug',     '#F44336', 2),
-    (7,  'Feature', '#4CAF50', 3),
-    (8,  'Bug',     '#F44336', 3),
-    (9,  'Feature', '#4CAF50', 4),
-    (10, 'Bug',     '#F44336', 4);
+    (7300000000000000005, 'Feature', '#4CAF50', 7200000000000000002),
+    (7300000000000000006, 'Bug',     '#F44336', 7200000000000000002),
+    (7300000000000000007, 'Feature', '#4CAF50', 7200000000000000003),
+    (7300000000000000008, 'Bug',     '#F44336', 7200000000000000003),
+    (7300000000000000009, 'Feature', '#4CAF50', 7200000000000000004),
+    (7300000000000000010, 'Bug',     '#F44336', 7200000000000000004);
 
 INSERT INTO `columns` (id, label, color, position, board_id) VALUES
-    (5,  'Todo',        '#9E9E9E', 1, 2),
-    (6,  'In Progress', '#2196F3', 2, 2),
-    (7,  'Done',        '#4CAF50', 3, 2),
-    (8,  'Todo',        '#9E9E9E', 1, 3),
-    (9,  'In Progress', '#2196F3', 2, 3),
-    (10, 'Done',        '#4CAF50', 3, 3),
-    (11, 'Todo',        '#9E9E9E', 1, 4),
-    (12, 'In Progress', '#2196F3', 2, 4),
-    (13, 'Done',        '#4CAF50', 3, 4);
+    (7400000000000000005, 'Todo',        '#9E9E9E', 1, 7200000000000000002),
+    (7400000000000000006, 'In Progress', '#2196F3', 2, 7200000000000000002),
+    (7400000000000000007, 'Done',        '#4CAF50', 3, 7200000000000000002),
+    (7400000000000000008, 'Todo',        '#9E9E9E', 1, 7200000000000000003),
+    (7400000000000000009, 'In Progress', '#2196F3', 2, 7200000000000000003),
+    (7400000000000000010, 'Done',        '#4CAF50', 3, 7200000000000000003),
+    (7400000000000000011, 'Todo',        '#9E9E9E', 1, 7200000000000000004),
+    (7400000000000000012, 'In Progress', '#2196F3', 2, 7200000000000000004),
+    (7400000000000000013, 'Done',        '#4CAF50', 3, 7200000000000000004);

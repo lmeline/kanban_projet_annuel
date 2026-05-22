@@ -9,26 +9,9 @@ import fr.esgi.fx.kanban.domain.shared.valueobjects.Identifier;
  * @param value The wrapped {@link Identifier}.
  */
 public record TaskTypeId(Identifier value) {
-
-    /**
-     * Reconstructs a TaskTypeId from its persisted Long representation.
-     * Null/zero validation is delegated to {@link Identifier}.
-     */
-    public static TaskTypeId fromLong(Long value) {
-        return new TaskTypeId(Identifier.fromLong(value));
-    }
-
-    /**
-     * Factory Method to generate a brand new TaskTypeId.
-     */
-    public static TaskTypeId generate() {
-        return new TaskTypeId(Identifier.generate());
-    }
-
-    /**
-     * Convenience shortcut to extract the raw numerical value.
-     */
-    public long toLong() {
-        return value.toLong();
-    }
+    public static TaskTypeId fromString(String value) { return new TaskTypeId(Identifier.fromString(value)); }
+    public static TaskTypeId fromLong(Long value)     { return new TaskTypeId(Identifier.fromLong(value));   }
+    public static TaskTypeId generate()                { return new TaskTypeId(Identifier.generate());        }
+    public long toLong()                                { return value.toLong();                               }
+    @Override public String toString()                  { return value.toString();                             }
 }

@@ -7,7 +7,7 @@ import java.util.List;
  * Lightweight on purpose: only the data needed to render a board card.
  */
 public record BoardSummary(
-        Long id,
+        String id,
         String title,
         String color,
         String lastActivityAt,
