@@ -16,7 +16,7 @@ public record UserReadModel(
 ) {
     public static UserReadModel fromUserEntity(User user) {
         return new UserReadModel(
-            user.getId().value(),
+            user.getId().toLong(),
             user.getUserName().value(),
             user.getEmail().value(),
             user.getTimeStamps().createdAt().toString(),

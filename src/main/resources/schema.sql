@@ -16,7 +16,7 @@ DROP TABLE IF EXISTS boards;
 DROP TABLE IF EXISTS users;
 
 CREATE TABLE users (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    id BIGINT PRIMARY KEY,
     username VARCHAR(70) UNIQUE NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
@@ -25,7 +25,7 @@ CREATE TABLE users (
 );
 
 CREATE TABLE boards (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    id BIGINT PRIMARY KEY,
     title VARCHAR(50) NOT NULL,
     color CHAR(7) NOT NULL,
     -- created_at : instant de création, immuable.
@@ -55,7 +55,7 @@ CREATE TABLE payments (
 );
 
 CREATE TABLE task_types (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    id BIGINT PRIMARY KEY,
     label VARCHAR(20) NOT NULL,
     color CHAR(7) NOT NULL,
     board_id BIGINT,
@@ -67,7 +67,7 @@ CREATE TABLE task_types (
 );
 
 CREATE TABLE `columns` (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    id BIGINT PRIMARY KEY,
     label VARCHAR(50) NOT NULL,
     color CHAR(7) NOT NULL,
     position INTEGER NOT NULL,
@@ -349,16 +349,18 @@ CREATE VIEW v_user_details AS
 SELECT id, username, email, created_at, last_modified_at FROM users;
 
 -- USERS
-INSERT INTO users (username, email, password_hash)
+-- Seed identifiers use small explicit BIGINTs (the column accepts any 64-bit value).
+-- Runtime registrations use TSID-generated IDs (~10^18 range), no collision possible.
+INSERT INTO users (id, username, email, password_hash)
 VALUES
-    ('faroe', 'faroe@mail.com', '$2a$12$2WCVBoYUejMGGLN4RikHiuqMFfr.hJAR52q2qdyC9OJp48OqR1RvC'),
-    ('bob', 'bob@okina.dev', 'hash2'),
-    ('charlie', 'charlie@okina.dev', 'hash3'),
-    ('diane', 'diane@okina.dev', 'hash4'),
-    ('ethan', 'ethan@okina.dev', 'hash5');
+    (1, 'faroe', 'faroe@mail.com', '$2a$12$2WCVBoYUejMGGLN4RikHiuqMFfr.hJAR52q2qdyC9OJp48OqR1RvC'),
+    (2, 'bob', 'bob@okina.dev', 'hash2'),
+    (3, 'charlie', 'charlie@okina.dev', 'hash3'),
+    (4, 'diane', 'diane@okina.dev', 'hash4'),
+    (5, 'ethan', 'ethan@okina.dev', 'hash5');
 
-INSERT INTO boards (title, color) VALUES
-    ('Okina SaaS Roadmap', '#4CAF50');
+INSERT INTO boards (id, title, color) VALUES
+    (1, 'Okina SaaS Roadmap', '#4CAF50');
 
 INSERT INTO payments (provider_intent_id, amount, currency, status, subject_type, subject_id, subject_payload) VALUES
     ('pi_seed_okina', 500, 'EUR', 'PROCESSED', 'BOARD', 1, '{"title":"Okina SaaS Roadmap","color":"#4CAF50"}');
@@ -370,17 +372,17 @@ INSERT INTO boards_members (user_id, board_id, board_role) VALUES
                                                                (4, 1, 'MEMBER'),
                                                                (5, 1, 'MEMBER');
 
-INSERT INTO task_types (label, color, board_id) VALUES
-                                                        ('Feature', '#4CAF50', 1),
-                                                        ('Bug', '#F44336', 1),
-                                                        ('Improvement', '#2196F3', 1),
-                                                        ('Tech Debt', '#FF9800', 1);
+INSERT INTO task_types (id, label, color, board_id) VALUES
+                                                        (1, 'Feature', '#4CAF50', 1),
+                                                        (2, 'Bug', '#F44336', 1),
+                                                        (3, 'Improvement', '#2196F3', 1),
+                                                        (4, 'Tech Debt', '#FF9800', 1);
 
-INSERT INTO `columns` (label, color, position, board_id) VALUES
-                                                             ('Todo', '#9E9E9E', 1, 1),
-                                                             ('In Progress', '#2196F3', 2, 1),
-                                                             ('Review', '#FF9800', 3, 1),
-                                                             ('Done', '#4CAF50', 4, 1);
+INSERT INTO `columns` (id, label, color, position, board_id) VALUES
+                                                             (1, 'Todo', '#9E9E9E', 1, 1),
+                                                             (2, 'In Progress', '#2196F3', 2, 1),
+                                                             (3, 'Review', '#FF9800', 3, 1),
+                                                             (4, 'Done', '#4CAF50', 4, 1);
 
 INSERT INTO tasks
 (title, content, priority, position, board_id, task_type_id, column_id, assignee_id)
@@ -658,10 +660,10 @@ INSERT INTO attachments (filepath, uploaded_by_id, related_task_id, related_comm
 -- Board 3 & 4 : faroe is OWNER → visible on dashboard
 -- ============================================================
 
-INSERT INTO boards (title, color) VALUES
-    ('Refonte UI Mobile', '#2196F3'),       -- id=2
-    ('Beta Testing Pipeline', '#F44336'),   -- id=3
-    ('Marketing Q3', '#FF9800');            -- id=4
+INSERT INTO boards (id, title, color) VALUES
+    (2, 'Refonte UI Mobile', '#2196F3'),
+    (3, 'Beta Testing Pipeline', '#F44336'),
+    (4, 'Marketing Q3', '#FF9800');
 
 INSERT INTO boards_members (user_id, board_id, board_role) VALUES
     -- Board 2 : owner=bob, members=charlie+diane (PAS faroe)
@@ -675,21 +677,21 @@ INSERT INTO boards_members (user_id, board_id, board_role) VALUES
     (1, 4, 'OWNER'),
     (5, 4, 'MEMBER');
 
-INSERT INTO task_types (label, color, board_id) VALUES
-    ('Feature', '#4CAF50', 2),
-    ('Bug',     '#F44336', 2),
-    ('Feature', '#4CAF50', 3),
-    ('Bug',     '#F44336', 3),
-    ('Feature', '#4CAF50', 4),
-    ('Bug',     '#F44336', 4);
+INSERT INTO task_types (id, label, color, board_id) VALUES
+    (5,  'Feature', '#4CAF50', 2),
+    (6,  'Bug',     '#F44336', 2),
+    (7,  'Feature', '#4CAF50', 3),
+    (8,  'Bug',     '#F44336', 3),
+    (9,  'Feature', '#4CAF50', 4),
+    (10, 'Bug',     '#F44336', 4);
 
-INSERT INTO `columns` (label, color, position, board_id) VALUES
-    ('Todo',        '#9E9E9E', 1, 2),
-    ('In Progress', '#2196F3', 2, 2),
-    ('Done',        '#4CAF50', 3, 2),
-    ('Todo',        '#9E9E9E', 1, 3),
-    ('In Progress', '#2196F3', 2, 3),
-    ('Done',        '#4CAF50', 3, 3),
-    ('Todo',        '#9E9E9E', 1, 4),
-    ('In Progress', '#2196F3', 2, 4),
-    ('Done',        '#4CAF50', 3, 4);
+INSERT INTO `columns` (id, label, color, position, board_id) VALUES
+    (5,  'Todo',        '#9E9E9E', 1, 2),
+    (6,  'In Progress', '#2196F3', 2, 2),
+    (7,  'Done',        '#4CAF50', 3, 2),
+    (8,  'Todo',        '#9E9E9E', 1, 3),
+    (9,  'In Progress', '#2196F3', 2, 3),
+    (10, 'Done',        '#4CAF50', 3, 3),
+    (11, 'Todo',        '#9E9E9E', 1, 4),
+    (12, 'In Progress', '#2196F3', 2, 4),
+    (13, 'Done',        '#4CAF50', 3, 4);
