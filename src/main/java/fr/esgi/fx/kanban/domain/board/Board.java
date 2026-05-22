@@ -214,6 +214,12 @@ public class Board {
         touchModified();
     }
 
+    public void removeTaskType(TaskTypeId taskTypeId) {
+        if (taskTypes.size() <= 1) throw new BoardException.LastTaskTypeProtected(taskTypeId);
+        taskTypes.remove(findTaskTypeById(taskTypeId));
+        touchModified();
+    }
+
     /*----------------------------------------
         UTILS METHODS
      ---------------------------------------*/
