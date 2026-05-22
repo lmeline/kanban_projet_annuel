@@ -3,6 +3,7 @@ package fr.esgi.fx.kanban.presentation.board.servlets;
 import fr.esgi.fx.kanban.application.board.commands.AddTaskTypeCommandHandler;
 import fr.esgi.fx.kanban.application.board.queries.RetrieveBoardQueryHandler;
 import fr.esgi.fx.kanban.domain.board.exceptions.BoardException;
+import fr.esgi.fx.kanban.domain.board.valueobjects.TaskTypeId;
 import fr.esgi.fx.kanban.presentation.board.requests.AddTaskTypeRequest;
 import fr.esgi.fx.kanban.presentation.board.requests.RetrieveUserBoardsRequest;
 import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationException;
@@ -12,6 +13,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
+import java.util.Map;
 
 @WebServlet(name = "AddTaskTypeInfosServlet", value = "/api/boards/add-task-type")
 public class AddTaskTypeServlet extends BaseApiServlet {
@@ -31,9 +34,12 @@ public class AddTaskTypeServlet extends BaseApiServlet {
         var errors = request.validate();
         if (!errors.isEmpty()) throw new RequestValidationException(errors);
 
-        handler.handle(request.toCommand(getConnectedUser(req).id()));
+        TaskTypeId createdTaskTypeId = handler.handle(request.toCommand(getConnectedUser(req).id()));
 
-        sendSuccess(resp,204);
+        resp.setStatus(201);
+        sendJson(resp, Map.of(
+                "taskTypeId", String.valueOf(createdTaskTypeId.toLong())
+        ));
     }
 
     @Override
