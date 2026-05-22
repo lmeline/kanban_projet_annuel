@@ -631,7 +631,7 @@
           const response = await fetch('/api/boards/update-infos', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
-            body: JSON.stringify({ boardId: parseInt(boardId), title: newTitle, color: newColor })
+            body: JSON.stringify({ boardId, title: newTitle, color: newColor })
           });
           if (response.ok) {
             boardTitleDisplay.textContent = newTitle;
@@ -690,8 +690,8 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
             body: JSON.stringify({
-              boardId: parseInt(boardId),
-              taskTypeId: parseInt(taskTypeId),
+              boardId,
+              taskTypeId,
               label: newLabel,
               color: newColor
             })
@@ -782,10 +782,17 @@
           const response = await fetch('/api/boards/add-task-type', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
-            body: JSON.stringify({ boardId: parseInt(boardId), label, color })
+            body: JSON.stringify({ boardId, label, color })
           });
           if (response.ok) {
-            location.reload();
+            const body = await response.json().catch(() => null);
+            if (body?.taskTypeId == null) {
+              alert('Réponse serveur inattendue (taskTypeId manquant)');
+              return;
+            }
+            const newChip = buildTaskTypeChip(body.taskTypeId, label, color);
+            addChip.parentNode.insertBefore(newChip, addChip);
+            resetAddForm();
           } else {
             alert(await extractErrorMessage(response));
           }

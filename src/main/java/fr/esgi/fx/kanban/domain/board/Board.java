@@ -173,7 +173,7 @@ public class Board {
 
     // Task Types
 
-    public void addTaskType(Label label, Color color) {
+    public TaskTypeId addTaskType(Label label, Color color) {
         boolean labelAlreadyTaken = this.taskTypes.stream()
                 .anyMatch(tt -> tt.label().equals(label));
         if (labelAlreadyTaken) throw new BoardException.TaskTypeLabelAlreadyTaken(label);
@@ -182,9 +182,12 @@ public class Board {
                 .anyMatch(tt -> tt.color().equals(color));
         if (colorAlreadyTaken) throw new BoardException.TaskTypeColorAlreadyTaken(color);
 
-        taskTypes.add(TaskType.create(label, color));
+        TaskType newTaskType = TaskType.create(label, color);
+        taskTypes.add(newTaskType);
 
         touchModified();
+
+        return newTaskType.id();
     }
 
     public void renameTaskType(Label newLabel, TaskTypeId taskTypeId) {
