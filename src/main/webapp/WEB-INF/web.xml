@@ -5,6 +5,16 @@
          version="6.0">
 
     <!-- ============================================================ -->
+    <!-- Static Assets                                                -->
+    <!-- Allows the container's default servlet to serve files from   -->
+    <!-- the /static directory, bypassing the RootServlet.            -->
+    <!-- ============================================================ -->
+    <servlet-mapping>
+        <servlet-name>default</servlet-name>
+        <url-pattern>/static/*</url-pattern>
+    </servlet-mapping>
+
+    <!-- ============================================================ -->
     <!-- Filters                                                      -->
     <!-- Order is significant: Guest -> Auth -> Csrf.                 -->
     <!--   Guest redirects logged-in users away from /auth pages.     -->
