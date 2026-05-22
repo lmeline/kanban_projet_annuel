@@ -8,26 +8,9 @@ import fr.esgi.fx.kanban.domain.shared.valueobjects.Identifier;
  * @param value The wrapped {@link Identifier}.
  */
 public record BoardId(Identifier value) {
-
-    /**
-     * Reconstructs a BoardId from its persisted Long representation.
-     * Null/zero validation is delegated to {@link Identifier}.
-     */
-    public static BoardId fromLong(Long value) {
-        return new BoardId(Identifier.fromLong(value));
-    }
-
-    /**
-     * Factory Method to generate a brand new BoardId.
-     */
-    public static BoardId generate() {
-        return new BoardId(Identifier.generate());
-    }
-
-    /**
-     * Convenience shortcut to extract the raw numerical value.
-     */
-    public long toLong() {
-        return value.toLong();
-    }
+    public static BoardId fromString(String value) { return new BoardId(Identifier.fromString(value)); }
+    public static BoardId fromLong(Long value)     { return new BoardId(Identifier.fromLong(value));   }
+    public static BoardId generate()                { return new BoardId(Identifier.generate());        }
+    public long toLong()                            { return value.toLong();                            }
+    @Override public String toString()              { return value.toString();                          }
 }

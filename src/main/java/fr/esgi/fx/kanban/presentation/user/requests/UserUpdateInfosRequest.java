@@ -46,9 +46,9 @@ public record UserUpdateInfosRequest(
      * @param userId The ID of the user being updated.
      * @return A UserUpdateInfosCommand.
      */
-    public UserUpdateInfosCommand toCommand(Long userId) {
+    public UserUpdateInfosCommand toCommand(String userId) {
         return new UserUpdateInfosCommand(
-                UserId.fromLong(userId),
+                UserId.fromString(userId),
                 UserName.fromString(userName),
                 Email.fromString(email)
         );

@@ -66,6 +66,19 @@ public abstract class BaseServlet extends HttpServlet {
     }
 
     /**
+     * Reads a raw String path parameter at the given segment index.
+     *
+     * @throws RequestValidationException if missing or blank.
+     */
+    protected String pathString(HttpServletRequest req, int index) {
+        String[] parts = pathParts(req);
+        if (index >= parts.length || parts[index].isBlank()) {
+            throw new RequestValidationException("Paramètre de chemin manquant");
+        }
+        return parts[index];
+    }
+
+    /**
      * Splits pathInfo into segments. Returns an empty array if null or "/".
      */
     protected String[] pathParts(HttpServletRequest req) {

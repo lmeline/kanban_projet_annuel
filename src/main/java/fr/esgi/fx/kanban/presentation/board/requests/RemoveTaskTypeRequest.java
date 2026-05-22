@@ -10,23 +10,23 @@ import java.util.HashMap;
 import java.util.Map;
 
 public record RemoveTaskTypeRequest(
-        Long boardId,
-        Long taskTypeId
+        String boardId,
+        String taskTypeId
 ) {
     public Map<String, String> validate() {
         Map<String, String> errors = new HashMap<>();
-        try { BoardId.fromLong(boardId); }
+        try { BoardId.fromString(boardId); }
         catch (IdentifierException e) { errors.put("boardId", e.getMessage()); }
-        try { TaskTypeId.fromLong(taskTypeId); }
+        try { TaskTypeId.fromString(taskTypeId); }
         catch (IdentifierException e) { errors.put("taskTypeId", e.getMessage()); }
         return errors;
     }
 
-    public RemoveTaskTypeCommand toCommand(Long authorId) {
+    public RemoveTaskTypeCommand toCommand(String authorId) {
         return new RemoveTaskTypeCommand(
-                UserId.fromLong(authorId),
-                BoardId.fromLong(boardId),
-                TaskTypeId.fromLong(taskTypeId)
+                UserId.fromString(authorId),
+                BoardId.fromString(boardId),
+                TaskTypeId.fromString(taskTypeId)
         );
     }
 }

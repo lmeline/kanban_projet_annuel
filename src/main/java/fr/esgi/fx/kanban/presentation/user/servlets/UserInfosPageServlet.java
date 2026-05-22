@@ -31,7 +31,7 @@ public class UserInfosPageServlet extends BaseHtmlServlet {
     protected void handleGet(HttpServletRequest req, HttpServletResponse resp) {
         UserSummary user = getConnectedUser(req);
 
-        RetrieveUserQuery query = new RetrieveUserQuery(UserId.fromLong(user.id()));
+        RetrieveUserQuery query = new RetrieveUserQuery(UserId.fromString(user.id()));
 
         UserReadModel userReadModel = handler.handle(query);
 

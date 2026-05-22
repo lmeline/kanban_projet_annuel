@@ -20,7 +20,7 @@ public class BoardException extends RuntimeException {
      */
     public static final class NotFound extends BoardException {
         public NotFound(BoardId id) {
-            super("Board introuvable : " + id.toLong());
+            super("Board introuvable : " + id);
         }
     }
 
@@ -31,7 +31,7 @@ public class BoardException extends RuntimeException {
     }
 
     public static final class MemberNotFound extends BoardException {
-        public MemberNotFound(UserId userId) { super("Membre introuvable : " + userId.toLong()); }
+        public MemberNotFound(UserId userId) { super("Membre introuvable : " + userId); }
     }
 
     /**
@@ -67,7 +67,7 @@ public class BoardException extends RuntimeException {
      */
     public static final class TaskTypeNotFound extends BoardException {
         public TaskTypeNotFound(TaskTypeId taskTypeId) {
-            super("Le type de tâche demandé n'existe pas dans le board : " + taskTypeId.toLong());
+            super("Le type de tâche demandé n'existe pas dans le board : " + taskTypeId);
         }
     }
 
@@ -98,7 +98,7 @@ public class BoardException extends RuntimeException {
      */
     public static final class TaskTypeHasDependencies extends BoardException {
         public TaskTypeHasDependencies(TaskTypeId id) {
-            super("Le type de tâche " + id.toLong() + " est référencé par des tâches, supprimez ou mettez à jour ces tâches avant de retenter");
+            super("Le type de tâche " + id + " est référencé par des tâches, supprimez ou mettez à jour ces tâches avant de retenter");
         }
     }
 
@@ -108,7 +108,7 @@ public class BoardException extends RuntimeException {
      */
     public static final class LastTaskTypeProtected extends BoardException {
         public LastTaskTypeProtected(TaskTypeId id) {
-            super("Le type de tâche " + id.toLong() + " est le dernier du board et ne peut pas être supprimé");
+            super("Le type de tâche " + id + " est le dernier du board et ne peut pas être supprimé");
         }
     }
 }

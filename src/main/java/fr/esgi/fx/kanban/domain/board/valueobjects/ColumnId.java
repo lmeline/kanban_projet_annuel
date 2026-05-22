@@ -9,26 +9,9 @@ import fr.esgi.fx.kanban.domain.shared.valueobjects.Identifier;
  * @param value The wrapped {@link Identifier}.
  */
 public record ColumnId(Identifier value) {
-
-    /**
-     * Reconstructs a ColumnId from its persisted Long representation.
-     * Null/zero validation is delegated to {@link Identifier}.
-     */
-    public static ColumnId fromLong(Long value) {
-        return new ColumnId(Identifier.fromLong(value));
-    }
-
-    /**
-     * Factory Method to generate a brand new ColumnId.
-     */
-    public static ColumnId generate() {
-        return new ColumnId(Identifier.generate());
-    }
-
-    /**
-     * Convenience shortcut to extract the raw numerical value.
-     */
-    public long toLong() {
-        return value.toLong();
-    }
+    public static ColumnId fromString(String value) { return new ColumnId(Identifier.fromString(value)); }
+    public static ColumnId fromLong(Long value)     { return new ColumnId(Identifier.fromLong(value));   }
+    public static ColumnId generate()                { return new ColumnId(Identifier.generate());        }
+    public long toLong()                             { return value.toLong();                             }
+    @Override public String toString()               { return value.toString();                           }
 }
