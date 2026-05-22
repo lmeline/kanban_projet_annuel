@@ -64,7 +64,7 @@ public class BoardException extends RuntimeException {
 
     public static final class TaskTypeNotFound extends BoardException {
         public TaskTypeNotFound(TaskTypeId taskTypeId) {
-            super("Le type de tâche demandé n'existe pas dans le board : " + taskTypeId.value());
+            super("Le type de tâche demandé n'existe pas dans le board : " + taskTypeId.toLong());
         }
     }
 
@@ -77,6 +77,18 @@ public class BoardException extends RuntimeException {
     public static final class TaskTypeColorAlreadyTaken extends BoardException {
         public TaskTypeColorAlreadyTaken(Color color) {
             super("Un type de tâche avec cette couleur existe déjà dans le board : " + color.value());
+        }
+    }
+
+    public static final class TaskTypeHasDependencies extends BoardException {
+        public TaskTypeHasDependencies(TaskTypeId id) {
+            super("Le type de tâche " + id.toLong() + " est référencé par des tâches, supprimez ou mettez à jour ces tâches avant de retenter");
+        }
+    }
+
+    public static final class LastTaskTypeProtected extends BoardException {
+        public LastTaskTypeProtected(TaskTypeId id) {
+            super("Le type de tâche " + id.toLong() + " est le dernier du board et ne peut pas être supprimé");
         }
     }
 }
