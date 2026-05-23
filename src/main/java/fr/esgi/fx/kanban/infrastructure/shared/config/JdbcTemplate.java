@@ -132,13 +132,16 @@ public class JdbcTemplate {
             try {
                 callback.execute(conn);
                 conn.commit();
-            } catch (SQLException e) {
-                e.printStackTrace();
-                conn.rollback();
+            } catch (Exception e) {
+                try {
+                    conn.rollback();
+                } catch (SQLException rollbackEx) {
+                    e.addSuppressed(rollbackEx);
+                }
+                if (e instanceof RuntimeException re) throw re;
                 throw new DatabaseException.QueryFailed("transaction", e);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
             throw new DatabaseException.QueryFailed("transaction", e);
         }
     }

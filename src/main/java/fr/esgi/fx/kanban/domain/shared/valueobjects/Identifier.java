@@ -64,15 +64,13 @@ public record Identifier(Tsid value) {
 
 
     /**
-     * Parses a string representation of an identifier. Accepts either a 13-char
-     * Crockford base32 string (canonical form) or a decimal Long representation
-     * (legacy / transitional). Useful for tolerating both formats during the
-     * migration phase or when consuming nested ids from JSON views.
+     * Parses a 13-char Crockford base32 string into an {@link Identifier}.
+     * This is the canonical wire format used across HTTP, JSON and templates.
      *
-     * @param value A base32 or decimal-Long encoded String.
+     * @param value A base32-encoded String.
      * @return A matching {@link Identifier} instance.
      * @throws IdentifierException.NullValue if {@code value} is null or blank.
-     * @throws IdentifierException.Invalid   if {@code value} matches neither format.
+     * @throws IdentifierException.Invalid   if {@code value} is not a valid base32 TSID.
      */
     public static Identifier fromString(String value) {
         if (value == null || value.isBlank()) {
@@ -81,11 +79,7 @@ public record Identifier(Tsid value) {
         try {
             return new Identifier(Tsid.from(value));
         } catch (IllegalArgumentException e) {
-            try {
-                return new Identifier(Tsid.from(Long.parseLong(value)));
-            } catch (NumberFormatException ignored) {
-                throw new IdentifierException.Invalid(value);
-            }
+            throw new IdentifierException.Invalid(value);
         }
     }
 
