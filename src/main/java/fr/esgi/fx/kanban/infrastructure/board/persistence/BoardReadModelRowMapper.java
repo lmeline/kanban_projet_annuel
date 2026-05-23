@@ -2,8 +2,8 @@ package fr.esgi.fx.kanban.infrastructure.board.persistence;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.github.f4b6a3.tsid.Tsid;
 import fr.esgi.fx.kanban.application.board.readmodels.*;
+import fr.esgi.fx.kanban.domain.shared.valueobjects.Identifier;
 import fr.esgi.fx.kanban.infrastructure.shared.persistence.RowMapper;
 
 import java.sql.ResultSet;
@@ -13,7 +13,7 @@ import java.util.List;
 public class BoardReadModelRowMapper extends RowMapper {
     public static BoardSummary toSummary(ResultSet rs) throws SQLException {
         return new BoardSummary(
-                toBase32(rs.getLong("id")),
+                Identifier.fromLong(rs.getLong("id")).toString(),
                 rs.getString("title"),
                 rs.getString("color"),
                 rs.getString("last_activity_at"),
@@ -24,7 +24,7 @@ public class BoardReadModelRowMapper extends RowMapper {
 
     public static BoardReadModel toReadModel(ResultSet rs) throws SQLException {
         return new BoardReadModel(
-                toBase32(rs.getLong("id")),
+                Identifier.fromLong(rs.getLong("id")).toString(),
                 rs.getString("title"),
                 rs.getString("color"),
                 rs.getString("last_activity_at"),
@@ -41,7 +41,9 @@ public class BoardReadModelRowMapper extends RowMapper {
                     new TypeReference<List<BoardMemberReadModel>>() {}
             );
             return raw.stream()
-                    .map(m -> new BoardMemberReadModel(toBase32(m.userId()), m.userName(), m.email(), m.role()))
+                    .map(m -> new BoardMemberReadModel(
+                            Identifier.fromString(m.userId()).toString(),
+                            m.userName(), m.email(), m.role()))
                     .toList();
         } catch (JsonProcessingException e) {
             throw new SQLException("Failed to deserialize members", e);
@@ -55,7 +57,9 @@ public class BoardReadModelRowMapper extends RowMapper {
                     new TypeReference<List<ColumnReadModel>>() {}
             );
             return raw.stream()
-                    .map(c -> new ColumnReadModel(toBase32(c.id()), c.label(), c.color(), c.position()))
+                    .map(c -> new ColumnReadModel(
+                            Identifier.fromString(c.id()).toString(),
+                            c.label(), c.color(), c.position()))
                     .toList();
         } catch (JsonProcessingException e) {
             throw new SQLException("Failed to deserialize columns", e);
@@ -69,28 +73,12 @@ public class BoardReadModelRowMapper extends RowMapper {
                     new TypeReference<List<TaskTypeReadModel>>() {}
             );
             return raw.stream()
-                    .map(tt -> new TaskTypeReadModel(toBase32(tt.id()), tt.label(), tt.color()))
+                    .map(tt -> new TaskTypeReadModel(
+                            Identifier.fromString(tt.id()).toString(),
+                            tt.label(), tt.color()))
                     .toList();
         } catch (JsonProcessingException e) {
             throw new SQLException("Failed to deserialize task_types", e);
-        }
-    }
-
-    /**
-     * Converts either a raw Long or a decimal-as-String id (as produced by Jackson
-     * when reading numeric JSON fields into String) into the canonical base32 form.
-     */
-    private static String toBase32(long value) {
-        return Tsid.from(value).toString();
-    }
-
-    private static String toBase32(String decimalOrBase32) {
-        if (decimalOrBase32 == null) return null;
-        try {
-            return Tsid.from(Long.parseLong(decimalOrBase32)).toString();
-        } catch (NumberFormatException e) {
-            // Already base32, return as-is
-            return decimalOrBase32;
         }
     }
 }

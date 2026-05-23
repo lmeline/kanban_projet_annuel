@@ -31,11 +31,11 @@ public class User {
         HashedPassword password,
         TimeStamps timeStamps
     ) {
-        this.id = id;
-        this.userName = userName;
-        this.email = email;
-        this.password = password;
-        this.timeStamps = timeStamps;
+        this.id = Objects.requireNonNull(id, "id");
+        this.userName = Objects.requireNonNull(userName, "userName");
+        this.email = Objects.requireNonNull(email, "email");
+        this.password = Objects.requireNonNull(password, "password");
+        this.timeStamps = Objects.requireNonNull(timeStamps, "timeStamps");
     }
 
     /**

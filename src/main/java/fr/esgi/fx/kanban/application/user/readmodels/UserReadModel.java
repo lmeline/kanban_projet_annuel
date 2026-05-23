@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import fr.esgi.fx.kanban.domain.user.User;
 
 public record UserReadModel(
-    Long id,
+    String id,
     @JsonProperty("username")
     String userName,
     String email,
@@ -16,7 +16,7 @@ public record UserReadModel(
 ) {
     public static UserReadModel fromUserEntity(User user) {
         return new UserReadModel(
-            user.getId().toLong(),
+            user.getId().toString(),
             user.getUserName().value(),
             user.getEmail().value(),
             user.getTimeStamps().createdAt().toString(),

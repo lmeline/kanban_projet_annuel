@@ -39,8 +39,8 @@ public class AppContext implements ServletContextListener {
             JdbcTemplate jdbcTemplate = new JdbcTemplate(pool);
             System.out.println("✅ Pool OK");
 
-            H2UserRepository userWriteRepository = new H2UserRepository(pool);
-            H2UserQueryRepository userQueryRepository = new H2UserQueryRepository(pool);
+            H2UserRepository userWriteRepository = new H2UserRepository(jdbcTemplate);
+            H2UserQueryRepository userQueryRepository = new H2UserQueryRepository(jdbcTemplate);
             System.out.println("✅ User Repos OK");
 
             H2BoardQueryRepository boardQueryRepository = new H2BoardQueryRepository(jdbcTemplate);

@@ -33,11 +33,11 @@ public final class UserUpdateInfosCommandHandler implements ResultingCommandHand
      */
     @Override
     public UserSummary handle(UserUpdateInfosCommand command) {
-        User user = repository.findUserById(command.id())
+        User user = repository.findById(command.id())
                 .orElseThrow(() -> new UserException.NotFound(command.id()));
 
         if (!user.getUserName().equals(command.userName())) {
-            repository.findUserByUsername(command.userName()).ifPresent(existing -> {
+            repository.findByUsername(command.userName()).ifPresent(existing -> {
                 if (!existing.equals(user)) {
                     throw new UserException.UserNameAlreadyTaken(command.userName());
                 }
@@ -47,7 +47,7 @@ public final class UserUpdateInfosCommandHandler implements ResultingCommandHand
         }
 
         if (!user.getEmail().equals(command.email())) {
-            repository.findUserByEmail(command.email()).ifPresent(existing -> {
+            repository.findByEmail(command.email()).ifPresent(existing -> {
                 if (!existing.equals(user)) {
                     throw new UserException.EmailAlreadyTaken(command.email());
                 }

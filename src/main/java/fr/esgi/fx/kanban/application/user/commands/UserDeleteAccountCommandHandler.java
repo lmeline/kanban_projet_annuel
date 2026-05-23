@@ -28,7 +28,7 @@ public final class UserDeleteAccountCommandHandler implements CommandHandler<Use
      */
     @Override
     public void handle(UserDeleteAccountCommand command) {
-        repository.findUserById(command.userId())
+        repository.findById(command.userId())
                 .orElseThrow(() -> new UserException.NotFound(command.userId()));
 
         repository.delete(command.userId());
