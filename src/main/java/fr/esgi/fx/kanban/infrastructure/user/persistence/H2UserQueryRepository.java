@@ -26,7 +26,7 @@ public class H2UserQueryRepository extends H2Repository implements UserQueryRepo
             return database.queryOne(
                     "SELECT * FROM v_user_details WHERE id = ?",
                     UserRowMapper::toReadModel,
-                    id.toLong()
+                    id.value()
             );
         } catch (DatabaseException e) {
             throw new UserException.RepositoryFailure(e);

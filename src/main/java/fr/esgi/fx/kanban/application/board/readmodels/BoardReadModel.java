@@ -12,6 +12,7 @@ public record BoardReadModel(
         String title,
         String color,
         String lastActivityAt,
+        String lastModifiedAt,
         List<ColumnReadModel> columns,
         List<TaskTypeReadModel> taskTypes,
         List<BoardMemberReadModel> members

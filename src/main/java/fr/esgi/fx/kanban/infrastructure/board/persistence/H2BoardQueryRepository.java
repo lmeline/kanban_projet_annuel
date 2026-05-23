@@ -34,7 +34,7 @@ public class H2BoardQueryRepository extends H2Repository implements BoardQueryRe
                                 ORDER BY last_activity_at, id DESC LIMIT (?+1) OFFSET ?;
                             """,
                     BoardReadModelRowMapper::toSummary,
-                    query.connectedUser().toLong(),
+                    query.connectedUser().value(),
                     query.pagination().size(),
                     query.pagination().size() * (query.pagination().page() - 1)
             );
@@ -58,7 +58,7 @@ public class H2BoardQueryRepository extends H2Repository implements BoardQueryRe
             return database.queryOne(
                     "SELECT * FROM board_details WHERE id = ?",
                     BoardReadModelRowMapper::toReadModel,
-                    id.toLong()
+                    id.value()
             );
         } catch (DatabaseException e) {
             throw new BoardException.RepositoryFailure(e);

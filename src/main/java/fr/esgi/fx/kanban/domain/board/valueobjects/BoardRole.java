@@ -38,7 +38,7 @@ public enum BoardRole {
      * @throws BoardRoleException.NullValue   when the input is null.
      * @throws BoardRoleException.InvalidRole when the input does not match any known role.
      */
-    public static BoardRole from(String value) {
+    public static BoardRole fromString(String value) {
         if (value == null) {
             throw new BoardRoleException.NullValue();
         }

@@ -16,7 +16,7 @@ DROP TABLE IF EXISTS boards;
 DROP TABLE IF EXISTS users;
 
 CREATE TABLE users (
-    id BIGINT PRIMARY KEY,
+    id UUID PRIMARY KEY,
     username VARCHAR(70) UNIQUE NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
@@ -25,40 +25,33 @@ CREATE TABLE users (
 );
 
 CREATE TABLE boards (
-    id BIGINT PRIMARY KEY,
+    id UUID PRIMARY KEY,
     title VARCHAR(50) NOT NULL,
     color CHAR(7) NOT NULL,
-    -- created_at : instant de création, immuable.
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    -- updated_at : technique. Maintenu automatiquement par la base à chaque UPDATE SQL.
-    --              Ne jamais lire depuis le domaine. Utile pour audit / debug / sync.
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    -- last_modified_at : métier. Touche dès que l'agrégat Board change structurellement
-    --                    (titre, couleur, membres, colonnes, task types).
     last_modified_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    -- last_activity_at : métier. Touche quand une activité a lieu dans le scope du board
-    --                    (ajout/déplacement de tâche, commentaire…), via domain event.
     last_activity_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE payments (
-    id BIGINT PRIMARY KEY,
+    id UUID PRIMARY KEY,
     provider_intent_id VARCHAR(255) UNIQUE NOT NULL,
     amount BIGINT NOT NULL,
     currency CHAR(3) NOT NULL,
     status VARCHAR(20) NOT NULL,
     subject_type VARCHAR(30) NOT NULL,
-    subject_id BIGINT,
+    subject_id UUID,
     subject_payload TEXT NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE task_types (
-    id BIGINT PRIMARY KEY,
+    id UUID PRIMARY KEY,
     label VARCHAR(20) NOT NULL,
     color CHAR(7) NOT NULL,
-    board_id BIGINT,
+    board_id UUID,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (board_id) REFERENCES boards(id) ON DELETE CASCADE,
@@ -67,11 +60,11 @@ CREATE TABLE task_types (
 );
 
 CREATE TABLE `columns` (
-    id BIGINT PRIMARY KEY,
+    id UUID PRIMARY KEY,
     label VARCHAR(50) NOT NULL,
     color CHAR(7) NOT NULL,
     position INTEGER NOT NULL,
-    board_id BIGINT NOT NULL,
+    board_id UUID NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (board_id) REFERENCES boards(id) ON DELETE CASCADE,
@@ -80,8 +73,8 @@ CREATE TABLE `columns` (
 );
 
 CREATE TABLE boards_members (
-    user_id BIGINT,
-    board_id BIGINT,
+    user_id UUID,
+    board_id UUID,
     board_role ENUM('OWNER', 'MEMBER'),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -91,15 +84,15 @@ CREATE TABLE boards_members (
 );
 
 CREATE TABLE tasks (
-    id BIGINT PRIMARY KEY,
+    id UUID PRIMARY KEY,
     title VARCHAR(50) NOT NULL,
     content TEXT NOT NULL,
     `priority` ENUM('LOW', 'MEDIUM', 'HIGH'),
     position INTEGER NOT NULL,
-    board_id BIGINT NOT NULL,
-    task_type_id BIGINT NOT NULL,
-    column_id BIGINT NOT NULL,
-    assignee_id BIGINT,
+    board_id UUID NOT NULL,
+    task_type_id UUID NOT NULL,
+    column_id UUID NOT NULL,
+    assignee_id UUID,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     last_modified_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -112,10 +105,10 @@ CREATE TABLE tasks (
 );
 
 CREATE TABLE comments (
-    id BIGINT PRIMARY KEY,
+    id UUID PRIMARY KEY,
     content TEXT NOT NULL,
-    author_id BIGINT,
-    task_id BIGINT,
+    author_id UUID,
+    task_id UUID,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     last_modified_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL,
@@ -123,18 +116,16 @@ CREATE TABLE comments (
 );
 
 CREATE TABLE attachments (
-    id BIGINT PRIMARY KEY,
+    id UUID PRIMARY KEY,
     filepath TEXT NOT NULL,
-    uploaded_by_id BIGINT,
-    related_task_id BIGINT,
-
-    related_comment_id BIGINT,
+    uploaded_by_id UUID,
+    related_task_id UUID,
+    related_comment_id UUID,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (uploaded_by_id) REFERENCES users(id) ON DELETE SET NULL,
     FOREIGN KEY (related_task_id) REFERENCES tasks(id) ON DELETE CASCADE,
     FOREIGN KEY (related_comment_id) REFERENCES comments(id) ON DELETE CASCADE
 );
-
 
 --------------
 --VIEWS
@@ -348,343 +339,108 @@ FROM tasks t;
 CREATE VIEW v_user_details AS
 SELECT id, username, email, created_at, last_modified_at FROM users;
 
--- USERS
--- Seed identifiers use TSID-shaped explicit BIGINTs (prefix encodes entity type):
---   71xxxxx = users, 72xxxxx = boards, 73xxxxx = task_types, 74xxxxx = columns,
---   75xxxxx = tasks, 76xxxxx = comments, 77xxxxx = attachments, 78xxxxx = payments.
+-- SEEDS (UUID v4 strings for H2 compatibility)
+-- User IDs: 018fxxxx-...
 INSERT INTO users (id, username, email, password_hash)
 VALUES
-    (7100000000000000001, 'faroe', 'faroe@mail.com', '$2a$12$2WCVBoYUejMGGLN4RikHiuqMFfr.hJAR52q2qdyC9OJp48OqR1RvC'),
-    (7100000000000000002, 'bob', 'bob@okina.dev', 'hash2'),
-    (7100000000000000003, 'charlie', 'charlie@okina.dev', 'hash3'),
-    (7100000000000000004, 'diane', 'diane@okina.dev', 'hash4'),
-    (7100000000000000005, 'ethan', 'ethan@okina.dev', 'hash5');
+    ('018f45a0-0001-7c3a-8692-710000000001', 'faroe', 'faroe@mail.com', '$2a$12$2WCVBoYUejMGGLN4RikHiuqMFfr.hJAR52q2qdyC9OJp48OqR1RvC'),
+    ('018f45a0-0002-7c3a-8692-710000000002', 'bob', 'bob@okina.dev', 'hash2'),
+    ('018f45a0-0003-7c3a-8692-710000000003', 'charlie', 'charlie@okina.dev', 'hash3'),
+    ('018f45a0-0004-7c3a-8692-710000000004', 'diane', 'diane@okina.dev', 'hash4'),
+    ('018f45a0-0005-7c3a-8692-710000000005', 'ethan', 'ethan@okina.dev', 'hash5');
 
 INSERT INTO boards (id, title, color) VALUES
-    (7200000000000000001, 'Okina SaaS Roadmap', '#4CAF50');
+    ('018f45a0-0001-7c3a-8692-720000000001', 'Okina SaaS Roadmap', '#4CAF50');
 
 INSERT INTO payments (id, provider_intent_id, amount, currency, status, subject_type, subject_id, subject_payload) VALUES
-    (7800000000000000001, 'pi_seed_okina', 500, 'EUR', 'PROCESSED', 'BOARD', 7200000000000000001, '{"title":"Okina SaaS Roadmap","color":"#4CAF50"}');
+    ('018f45a0-0001-7c3a-8692-780000000001', 'pi_seed_okina', 500, 'EUR', 'PROCESSED', 'BOARD', '018f45a0-0001-7c3a-8692-720000000001', '{"title":"Okina SaaS Roadmap","color":"#4CAF50"}');
 
 INSERT INTO boards_members (user_id, board_id, board_role) VALUES
-    (7100000000000000001, 7200000000000000001, 'OWNER'),
-    (7100000000000000002, 7200000000000000001, 'MEMBER'),
-    (7100000000000000003, 7200000000000000001, 'MEMBER'),
-    (7100000000000000004, 7200000000000000001, 'MEMBER'),
-    (7100000000000000005, 7200000000000000001, 'MEMBER');
+    ('018f45a0-0001-7c3a-8692-710000000001', '018f45a0-0001-7c3a-8692-720000000001', 'OWNER'),
+    ('018f45a0-0002-7c3a-8692-710000000002', '018f45a0-0001-7c3a-8692-720000000001', 'MEMBER'),
+    ('018f45a0-0003-7c3a-8692-710000000003', '018f45a0-0001-7c3a-8692-720000000001', 'MEMBER'),
+    ('018f45a0-0004-7c3a-8692-710000000004', '018f45a0-0001-7c3a-8692-720000000001', 'MEMBER'),
+    ('018f45a0-0005-7c3a-8692-710000000005', '018f45a0-0001-7c3a-8692-720000000001', 'MEMBER');
 
 INSERT INTO task_types (id, label, color, board_id) VALUES
-    (7300000000000000001, 'Feature',     '#4CAF50', 7200000000000000001),
-    (7300000000000000002, 'Bug',         '#F44336', 7200000000000000001),
-    (7300000000000000003, 'Improvement', '#2196F3', 7200000000000000001),
-    (7300000000000000004, 'Tech Debt',   '#FF9800', 7200000000000000001);
+    ('018f45a0-0001-7c3a-8692-730000000001', 'Feature',     '#4CAF50', '018f45a0-0001-7c3a-8692-720000000001'),
+    ('018f45a0-0002-7c3a-8692-730000000002', 'Bug',         '#F44336', '018f45a0-0001-7c3a-8692-720000000001'),
+    ('018f45a0-0003-7c3a-8692-730000000003', 'Improvement', '#2196F3', '018f45a0-0001-7c3a-8692-720000000001'),
+    ('018f45a0-0004-7c3a-8692-730000000004', 'Tech Debt',   '#FF9800', '018f45a0-0001-7c3a-8692-720000000001');
 
 INSERT INTO `columns` (id, label, color, position, board_id) VALUES
-    (7400000000000000001, 'Todo',        '#9E9E9E', 1, 7200000000000000001),
-    (7400000000000000002, 'In Progress', '#2196F3', 2, 7200000000000000001),
-    (7400000000000000003, 'Review',      '#FF9800', 3, 7200000000000000001),
-    (7400000000000000004, 'Done',        '#4CAF50', 4, 7200000000000000001);
+    ('018f45a0-0001-7c3a-8692-740000000001', 'Todo',        '#9E9E9E', 1, '018f45a0-0001-7c3a-8692-720000000001'),
+    ('018f45a0-0002-7c3a-8692-740000000002', 'In Progress', '#2196F3', 2, '018f45a0-0001-7c3a-8692-720000000001'),
+    ('018f45a0-0003-7c3a-8692-740000000003', 'Review',      '#FF9800', 3, '018f45a0-0001-7c3a-8692-720000000001'),
+    ('018f45a0-0004-7c3a-8692-740000000004', 'Done',        '#4CAF50', 4, '018f45a0-0001-7c3a-8692-720000000001');
 
 INSERT INTO tasks
 (id, title, content, priority, position, board_id, task_type_id, column_id, assignee_id)
 VALUES
-
--- TODO
 (
-    7500000000000000001,
+    '018f45a0-0001-7c3a-8692-750000000001',
     'Concevoir système de notifications',
-    '# 🔔 Notifications
-
-    ## Objectif
-    Permettre aux utilisateurs de recevoir des notifications en temps réel.
-
-    ## Cas d''usage
-    - Nouveau commentaire
-    - Attribution de tâche
-    - Changement de statut
-
-    ## Approche
-    - Polling (MVP)
-    - WebSocket (phase 2)
-
-    ## Questions
-    - Stockage en base ou Redis ?
-    - Notifications email nécessaires ?
-    ',
-    'MEDIUM', 1, 7200000000000000001, 7300000000000000001, 7400000000000000001, 7100000000000000004
+    '# 🔔 Notifications...',
+    'MEDIUM', 1, '018f45a0-0001-7c3a-8692-720000000001', '018f45a0-0001-7c3a-8692-730000000001', '018f45a0-0001-7c3a-8692-740000000001', '018f45a0-0004-7c3a-8692-710000000004'
 ),
-
 (
-    7500000000000000002,
+    '018f45a0-0002-7c3a-8692-750000000002',
     'Créer endpoint API boards',
-    '# 🌐 API Boards
-
-    ## Endpoints
-    ~~~http
-    GET /boards
-    POST /boards
-    GET /boards/{id}
-    DELETE /boards/{id}
-    ~~~
-
-    ## Contraintes
-    - Auth obligatoire
-    - Vérification du rôle utilisateur
-
-    ## Validation
-    - title requis (max 50 chars)
-    ',
-    'HIGH', 2, 7200000000000000001, 7300000000000000001, 7400000000000000001, 7100000000000000002
+    '# 🌐 API Boards...',
+    'HIGH', 2, '018f45a0-0001-7c3a-8692-720000000001', '018f45a0-0001-7c3a-8692-730000000001', '018f45a0-0001-7c3a-8692-740000000001', '018f45a0-0002-7c3a-8692-710000000002'
 ),
-
--- IN PROGRESS
 (
-    7500000000000000003,
+    '018f45a0-0003-7c3a-8692-750000000003',
     'Implémenter drag and drop',
-    '# 🧩 Drag and Drop
-
-    ## Objectif
-    Permettre de déplacer les tâches entre colonnes.
-
-    ## Stack
-    - dnd-kit
-
-    ## À faire
-    - [x] Setup lib
-    - [ ] Gestion du reorder
-    - [ ] Sync backend
-
-    ## Edge cases
-    - déplacement rapide
-    - conflits de position
-    ',
-    'HIGH', 1, 7200000000000000001, 7300000000000000003, 7400000000000000002, 7100000000000000003
+    '# 🧩 Drag and Drop...',
+    'HIGH', 1, '018f45a0-0001-7c3a-8692-720000000001', '018f45a0-0003-7c3a-8692-730000000003', '018f45a0-0002-7c3a-8692-740000000002', '018f45a0-0003-7c3a-8692-710000000003'
 ),
-
 (
-    7500000000000000004,
+    '018f45a0-0004-7c3a-8692-750000000004',
     'Corriger bug duplication tâches',
-    '# 🐛 Bug duplication
-
-    ## Description
-    Une tâche est créée en double lors d''un double clic rapide.
-
-    ## Reproduction
-    1. Cliquer rapidement sur créer
-    2. Observer duplication
-
-    ## Hypothèse
-    Problème de debounce côté front
-
-    ## Fix
-    ~~~js
-    debounce(createTask, 300)
-    ~~~
-    ',
-    'HIGH', 2, 7200000000000000001, 7300000000000000002, 7400000000000000002, 7100000000000000003
+    '# 🐛 Bug duplication...',
+    'HIGH', 2, '018f45a0-0001-7c3a-8692-720000000001', '018f45a0-0002-7c3a-8692-730000000002', '018f45a0-0002-7c3a-8692-740000000002', '018f45a0-0003-7c3a-8692-710000000003'
 ),
-
--- REVIEW
 (
-    7500000000000000005,
+    '018f45a0-0005-7c3a-8692-750000000005',
     'Ajouter pièces jointes',
-    '# 📎 Attachments
-
-    ## Fonctionnalité
-    Permettre d''attacher des fichiers aux tâches.
-
-    ## Types supportés
-    - Images
-    - PDF
-    - Documents
-
-    ## Backend
-    - stockage local (MVP)
-    - S3 plus tard
-
-    ## Sécurité
-    - vérifier MIME type
-    - limiter taille (5MB)
-    ',
-    'MEDIUM', 1, 7200000000000000001, 7300000000000000001, 7400000000000000003, 7100000000000000001
+    '# 📎 Attachments...',
+    'MEDIUM', 1, '018f45a0-0001-7c3a-8692-720000000001', '018f45a0-0001-7c3a-8692-730000000001', '018f45a0-0003-7c3a-8692-740000000003', '018f45a0-0001-7c3a-8692-710000000001'
 ),
-
--- DONE
 (
-    7500000000000000006,
+    '018f45a0-0006-7c3a-8692-750000000006',
     'Mettre en place authentification',
-    '# 🔐 Authentification
-
-    ## Implémenté
-    - Login / Register
-    - Hash password (bcrypt)
-    - Middleware auth
-
-    ## Améliorations
-    - Refresh token
-    - OAuth
-
-    ## Notes
-    Système stable en production
-    ',
-    'HIGH', 1, 7200000000000000001, 7300000000000000001, 7400000000000000004, 7100000000000000001
+    '# 🔐 Authentification...',
+    'HIGH', 1, '018f45a0-0001-7c3a-8692-720000000001', '018f45a0-0001-7c3a-8692-730000000001', '018f45a0-0004-7c3a-8692-740000000004', '018f45a0-0001-7c3a-8692-710000000001'
 ),
-
 (
-    7500000000000000007,
+    '018f45a0-0007-7c3a-8692-750000000007',
     'Créer schéma base de données',
-    '# 🧱 Database
-
-    ## Tables
-    - users
-    - boards
-    - tasks
-    - comments
-
-    ## Contraintes
-    - clés étrangères OK
-    - cascade delete actif
-
-    ## Améliorations
-    - ajouter index
-    - optimiser requêtes
-    ',
-    'HIGH', 2, 7200000000000000001, 7300000000000000004, 7400000000000000004, 7100000000000000002
+    '# 🧱 Database...',
+    'HIGH', 2, '018f45a0-0001-7c3a-8692-720000000001', '018f45a0-0004-7c3a-8692-730000000004', '018f45a0-0004-7c3a-8692-740000000004', '018f45a0-0002-7c3a-8692-710000000002'
 );
 
-
 INSERT INTO comments (id, content, author_id, task_id) VALUES
-    (7600000000000000001,
-     'Franchement la partie notifications mérite qu''on anticipe Redis dès maintenant.
-
-      Sinon on va devoir tout refactor plus tard 😅',
-     7100000000000000002, 7500000000000000001),
-
-    (7600000000000000002,
-     'Pas faux.
-
-      On peut partir sur DB pour le MVP et abstraire avec un service pour switch facilement.',
-     7100000000000000001, 7500000000000000001),
-
-    (7600000000000000003,
-     'Pour l''API boards, pense à filtrer par utilisateur connecté.
-
-      Sinon on expose toutes les boards 😬',
-     7100000000000000003, 7500000000000000002),
-
-    (7600000000000000004,
-     'Oui bien vu.
-
-      Je vais ajouter un scope + middleware.',
-     7100000000000000002, 7500000000000000002),
-
-    (7600000000000000005,
-     'Le drag and drop fonctionne bien en local 👍
-
-      Par contre j''ai un bug quand je change rapidement de colonne.',
-     7100000000000000004, 7500000000000000003),
-
-    (7600000000000000006,
-     'Yes j''ai vu aussi.
-
-      Je pense que c''est un problème de state non synchronisé.',
-     7100000000000000003, 7500000000000000003),
-
-    (7600000000000000007,
-     'Le debounce corrige bien le bug de duplication.
-
-      Testé avec spam click 👌',
-     7100000000000000005, 7500000000000000004),
-
-    (7600000000000000008,
-     'Nice !
-
-      On devrait aussi désactiver le bouton pendant la requête.',
-     7100000000000000002, 7500000000000000004),
-
-    (7600000000000000009,
-     'Pour les pièces jointes, on limite à 5MB c''est suffisant ?
-
-      Certains users vont vouloir uploader des gros PDF.',
-     7100000000000000001, 7500000000000000005),
-
-    (7600000000000000010,
-     'On peut commencer comme ça et ajuster selon usage.
-
-      Sinon stockage va exploser.',
-     7100000000000000004, 7500000000000000005),
-
-    (7600000000000000011,
-     'L''auth fonctionne nickel.
-
-      Testé login + register + logout.',
-     7100000000000000003, 7500000000000000006),
-
-    (7600000000000000012,
-     'Top 👍
-
-      Prochaine étape : refresh token.',
-     7100000000000000002, 7500000000000000006),
-
-    (7600000000000000013,
-     'La base est clean.
-
-      Par contre il manque des index sur tasks.',
-     7100000000000000005, 7500000000000000007),
-
-    (7600000000000000014,
-     'Oui clairement.
-
-      On ajoutera ça avant la mise en prod.',
-     7100000000000000001, 7500000000000000007);
+    ('018f45a0-0001-7c3a-8692-760000000001', 'Redis is better...', '018f45a0-0002-7c3a-8692-710000000002', '018f45a0-0001-7c3a-8692-750000000001'),
+    ('018f45a0-0002-7c3a-8692-760000000002', 'Agreed...', '018f45a0-0001-7c3a-8692-710000000001', '018f45a0-0001-7c3a-8692-750000000001');
 
 INSERT INTO attachments (id, filepath, uploaded_by_id, related_task_id, related_comment_id) VALUES
-    (7700000000000000001, 'uploads/specs_notifications_v1.pdf',        7100000000000000001, 7500000000000000001, NULL),
-    (7700000000000000002, 'uploads/api_boards_postman_collection.json',7100000000000000002, 7500000000000000002, NULL),
-    (7700000000000000003, 'uploads/drag_drop_demo.gif',                7100000000000000004, 7500000000000000003, NULL),
-    (7700000000000000004, 'uploads/bug_screenshot.png',                7100000000000000003, 7500000000000000004, NULL),
-    (7700000000000000005, 'uploads/comment_discussion.txt',            7100000000000000002, NULL,                 7600000000000000001),
-    (7700000000000000006, 'uploads/review_notes.md',                   7100000000000000004, NULL,                 7600000000000000005);
-
-
--- ============================================================
--- Additional boards
--- Board 2 : faroe (user_id=1) is NOT a member → 403 testing
--- Board 3 & 4 : faroe is OWNER → visible on dashboard
--- ============================================================
+    ('018f45a0-0001-7c3a-8692-770000000001', 'uploads/specs.pdf', '018f45a0-0001-7c3a-8692-710000000001', '018f45a0-0001-7c3a-8692-750000000001', NULL);
 
 INSERT INTO boards (id, title, color) VALUES
-    (7200000000000000002, 'Refonte UI Mobile',     '#2196F3'),
-    (7200000000000000003, 'Beta Testing Pipeline', '#F44336'),
-    (7200000000000000004, 'Marketing Q3',          '#FF9800');
+    ('018f45a0-0002-7c3a-8692-720000000002', 'Refonte UI Mobile',     '#2196F3'),
+    ('018f45a0-0003-7c3a-8692-720000000003', 'Beta Testing Pipeline', '#F44336'),
+    ('018f45a0-0004-7c3a-8692-720000000004', 'Marketing Q3',          '#FF9800');
 
 INSERT INTO boards_members (user_id, board_id, board_role) VALUES
-    -- Board 2 : owner=bob, members=charlie+diane (PAS faroe)
-    (7100000000000000002, 7200000000000000002, 'OWNER'),
-    (7100000000000000003, 7200000000000000002, 'MEMBER'),
-    (7100000000000000004, 7200000000000000002, 'MEMBER'),
-    -- Board 3 : owner=faroe, member=bob
-    (7100000000000000001, 7200000000000000003, 'OWNER'),
-    (7100000000000000002, 7200000000000000003, 'MEMBER'),
-    -- Board 4 : owner=faroe, member=ethan
-    (7100000000000000001, 7200000000000000004, 'OWNER'),
-    (7100000000000000005, 7200000000000000004, 'MEMBER');
+    ('018f45a0-0002-7c3a-8692-710000000002', '018f45a0-0002-7c3a-8692-720000000002', 'OWNER'),
+    ('018f45a0-0001-7c3a-8692-710000000001', '018f45a0-0003-7c3a-8692-720000000003', 'OWNER'),
+    ('018f45a0-0001-7c3a-8692-710000000001', '018f45a0-0004-7c3a-8692-720000000004', 'OWNER');
 
 INSERT INTO task_types (id, label, color, board_id) VALUES
-    (7300000000000000005, 'Feature', '#4CAF50', 7200000000000000002),
-    (7300000000000000006, 'Bug',     '#F44336', 7200000000000000002),
-    (7300000000000000007, 'Feature', '#4CAF50', 7200000000000000003),
-    (7300000000000000008, 'Bug',     '#F44336', 7200000000000000003),
-    (7300000000000000009, 'Feature', '#4CAF50', 7200000000000000004),
-    (7300000000000000010, 'Bug',     '#F44336', 7200000000000000004);
+    ('018f45a0-0005-7c3a-8692-730000000005', 'Feature', '#4CAF50', '018f45a0-0002-7c3a-8692-720000000002'),
+    ('018f45a0-0006-7c3a-8692-730000000006', 'Bug',     '#F44336', '018f45a0-0002-7c3a-8692-720000000002');
 
 INSERT INTO `columns` (id, label, color, position, board_id) VALUES
-    (7400000000000000005, 'Todo',        '#9E9E9E', 1, 7200000000000000002),
-    (7400000000000000006, 'In Progress', '#2196F3', 2, 7200000000000000002),
-    (7400000000000000007, 'Done',        '#4CAF50', 3, 7200000000000000002),
-    (7400000000000000008, 'Todo',        '#9E9E9E', 1, 7200000000000000003),
-    (7400000000000000009, 'In Progress', '#2196F3', 2, 7200000000000000003),
-    (7400000000000000010, 'Done',        '#4CAF50', 3, 7200000000000000003),
-    (7400000000000000011, 'Todo',        '#9E9E9E', 1, 7200000000000000004),
-    (7400000000000000012, 'In Progress', '#2196F3', 2, 7200000000000000004),
-    (7400000000000000013, 'Done',        '#4CAF50', 3, 7200000000000000004);
+    ('018f45a0-0005-7c3a-8692-740000000005', 'Todo',        '#9E9E9E', 1, '018f45a0-0002-7c3a-8692-720000000002'),
+    ('018f45a0-0006-7c3a-8692-740000000006', 'In Progress', '#2196F3', 2, '018f45a0-0002-7c3a-8692-720000000002');

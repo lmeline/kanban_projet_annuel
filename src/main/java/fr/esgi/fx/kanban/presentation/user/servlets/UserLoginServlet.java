@@ -1,7 +1,7 @@
 package fr.esgi.fx.kanban.presentation.user.servlets;
 
 import fr.esgi.fx.kanban.application.user.commands.UserLoginCommandHandler;
-import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
+import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.presentation.shared.services.SessionStore;
 import fr.esgi.fx.kanban.presentation.shared.services.impl.HttpSessionStore;
@@ -45,7 +45,7 @@ public class UserLoginServlet extends BaseApiServlet {
             throw new RequestValidationException(errors);
         }
 
-        UserSummary user = handler.handle(request.toCommand());
+        UserReadModel user = handler.handle(request.toCommand());
 
         SessionStore sessionStore = new HttpSessionStore(req);
         sessionStore.save(user);

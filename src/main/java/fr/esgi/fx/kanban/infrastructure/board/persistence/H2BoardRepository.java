@@ -8,7 +8,6 @@ import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
 import fr.esgi.fx.kanban.infrastructure.shared.config.JdbcTemplate;
 import fr.esgi.fx.kanban.infrastructure.shared.exceptions.DatabaseException;
 import fr.esgi.fx.kanban.infrastructure.shared.persistence.H2Repository;
-import lombok.NonNull;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -32,7 +31,7 @@ public class H2BoardRepository extends H2Repository implements BoardRepository {
                         board.color().value(),
                         board.timeStamps().lastModifiedAt(),
                         board.timeStamps().lastActivityAt(),
-                        board.id().toLong()
+                        board.id().value()
                 );
 
                 database.batch(
@@ -43,7 +42,7 @@ public class H2BoardRepository extends H2Repository implements BoardRepository {
                             stmt.setString(1, c.label().value());
                             stmt.setString(2, c.color().value());
                             stmt.setInt(3, c.position().value());
-                            stmt.setLong(4, c.id().toLong());
+                            stmt.setObject(4, c.id().value());
                         }
                 );
 
@@ -55,35 +54,36 @@ public class H2BoardRepository extends H2Repository implements BoardRepository {
     }
 
     private void syncTaskTypes(Connection conn, BoardId boardId, List<TaskType> taskTypes) throws SQLException {
-        String concatenedIds = taskTypes.stream()
-                .map(tt -> Long.toString(tt.id().toLong()))
+        String quotedIds = taskTypes.stream()
+                .map(tt -> "'" + tt.id().value() + "'")
                 .collect(Collectors.joining(","));
 
-        database.update(conn,
-                "DELETE FROM task_types WHERE board_id = ? AND id NOT IN ("+concatenedIds+")",
-                boardId.toLong()
-        );
+        String deleteSql = quotedIds.isEmpty()
+                ? "DELETE FROM task_types WHERE board_id = ?"
+                : "DELETE FROM task_types WHERE board_id = ? AND id NOT IN (" + quotedIds + ")";
+
+        database.update(conn, deleteSql, boardId.value());
 
         database.batch(
                 conn,
                 "MERGE INTO task_types (id, label, color, board_id) KEY(id) VALUES (?, ?, ?, ?)",
                 taskTypes,
                 (stmt, tt) -> {
-                    stmt.setLong(1, tt.id().toLong());
+                    stmt.setObject(1, tt.id().value());
                     stmt.setString(2, tt.label().value());
                     stmt.setString(3, tt.color().value());
-                    stmt.setLong(4, boardId.toLong());
+                    stmt.setObject(4, boardId.value());
                 }
         );
     }
 
     @Override
-    public Optional<Board> findById(@NonNull BoardId boardId) {
+    public Optional<Board> findById(BoardId boardId) {
         try {
             return database.queryOne(
                     "SELECT * FROM v_board_aggregate WHERE id = ?",
                     BoardRowMapper::toAggregate,
-                    boardId.toLong()
+                    boardId.value()
             );
         } catch (DatabaseException e) {
             throw new BoardException.RepositoryFailure(e);

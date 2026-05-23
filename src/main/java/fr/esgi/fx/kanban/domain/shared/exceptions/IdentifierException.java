@@ -1,7 +1,5 @@
 package fr.esgi.fx.kanban.domain.shared.exceptions;
 
-import fr.esgi.fx.kanban.domain.shared.valueobjects.Identifier;
-
 public class IdentifierException extends RuntimeException {
     private IdentifierException(String message) {
         super(message);

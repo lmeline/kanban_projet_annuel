@@ -22,13 +22,11 @@ public class H2UserRepository extends H2Repository implements UserRepository {
     public void add(User newUser) {
         try {
             database.update(
-                    "INSERT INTO users (id, username, email, password_hash, created_at, last_modified_at) VALUES (?, ?, ?, ?, ?, ?)",
-                    newUser.getId().toLong(),
-                    newUser.getUserName().value(),
-                    newUser.getEmail().value(),
-                    newUser.getPassword().value(),
-                    newUser.getTimeStamps().createdAt(),
-                    newUser.getTimeStamps().updatedAt()
+                    "INSERT INTO users (id, username, email, password_hash) VALUES (?, ?, ?, ?, ?, ?)",
+                    newUser.id().value(),
+                    newUser.userName().value(),
+                    newUser.email().value(),
+                    newUser.password().value()
             );
         } catch (DatabaseException e) {
             throw new UserException.RepositoryFailure(e);
@@ -39,9 +37,9 @@ public class H2UserRepository extends H2Repository implements UserRepository {
     public Optional<User> findById(UserId id) {
         try {
             return database.queryOne(
-                    "SELECT id, username, email, password_hash, created_at, last_modified_at FROM users WHERE id = ?",
+                    "SELECT id, username, email, password_hash FROM users WHERE id = ?",
                     UserRowMapper::toAggregate,
-                    id.toLong()
+                    id.value()
             );
         } catch (DatabaseException e) {
             throw new UserException.RepositoryFailure(e);
@@ -78,12 +76,11 @@ public class H2UserRepository extends H2Repository implements UserRepository {
     public void save(User user) {
         try {
             database.update(
-                    "UPDATE users SET username = ?, email = ?, password_hash = ?, last_modified_at = ? WHERE id = ?",
-                    user.getUserName().value(),
-                    user.getEmail().value(),
-                    user.getPassword().value(),
-                    user.getTimeStamps().updatedAt(),
-                    user.getId().toLong()
+                    "UPDATE users SET username = ?, email = ?, password_hash = ? WHERE id = ?",
+                    user.userName().value(),
+                    user.email().value(),
+                    user.password().value(),
+                    user.id().value()
             );
         } catch (DatabaseException e) {
             throw new UserException.RepositoryFailure(e);
@@ -95,7 +92,7 @@ public class H2UserRepository extends H2Repository implements UserRepository {
         try {
             database.update(
                     "DELETE FROM users WHERE id = ?",
-                    userId.toLong()
+                    userId.value()
             );
         } catch (DatabaseException e) {
             throw new UserException.RepositoryFailure(e);

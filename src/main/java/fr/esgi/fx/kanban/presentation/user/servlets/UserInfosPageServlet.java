@@ -2,7 +2,6 @@ package fr.esgi.fx.kanban.presentation.user.servlets;
 
 import fr.esgi.fx.kanban.application.user.queries.RetrieveUserQuery;
 import fr.esgi.fx.kanban.application.user.queries.RetrieveUserQueryHandler;
-import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
 import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
@@ -29,9 +28,7 @@ public class UserInfosPageServlet extends BaseHtmlServlet {
 
     @Override
     protected void handleGet(HttpServletRequest req, HttpServletResponse resp) {
-        UserSummary user = getConnectedUser(req);
-
-        RetrieveUserQuery query = new RetrieveUserQuery(UserId.fromString(user.id()));
+        RetrieveUserQuery query = new RetrieveUserQuery(UserId.fromString(getConnectedUser(req).id()));
 
         UserReadModel userReadModel = handler.handle(query);
 
