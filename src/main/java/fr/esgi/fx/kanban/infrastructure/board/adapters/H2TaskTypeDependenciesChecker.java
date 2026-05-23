@@ -16,7 +16,7 @@ public final class H2TaskTypeDependenciesChecker extends H2Repository implements
         return database.queryOne(
                 "SELECT EXISTS(SELECT 1 FROM tasks WHERE task_type_id = ?)",
                 rs -> rs.getBoolean(1),
-                taskTypeId.toLong()
+                taskTypeId.value()
         ).orElse(false);
     }
 }

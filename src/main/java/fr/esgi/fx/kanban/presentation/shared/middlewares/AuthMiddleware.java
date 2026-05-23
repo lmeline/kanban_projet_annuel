@@ -1,6 +1,6 @@
 package fr.esgi.fx.kanban.presentation.shared.middlewares;
 
-import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
+import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
 import fr.esgi.fx.kanban.presentation.shared.servlets.BaseServlet;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
@@ -33,7 +33,7 @@ public class AuthMiddleware extends BaseMiddleware {
             return;
         }
 
-        Optional<UserSummary> user = sessionStore(request).current();
+        Optional<UserReadModel> user = sessionStore(request).current();
 
         if (user.isEmpty()) {
             response.sendRedirect(request.getContextPath() + "/auth");

@@ -80,6 +80,7 @@ public class AppContext implements ServletContextListener {
 
         } catch (Exception e) {
             e.printStackTrace();
+            throw new RuntimeException("App init failed", e);
         }
     }
 

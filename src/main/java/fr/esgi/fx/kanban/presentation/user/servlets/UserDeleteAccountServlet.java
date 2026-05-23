@@ -2,7 +2,6 @@ package fr.esgi.fx.kanban.presentation.user.servlets;
 
 import fr.esgi.fx.kanban.application.user.commands.UserDeleteAccountCommand;
 import fr.esgi.fx.kanban.application.user.commands.UserDeleteAccountCommandHandler;
-import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import fr.esgi.fx.kanban.presentation.shared.services.SessionStore;
@@ -27,9 +26,7 @@ public class UserDeleteAccountServlet extends BaseHtmlServlet {
 
     @Override
     protected void handlePost(HttpServletRequest req, HttpServletResponse resp) {
-        UserSummary user = getConnectedUser(req);
-
-        UserDeleteAccountCommand command = new UserDeleteAccountCommand(UserId.fromString(user.id()));
+        UserDeleteAccountCommand command = new UserDeleteAccountCommand(UserId.fromString(getConnectedUser(req).id()));
         handler.handle(command);
 
         SessionStore sessionStore = new HttpSessionStore(req);

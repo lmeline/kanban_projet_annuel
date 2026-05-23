@@ -1,7 +1,7 @@
 package fr.esgi.fx.kanban.presentation.user.servlets;
 
 import fr.esgi.fx.kanban.application.user.commands.UserUpdateInfosCommandHandler;
-import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
+import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.presentation.shared.servlets.BaseApiServlet;
 import fr.esgi.fx.kanban.presentation.user.requests.UserUpdateInfosRequest;
@@ -27,8 +27,6 @@ public class UserUpdateInfosServlet extends BaseApiServlet {
 
     @Override
     protected void handlePost(HttpServletRequest req, HttpServletResponse resp) {
-        UserSummary user = getConnectedUser(req);
-
         UserUpdateInfosRequest request = parseBody(req, UserUpdateInfosRequest.class);
 
         var errors = request.validate();
@@ -36,7 +34,7 @@ public class UserUpdateInfosServlet extends BaseApiServlet {
             throw new RequestValidationException(errors);
         }
 
-        UserSummary updatedUser = userUpdateInfosCommandHandler.handle(request.toCommand(user.id()));
+        UserReadModel updatedUser = userUpdateInfosCommandHandler.handle(request.toCommand(getConnectedUser(req).id()));
         sessionStore(req).refresh(updatedUser);
 
         sendSuccess(resp, 204);

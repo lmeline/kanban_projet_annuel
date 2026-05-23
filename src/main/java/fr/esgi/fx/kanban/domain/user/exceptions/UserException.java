@@ -38,7 +38,7 @@ public class UserException extends RuntimeException {
 
     public static class RepositoryFailure extends UserException {
         public RepositoryFailure(Exception cause) {
-            super("Erreur lors de la sauvegarde de l'utilisateur : " + cause.getMessage());
+            super("Erreur lors de la sauvegarde de l'utilisateur : " + cause.getMessage(), cause);
         }
     }
 
@@ -50,5 +50,9 @@ public class UserException extends RuntimeException {
 
     private UserException(String message) {
         super(message);
+    }
+
+    private UserException(String message, Throwable cause) {
+        super(message, cause);
     }
 }

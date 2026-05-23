@@ -1,7 +1,7 @@
 package fr.esgi.fx.kanban.presentation.user.servlets;
 
 import fr.esgi.fx.kanban.application.user.commands.UserChangePasswordCommandHandler;
-import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
+import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.presentation.shared.servlets.BaseApiServlet;
 import fr.esgi.fx.kanban.presentation.user.requests.UserChangePasswordRequest;
@@ -27,7 +27,7 @@ public class UserChangePasswordServlet extends BaseApiServlet {
 
     @Override
     protected void handlePost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-            UserSummary user = getConnectedUser(req);
+            UserReadModel user = getConnectedUser(req);
 
             UserChangePasswordRequest request = parseBody(req, UserChangePasswordRequest.class);
 
