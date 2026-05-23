@@ -112,4 +112,10 @@ public class BoardException extends RuntimeException {
             super("Le type de tâche " + label.value() + " est le dernier du board et ne peut pas être supprimé");
         }
     }
+
+    public static class MemberAlreadyPresent extends BoardException {
+        public MemberAlreadyPresent(UserId memberId) {
+            super("L'utilisateur `" + memberId.toString() + "` est déjà présent dans ce board");
+        }
+    }
 }
