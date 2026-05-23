@@ -1,6 +1,7 @@
 package fr.esgi.fx.kanban.infrastructure.board.persistence;
 
 import fr.esgi.fx.kanban.domain.board.Board;
+import fr.esgi.fx.kanban.domain.board.BoardMember;
 import fr.esgi.fx.kanban.domain.board.TaskType;
 import fr.esgi.fx.kanban.domain.board.exceptions.BoardException;
 import fr.esgi.fx.kanban.domain.board.ports.BoardRepository;
@@ -47,6 +48,8 @@ public class H2BoardRepository extends H2Repository implements BoardRepository {
                 );
 
                 syncTaskTypes(conn, board.id(), board.taskTypes());
+                syncMembers(conn, board.id(), board.members());
+
             });
         } catch (DatabaseException e) {
             throw new BoardException.RepositoryFailure(e);
@@ -75,6 +78,31 @@ public class H2BoardRepository extends H2Repository implements BoardRepository {
                     stmt.setObject(4, boardId.value());
                 }
         );
+    }
+
+    private void syncMembers(Connection conn, BoardId boardId, List<BoardMember> boardMembers) throws SQLException {
+        String quotedIds = boardMembers.stream()
+                .map(tt -> "'" + tt.id().value() + "'")
+                .collect(Collectors.joining(","));
+
+        if (!quotedIds.isEmpty()) {
+            database.update(
+                    conn,
+                    "DELETE FROM board_members WHERE board_id = ? AND id NOT IN (" + quotedIds + ")",
+                    boardId.value());
+        }
+
+        database.batch(
+                conn,
+                "MERGE INTO board_members (user_id, board_id, board_role) KEY(user_id, board_id) VALUES (?, ?, ?)",
+                boardMembers,
+                (stmt, bm) -> {
+                    stmt.setObject(1, bm.id().value());
+                    stmt.setObject(2, boardId.value());
+                    stmt.setString(3, bm.role().toString());
+                }
+        );
+
     }
 
     @Override
