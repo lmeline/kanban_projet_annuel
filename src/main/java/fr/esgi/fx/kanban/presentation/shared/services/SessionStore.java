@@ -1,6 +1,7 @@
 package fr.esgi.fx.kanban.presentation.shared.services;
 
-import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
+import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
+
 import java.util.Optional;
 
 /**
@@ -14,23 +15,23 @@ public interface SessionStore {
      *
      * @param user The user projection to store.
      */
-    void save(UserSummary user);
+    void save(UserReadModel user);
 
     /**
      * Updates the user data of an already authenticated session in place,
      * without rotating the session id or any session-scoped tokens (e.g. CSRF).
-     * Falls back to {@link #save(UserSummary)} if no session exists yet.
+     * Falls back to {@link #save(UserReadModel)} if no session exists yet.
      *
      * @param user The updated user projection.
      */
-    void refresh(UserSummary user);
+    void refresh(UserReadModel user);
 
     /**
      * Retrieves the currently logged-in user from the session.
      *
      * @return An Optional containing the UserSummary if a session exists.
      */
-    Optional<UserSummary> current();
+    Optional<UserReadModel> current();
 
     /**
      * Destroys the current session.

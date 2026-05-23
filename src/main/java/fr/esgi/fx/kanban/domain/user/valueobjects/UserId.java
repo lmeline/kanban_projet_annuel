@@ -1,36 +1,20 @@
 package fr.esgi.fx.kanban.domain.user.valueobjects;
-import fr.esgi.fx.kanban.domain.shared.valueobjects.Identifier;
+
+import fr.esgi.fx.kanban.domain.shared.exceptions.IdentifierException;
+import fr.esgi.fx.kanban.domain.shared.utils.Identifiers;
+
+import java.util.UUID;
 
 /**
- * Strongly typed unique identifier for a User.
- * Ensures type safety across the domain and application layers.
- *
- * @param value The wrapped {@link Identifier}.
+ * Strongly typed identifier of a {@link fr.esgi.fx.kanban.domain.user.User} aggregate.
  */
-public record UserId(Identifier value) {
-    /**
-     * Reconstructs a UserId from its persisted Long representation.
-     * Null/zero validation is delegated to {@link Identifier}.
-     *
-     * @param value The numerical value.
-     * @return A UserId instance.
-     */
-    public static UserId fromLong(Long value) {
-        return new UserId(Identifier.fromLong(value));
+public record UserId(UUID value) {
+    public UserId {
+        if (value == null) throw new IdentifierException.NullValue();
     }
-
-    /**
-     * Factory Method to generate a brand new UserId.
-     * @return a UserId instance.
-     */
-    public static UserId generate() {
-        return new UserId(Identifier.generate());
-    }
-
-    /**
-     * Convenience shortcut to extract the raw numerical value
-     */
-    public long toLong() {
-        return value.toLong();
-    }
+    public static UserId fromUuid(UUID value) { return new UserId(value); }
+    public static UserId fromString(String value) { return new UserId(Identifiers.parseString(value)); }
+    public static UserId generate() { return new UserId(Identifiers.generate()); }
+    @Override
+    public String toString() { return value.toString(); }
 }

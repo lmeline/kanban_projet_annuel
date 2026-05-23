@@ -1,7 +1,7 @@
 package fr.esgi.fx.kanban.application.user.commands;
 
 import fr.esgi.fx.kanban.application.shared.commands.ResultingCommandHandler;
-import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
+import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
 import fr.esgi.fx.kanban.domain.user.User;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.domain.user.ports.UserRepository;
@@ -10,7 +10,7 @@ import fr.esgi.fx.kanban.domain.user.ports.UserRepository;
  * Handles profile information updates.
  * Orchestrates the update of display name and email address while ensuring uniqueness.
  */
-public final class UserUpdateInfosCommandHandler implements ResultingCommandHandler<UserUpdateInfosCommand, UserSummary> {
+public final class UserUpdateInfosCommandHandler implements ResultingCommandHandler<UserUpdateInfosCommand, UserReadModel> {
     private final UserRepository repository;
 
     /**
@@ -32,12 +32,12 @@ public final class UserUpdateInfosCommandHandler implements ResultingCommandHand
      * @throws UserException.EmailAlreadyTaken if the new email address is already in use by another user.
      */
     @Override
-    public UserSummary handle(UserUpdateInfosCommand command) {
-        User user = repository.findUserById(command.id())
+    public UserReadModel handle(UserUpdateInfosCommand command) {
+        User user = repository.findById(command.id())
                 .orElseThrow(() -> new UserException.NotFound(command.id()));
 
-        if (!user.getUserName().equals(command.userName())) {
-            repository.findUserByUsername(command.userName()).ifPresent(existing -> {
+        if (!user.userName().equals(command.userName())) {
+            repository.findByUsername(command.userName()).ifPresent(existing -> {
                 if (!existing.equals(user)) {
                     throw new UserException.UserNameAlreadyTaken(command.userName());
                 }
@@ -46,8 +46,8 @@ public final class UserUpdateInfosCommandHandler implements ResultingCommandHand
             user.updateUserName(command.userName());
         }
 
-        if (!user.getEmail().equals(command.email())) {
-            repository.findUserByEmail(command.email()).ifPresent(existing -> {
+        if (!user.email().equals(command.email())) {
+            repository.findByEmail(command.email()).ifPresent(existing -> {
                 if (!existing.equals(user)) {
                     throw new UserException.EmailAlreadyTaken(command.email());
                 }
@@ -58,6 +58,6 @@ public final class UserUpdateInfosCommandHandler implements ResultingCommandHand
 
         repository.save(user);
 
-        return UserSummary.fromUserEntity(user);
+        return UserReadModel.fromUserEntity(user);
     }
 }

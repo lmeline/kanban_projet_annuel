@@ -6,7 +6,7 @@ package fr.esgi.fx.kanban.application.board.readmodels;
  * in the SQL view.
  */
 public record ColumnReadModel(
-        Long id,
+        String id,
         String label,
         String color,
         int position

@@ -1,33 +1,20 @@
 package fr.esgi.fx.kanban.domain.board.valueobjects;
 
-import fr.esgi.fx.kanban.domain.shared.valueobjects.Identifier;
+import fr.esgi.fx.kanban.domain.shared.exceptions.IdentifierException;
+import fr.esgi.fx.kanban.domain.shared.utils.Identifiers;
+
+import java.util.UUID;
 
 /**
  * Strongly typed identifier of a {@link fr.esgi.fx.kanban.domain.board.Board} aggregate.
- *
- * @param value The wrapped {@link Identifier}.
  */
-public record BoardId(Identifier value) {
-
-    /**
-     * Reconstructs a BoardId from its persisted Long representation.
-     * Null/zero validation is delegated to {@link Identifier}.
-     */
-    public static BoardId fromLong(Long value) {
-        return new BoardId(Identifier.fromLong(value));
+public record BoardId(UUID value) {
+    public BoardId {
+        if (value == null) throw new IdentifierException.NullValue();
     }
-
-    /**
-     * Factory Method to generate a brand new BoardId.
-     */
-    public static BoardId generate() {
-        return new BoardId(Identifier.generate());
-    }
-
-    /**
-     * Convenience shortcut to extract the raw numerical value.
-     */
-    public long toLong() {
-        return value.toLong();
-    }
+    public static BoardId fromUuid(UUID value) { return new BoardId(value); }
+    public static BoardId fromString(String value) { return new BoardId(Identifiers.parseString(value)); }
+    public static BoardId generate() { return new BoardId(Identifiers.generate()); }
+    @Override
+    public String toString() { return value.toString(); }
 }

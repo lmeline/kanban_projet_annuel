@@ -8,64 +8,49 @@ import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserName;
 import fr.esgi.fx.kanban.infrastructure.shared.config.JdbcTemplate;
 import fr.esgi.fx.kanban.infrastructure.shared.exceptions.DatabaseException;
+import fr.esgi.fx.kanban.infrastructure.shared.persistence.H2Repository;
 
-import javax.sql.DataSource;
 import java.util.Optional;
 
-/**
- * H2 Implementation of the UserRepository port for command-side operations.
- * Uses JDBC and a JdbcTemplate to interact with the H2 relational database.
- */
-public class H2UserRepository implements UserRepository {
-    private final JdbcTemplate database;
+public class H2UserRepository extends H2Repository implements UserRepository {
 
-    /**
-     * Constructs the repository with a shared connection pool.
-     * 
-     * @param pool The DataSource (HikariCP) for database connections.
-     */
-    public H2UserRepository(DataSource pool) {
-        this.database = new JdbcTemplate(pool);
+    public H2UserRepository(JdbcTemplate database) {
+        super(database);
     }
 
-    /**
-     * Inserts a new user into the 'users' table using the identity already
-     * carried by the aggregate (assigned by the domain via an IdGenerator).
-     *
-     * @param newUser The aggregate to persist.
-     * @throws UserException.RepositoryFailure if the SQL insert fails.
-     */
     @Override
     public void add(User newUser) {
         try {
             database.update(
-                    "INSERT INTO users (id, username, email, password_hash, created_at, last_modified_at) VALUES (?,?,?,?,?,?)",
-                    newUser.getId().toLong(),
-                    newUser.getUserName().value(),
-                    newUser.getEmail().value(),
-                    newUser.getPassword().value(),
-                    newUser.getTimeStamps().createdAt(),
-                    newUser.getTimeStamps().updatedAt()
+                    "INSERT INTO users (id, username, email, password_hash) VALUES (?, ?, ?, ?, ?, ?)",
+                    newUser.id().value(),
+                    newUser.userName().value(),
+                    newUser.email().value(),
+                    newUser.password().value()
             );
         } catch (DatabaseException e) {
             throw new UserException.RepositoryFailure(e);
         }
     }
 
-    /**
-     * Retrieves a user by their username for command processing.
-     * 
-     * @param username Unique username.
-     * @return Optional of User.
-     */
     @Override
-    public Optional<User> findUserByUsername(UserName username) {
+    public Optional<User> findById(UserId id) {
         try {
             return database.queryOne(
-                    """
-                        SELECT id, username, email, password_hash, created_at, last_modified_at
-                        FROM users WHERE username = ?;
-                        """,
+                    "SELECT id, username, email, password_hash FROM users WHERE id = ?",
+                    UserRowMapper::toAggregate,
+                    id.value()
+            );
+        } catch (DatabaseException e) {
+            throw new UserException.RepositoryFailure(e);
+        }
+    }
+
+    @Override
+    public Optional<User> findByUsername(UserName username) {
+        try {
+            return database.queryOne(
+                    "SELECT id, username, email, password_hash, created_at, last_modified_at FROM users WHERE username = ?",
                     UserRowMapper::toAggregate,
                     username.value()
             );
@@ -74,42 +59,11 @@ public class H2UserRepository implements UserRepository {
         }
     }
 
-    /**
-     * Retrieves a user by their ID for command processing.
-     * 
-     * @param id Unique identifier.
-     * @return Optional of User.
-     */
     @Override
-    public Optional<User> findUserById(UserId id) {
+    public Optional<User> findByEmail(Email email) {
         try {
             return database.queryOne(
-                """
-                    SELECT id, username, email, password_hash, created_at, last_modified_at
-                    FROM users WHERE id = ?;
-                    """,
-                UserRowMapper::toAggregate,
-                id.toLong()
-            );
-        } catch (DatabaseException e) {
-            throw new UserException.RepositoryFailure(e);
-        }
-    }
-
-    /**
-     * Retrieves a user by their email for command processing.
-     * 
-     * @param email Unique email address.
-     * @return Optional of User.
-     */
-    @Override
-    public Optional<User> findUserByEmail(Email email) {
-        try {
-            return database.queryOne(
-                    """
-                        SELECT id, username, email, password_hash, created_at, last_modified_at
-                        FROM users WHERE email = ?;
-                        """,
+                    "SELECT id, username, email, password_hash, created_at, last_modified_at FROM users WHERE email = ?",
                     UserRowMapper::toAggregate,
                     email.value()
             );
@@ -118,51 +72,30 @@ public class H2UserRepository implements UserRepository {
         }
     }
 
-    /**
-     * Updates an existing user's fields in the database.
-     * 
-     * @param user The aggregate state to synchronize.
-     * @throws UserException.RepositoryFailure if the SQL update fails.
-     */
     @Override
     public void save(User user) {
         try {
             database.update(
-                    """
-                        UPDATE users
-                        SET username = ?,
-                            email = ?,
-                            password_hash = ?,
-                            last_modified_at = ?
-                        WHERE id = ?
-                        """,
-                    user.getUserName().value(),
-                    user.getEmail().value(),
-                    user.getPassword().value(),
-                    user.getTimeStamps().updatedAt(),
-                    user.getId().toLong()
+                    "UPDATE users SET username = ?, email = ?, password_hash = ? WHERE id = ?",
+                    user.userName().value(),
+                    user.email().value(),
+                    user.password().value(),
+                    user.id().value()
             );
         } catch (DatabaseException e) {
             throw new UserException.RepositoryFailure(e);
         }
     }
 
-    /**
-     * Deletes a user from the 'users' table.
-     *
-     * @param userId The ID of the user to remove.
-     * @throws UserException.RepositoryFailure if the SQL delete fails.
-     */
     @Override
     public void delete(UserId userId) {
         try {
             database.update(
                     "DELETE FROM users WHERE id = ?",
-                    userId.toLong()
+                    userId.value()
             );
         } catch (DatabaseException e) {
             throw new UserException.RepositoryFailure(e);
         }
-
     }
 }

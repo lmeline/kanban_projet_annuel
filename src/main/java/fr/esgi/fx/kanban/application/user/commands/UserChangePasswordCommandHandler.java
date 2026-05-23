@@ -36,14 +36,14 @@ public final class UserChangePasswordCommandHandler
      */
     @Override
     public void handle(UserChangePasswordCommand command) {
-        User user = userRepository.findUserById(command.userId())
+        User user = userRepository.findById(command.userId())
                 .orElseThrow(()-> new UserException.NotFound(command.userId()));
 
-        if (!passwordHasher.matches(command.currentPassword(), user.getPassword())) {
+        if (!passwordHasher.matches(command.currentPassword(), user.password())) {
             throw new UserException.InvalidCredentials();
         }
 
-        if (passwordHasher.matches(command.newPassword(), user.getPassword())) {
+        if (passwordHasher.matches(command.newPassword(), user.password())) {
             throw new UserException.IdenticalPassword();
         }
 

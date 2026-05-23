@@ -469,9 +469,9 @@
     <div class="filter-group">
       <span class="filter-label">Membres</span>
       <div class="member-filters">
-        <div class="member-avatar" 
-             th:each="m : ${board.members()}" 
-             th:classappend="'c' + ${m.userId() % 8}"
+        <div class="member-avatar"
+             th:each="m : ${board.members()}"
+             th:classappend="'c' + ${m.colorBucket()}"
              th:title="${m.userName()}"
              th:attr="data-user-id=${m.userId()}">
           <span th:text="${#strings.toUpperCase(#strings.substring(m.userName(), 0, 1))}">U</span>

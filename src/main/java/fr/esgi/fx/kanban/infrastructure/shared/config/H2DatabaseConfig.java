@@ -4,12 +4,17 @@ package fr.esgi.fx.kanban.infrastructure.shared.config;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import fr.esgi.fx.kanban.infrastructure.shared.exceptions.DatabaseException;
+import org.h2.tools.RunScript;
 
 import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Properties;
 
 /**
@@ -19,6 +24,14 @@ import java.util.Properties;
  */
 public class H2DatabaseConfig {
     private static final String PROPERTIES_FILE = "/application.properties";
+
+    /** SQL scripts executed in order on first pool creation, from classpath. */
+    private static final List<String> SCHEMA_SCRIPTS = List.of(
+            "/db/00-teardown.sql",
+            "/db/01-tables.sql",
+            "/db/02-views.sql",
+            "/db/03-seeds.sql"
+    );
 
     private static HikariDataSource dataSource;
     private static org.h2.tools.Server webServer;
@@ -43,8 +56,7 @@ public class H2DatabaseConfig {
 
                     String dbPath = Path.of(System.getProperty("user.home"), dbDirectory).toString();
                     String jdbcUrl = "jdbc:h2:" + dbPath
-                            + ";AUTO_SERVER=TRUE;MODE=MySQL;DATABASE_TO_LOWER=TRUE"
-                            + ";INIT=runscript from 'classpath:schema.sql'";
+                            + ";AUTO_SERVER=TRUE;MODE=MySQL;DATABASE_TO_LOWER=TRUE";
 
                     try {
                         webServer = org.h2.tools.Server
@@ -65,10 +77,32 @@ public class H2DatabaseConfig {
                     System.out.println("H2 fichier : " + dbPath + ".mv.db");
 
                     dataSource = new HikariDataSource(config);
+                    initSchema(dataSource);
                 }
             }
         }
         return dataSource;
+    }
+
+    /**
+     * Runs the schema scripts in declared order on a single connection from the pool.
+     * Each script is executed via H2's {@link RunScript} which natively handles
+     * multi-statement files.
+     */
+    private static void initSchema(DataSource ds) {
+        try (Connection conn = ds.getConnection()) {
+            for (String script : SCHEMA_SCRIPTS) {
+                try (InputStream in = H2DatabaseConfig.class.getResourceAsStream(script)) {
+                    if (in == null) {
+                        throw new DatabaseException.ConnectionFailed(
+                                new IOException("Schema script not found on classpath: " + script));
+                    }
+                    RunScript.execute(conn, new InputStreamReader(in, StandardCharsets.UTF_8));
+                }
+            }
+        } catch (SQLException | IOException e) {
+            throw new DatabaseException.ConnectionFailed(e);
+        }
     }
 
     /**

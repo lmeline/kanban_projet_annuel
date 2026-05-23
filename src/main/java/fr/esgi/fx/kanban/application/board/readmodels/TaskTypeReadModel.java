@@ -5,7 +5,7 @@ package fr.esgi.fx.kanban.application.board.readmodels;
  * Carries identity, label and color used to tag tasks of the board.
  */
 public record TaskTypeReadModel(
-        Long id,
+        String id,
         String label,
         String color
 ) { }

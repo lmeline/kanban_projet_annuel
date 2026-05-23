@@ -1,6 +1,6 @@
 package fr.esgi.fx.kanban.presentation.shared.servlets;
 
-import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
+import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
 import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationException;
 import fr.esgi.fx.kanban.presentation.shared.services.SessionStore;
 import fr.esgi.fx.kanban.presentation.shared.services.impl.HttpSessionStore;
@@ -29,8 +29,8 @@ public abstract class BaseServlet extends HttpServlet {
      * Retrieves the user injected by the AuthMiddleware from the request attributes.
      * Preferred over direct session access for consistent security checks.
      */
-    protected UserSummary getConnectedUser(HttpServletRequest request) {
-        return (UserSummary) request.getAttribute(CONNECTED_USER_ATTR);
+    protected UserReadModel getConnectedUser(HttpServletRequest request) {
+        return (UserReadModel) request.getAttribute(CONNECTED_USER_ATTR);
     }
 
     /**
@@ -49,20 +49,16 @@ public abstract class BaseServlet extends HttpServlet {
     }
 
     /**
-     * Reads a Long path parameter at the given segment index.
+     * Reads a raw String path parameter at the given segment index.
      *
-     * @throws RequestValidationException if missing or non-numeric.
+     * @throws RequestValidationException if missing or blank.
      */
-    protected Long pathLong(HttpServletRequest req, int index) {
+    protected String pathString(HttpServletRequest req, int index) {
         String[] parts = pathParts(req);
         if (index >= parts.length || parts[index].isBlank()) {
             throw new RequestValidationException("Paramètre de chemin manquant");
         }
-        try {
-            return Long.parseLong(parts[index]);
-        } catch (NumberFormatException e) {
-            throw new RequestValidationException("Paramètre de chemin invalide : " + parts[index]);
-        }
+        return parts[index];
     }
 
     /**

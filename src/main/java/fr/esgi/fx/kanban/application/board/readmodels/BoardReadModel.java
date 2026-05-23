@@ -8,10 +8,11 @@ import java.util.List;
  * and members. Sub-collections are themselves projections, not domain entities.
  */
 public record BoardReadModel(
-        Long id,
+        String id,
         String title,
         String color,
         String lastActivityAt,
+        String lastModifiedAt,
         List<ColumnReadModel> columns,
         List<TaskTypeReadModel> taskTypes,
         List<BoardMemberReadModel> members
