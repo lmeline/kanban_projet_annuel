@@ -10,7 +10,7 @@ import fr.esgi.fx.kanban.domain.board.valueobjects.*;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Color;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Label;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Position;
-import fr.esgi.fx.kanban.domain.shared.valueobjects.RichTimeStamps;
+import fr.esgi.fx.kanban.domain.shared.valueobjects.TimeStamps;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import fr.esgi.fx.kanban.infrastructure.shared.persistence.RowMapper;
 
@@ -18,17 +18,18 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class BoardRowMapper extends RowMapper {
     public static Board toAggregate(ResultSet rs) throws SQLException {
         return Board.restore(
-                BoardId.fromLong(rs.getLong("id")),
+                BoardId.fromUuid(rs.getObject("id", UUID.class)),
                 BoardTitle.fromString(rs.getString("title")),
                 Color.fromString(rs.getString("color")),
                 toMembers(rs),
                 toColumns(rs),
                 toTaskTypes(rs),
-                new RichTimeStamps(
+                new TimeStamps(
                         rs.getTimestamp("created_at").toLocalDateTime(),
                         rs.getTimestamp("last_modified_at").toLocalDateTime(),
                         rs.getTimestamp("last_activity_at").toLocalDateTime()
@@ -43,8 +44,8 @@ public class BoardRowMapper extends RowMapper {
             if (array == null || array.isNull()) return members;
             for (JsonNode node : array) {
                 members.add(BoardMember.of(
-                        UserId.fromLong(node.get("user_id").asLong()),
-                        BoardRole.from(node.get("role").asText())
+                        UserId.fromString(node.get("user_id").asText()),
+                        BoardRole.fromString(node.get("role").asText())
                 ));
             }
             return members;
@@ -60,7 +61,7 @@ public class BoardRowMapper extends RowMapper {
             if (array == null || array.isNull()) return columns;
             for (JsonNode node : array) {
                 columns.add(Column.restore(
-                        ColumnId.fromLong(node.get("id").asLong()),
+                        ColumnId.fromString(node.get("id").asText()),
                         Label.fromString(node.get("label").asText()),
                         Color.fromString(node.get("color").asText()),
                         Position.fromInt(node.get("position").asInt())
@@ -79,7 +80,7 @@ public class BoardRowMapper extends RowMapper {
             if (array == null || array.isNull()) return taskTypes;
             for (JsonNode node : array) {
                 taskTypes.add(TaskType.restore(
-                        TaskTypeId.fromLong(node.get("id").asLong()),
+                        TaskTypeId.fromString(node.get("id").asText()),
                         Label.fromString(node.get("label").asText()),
                         Color.fromString(node.get("color").asText())
                 ));

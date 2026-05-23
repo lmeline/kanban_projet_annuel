@@ -1,11 +1,9 @@
 package fr.esgi.fx.kanban.presentation.board.servlets;
 
 import fr.esgi.fx.kanban.application.board.commands.AddTaskTypeCommandHandler;
-import fr.esgi.fx.kanban.application.board.queries.RetrieveBoardQueryHandler;
 import fr.esgi.fx.kanban.domain.board.exceptions.BoardException;
 import fr.esgi.fx.kanban.domain.board.valueobjects.TaskTypeId;
 import fr.esgi.fx.kanban.presentation.board.requests.AddTaskTypeRequest;
-import fr.esgi.fx.kanban.presentation.board.requests.RetrieveUserBoardsRequest;
 import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationException;
 import fr.esgi.fx.kanban.presentation.shared.servlets.BaseApiServlet;
 import jakarta.servlet.ServletConfig;
@@ -38,7 +36,7 @@ public class AddTaskTypeServlet extends BaseApiServlet {
 
         resp.setStatus(201);
         sendJson(resp, Map.of(
-                "taskTypeId", String.valueOf(createdTaskTypeId.toLong())
+                "taskTypeId", createdTaskTypeId.toString()
         ));
     }
 

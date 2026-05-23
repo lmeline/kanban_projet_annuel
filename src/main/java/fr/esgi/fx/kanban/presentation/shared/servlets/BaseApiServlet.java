@@ -19,8 +19,9 @@ public abstract class BaseApiServlet extends BaseServlet {
 
     /**
      * Shared Jackson object mapper for JSON operations.
+     * Static + final : thread-safe and instantiated once for all servlet instances.
      */
-    protected final ObjectMapper objectMapper = new ObjectMapper();
+    protected static final ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
     protected final void doGet(HttpServletRequest req, HttpServletResponse resp) {

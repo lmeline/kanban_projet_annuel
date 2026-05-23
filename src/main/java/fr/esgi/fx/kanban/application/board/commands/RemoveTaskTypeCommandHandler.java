@@ -30,7 +30,9 @@ public final class RemoveTaskTypeCommandHandler implements CommandHandler<Remove
         board.requireRole(command.authorId(), BoardRole.ADMIN);
 
         if (taskTypeDependenciesChecker.hasDependencies(command.taskTypeToDeleteId())) {
-            throw new BoardException.TaskTypeHasDependencies(command.taskTypeToDeleteId());
+            throw new BoardException.TaskTypeHasDependencies(
+                    board.findTaskTypeById(command.taskTypeToDeleteId()).label()
+            );
         }
 
         board.removeTaskType(command.taskTypeToDeleteId());

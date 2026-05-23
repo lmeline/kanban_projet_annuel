@@ -35,12 +35,12 @@ public final class UserRegisterCommandHandler implements CommandHandler<UserRegi
      */
     @Override
     public void handle(UserRegisterCommand command) {
-        repository.findUserByUsername(command.userName())
+        repository.findByUsername(command.userName())
             .ifPresent(_ -> {
                 throw new UserException.UserNameAlreadyTaken(command.userName());
             });
 
-        repository.findUserByEmail(command.email())
+        repository.findByEmail(command.email())
             .ifPresent(_ -> {
                 throw new UserException.EmailAlreadyTaken(command.email());
             });

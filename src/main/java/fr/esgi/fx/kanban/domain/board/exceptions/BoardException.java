@@ -14,13 +14,14 @@ import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 public class BoardException extends RuntimeException {
 
     protected BoardException(String message) { super(message); }
+    protected BoardException(String message, Throwable cause) { super(message, cause); }
 
     /**
      * Thrown when a Board cannot be loaded from persistence.
      */
     public static final class NotFound extends BoardException {
         public NotFound(BoardId id) {
-            super("Board introuvable : " + id.toLong());
+            super("Board introuvable : " + id);
         }
     }
 
@@ -31,7 +32,7 @@ public class BoardException extends RuntimeException {
     }
 
     public static final class MemberNotFound extends BoardException {
-        public MemberNotFound(UserId userId) { super("Membre introuvable : " + userId.toLong()); }
+        public MemberNotFound(UserId userId) { super("Membre introuvable : " + userId); }
     }
 
     /**
@@ -40,7 +41,7 @@ public class BoardException extends RuntimeException {
      */
     public static final class RepositoryFailure extends BoardException {
         public RepositoryFailure(Throwable cause) {
-            super("Erreur lors de la sauvegarde du board : " + cause.getMessage());
+            super("Erreur lors de la sauvegarde du board : " + cause.getMessage(), cause);
         }
     }
 
@@ -67,7 +68,7 @@ public class BoardException extends RuntimeException {
      */
     public static final class TaskTypeNotFound extends BoardException {
         public TaskTypeNotFound(TaskTypeId taskTypeId) {
-            super("Le type de tâche demandé n'existe pas dans le board : " + taskTypeId.toLong());
+            super("Le type de tâche demandé n'existe pas dans le board : " + taskTypeId);
         }
     }
 
@@ -97,8 +98,8 @@ public class BoardException extends RuntimeException {
      * mutation is attempted.
      */
     public static final class TaskTypeHasDependencies extends BoardException {
-        public TaskTypeHasDependencies(TaskTypeId id) {
-            super("Le type de tâche " + id.toLong() + " est référencé par des tâches, supprimez ou mettez à jour ces tâches avant de retenter");
+        public TaskTypeHasDependencies(Label label) {
+            super("Le type de tâche " + label.value() + " est référencé par des tâches, supprimez ou mettez à jour ces tâches avant de retenter");
         }
     }
 
@@ -107,8 +108,8 @@ public class BoardException extends RuntimeException {
      * violating the aggregate invariant of at least one task type per board.
      */
     public static final class LastTaskTypeProtected extends BoardException {
-        public LastTaskTypeProtected(TaskTypeId id) {
-            super("Le type de tâche " + id.toLong() + " est le dernier du board et ne peut pas être supprimé");
+        public LastTaskTypeProtected(Label label) {
+            super("Le type de tâche " + label.value() + " est le dernier du board et ne peut pas être supprimé");
         }
     }
 }

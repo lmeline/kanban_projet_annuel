@@ -1,10 +1,9 @@
 package fr.esgi.fx.kanban.presentation.board.requests;
 
 import fr.esgi.fx.kanban.application.board.commands.AddTaskTypeCommand;
-import fr.esgi.fx.kanban.domain.board.exceptions.BoardTitleException;
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
-import fr.esgi.fx.kanban.domain.board.valueobjects.BoardTitle;
 import fr.esgi.fx.kanban.domain.shared.exceptions.ColorException;
+import fr.esgi.fx.kanban.domain.shared.exceptions.IdentifierException;
 import fr.esgi.fx.kanban.domain.shared.exceptions.LabelException;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Color;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Label;
@@ -14,25 +13,25 @@ import java.util.HashMap;
 import java.util.Map;
 
 public record AddTaskTypeRequest(
-        Long boardId,
+        String boardId,
         String label,
         String color
 ) {
     public Map<String, String> validate() {
         Map<String, String> errors = new HashMap<>();
-        try { BoardId.fromLong(boardId); }
-        catch (BoardTitleException e) { errors.put("title", e.getMessage()); }
+        try { BoardId.fromString(boardId); }
+        catch (IdentifierException e) { errors.put("boardId", e.getMessage()); }
         try { Label.fromString(label); }
-        catch (LabelException e) { errors.put("label", e.getMessage());}
+        catch (LabelException e) { errors.put("label", e.getMessage()); }
         try { Color.fromString(color); }
         catch (ColorException e) { errors.put("color", e.getMessage()); }
         return errors;
     }
 
-    public AddTaskTypeCommand toCommand(Long authorId) {
+    public AddTaskTypeCommand toCommand(String authorId) {
         return new AddTaskTypeCommand(
-                UserId.fromLong(authorId),
-                BoardId.fromLong(boardId),
+                UserId.fromString(authorId),
+                BoardId.fromString(boardId),
                 Label.fromString(label),
                 Color.fromString(color)
         );

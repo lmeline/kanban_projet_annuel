@@ -1,6 +1,6 @@
 package fr.esgi.fx.kanban.presentation.shared.services.impl;
 
-import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
+import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
 import fr.esgi.fx.kanban.presentation.shared.services.CsrfTokenService;
 import fr.esgi.fx.kanban.presentation.shared.services.SessionStore;
 import jakarta.servlet.http.HttpServletRequest;
@@ -36,7 +36,7 @@ public class HttpSessionStore implements SessionStore {
      * @param user The user summary to store.
      */
     @Override
-    public void save(UserSummary user) {
+    public void save(UserReadModel user) {
         HttpSession oldSession = request.getSession(false);
         if (oldSession != null) {
             oldSession.invalidate();
@@ -50,7 +50,7 @@ public class HttpSessionStore implements SessionStore {
      * so a logged-in client doesn't get invalidated by a profile update.
      */
     @Override
-    public void refresh(UserSummary user) {
+    public void refresh(UserReadModel user) {
         HttpSession session = request.getSession(false);
         if (session == null) {
             save(user);
@@ -63,10 +63,10 @@ public class HttpSessionStore implements SessionStore {
      * Retrieves the current user from the session without creating one if it doesn't exist.
      */
     @Override
-    public Optional<UserSummary> current() {
+    public Optional<UserReadModel> current() {
         HttpSession session = request.getSession(false);
         if (session == null) return Optional.empty();
-        return Optional.ofNullable((UserSummary) session.getAttribute(USER_SESSION_KEY));
+        return Optional.ofNullable((UserReadModel) session.getAttribute(USER_SESSION_KEY));
     }
 
     /**

@@ -4,7 +4,7 @@ import fr.esgi.fx.kanban.domain.board.exceptions.BoardException;
 import fr.esgi.fx.kanban.domain.board.valueobjects.*;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Color;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Label;
-import fr.esgi.fx.kanban.domain.shared.valueobjects.RichTimeStamps;
+import fr.esgi.fx.kanban.domain.shared.valueobjects.TimeStamps;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 
 import java.util.ArrayList;
@@ -34,7 +34,7 @@ public class Board {
     private List<BoardMember> members;
     private List<Column> columns;
     private List<TaskType> taskTypes;
-    private RichTimeStamps timeStamps;
+    private TimeStamps timeStamps;
 
     /**
      * Internal constructor for the Board aggregate.
@@ -47,7 +47,7 @@ public class Board {
             List<BoardMember> members,
             List<Column> columns,
             List<TaskType> taskTypes,
-            RichTimeStamps timeStamps
+            TimeStamps timeStamps
     ) {
         this.id = id;
         this.title = Objects.requireNonNull(title, "title");
@@ -93,7 +93,7 @@ public class Board {
             List<BoardMember> members,
             List<Column> columns,
             List<TaskType> taskTypes,
-            RichTimeStamps timeStamps
+            TimeStamps timeStamps
     ) {
         return new Board(id, title, color, members, columns, taskTypes, timeStamps);
     }
@@ -130,7 +130,7 @@ public class Board {
     public List<TaskType> taskTypes() { return List.copyOf(this.taskTypes); }
 
     /** @return The lifecycle timestamps for this board. */
-    public RichTimeStamps timeStamps() { return this.timeStamps; }
+    public TimeStamps timeStamps() { return this.timeStamps; }
 
     /*----------------------------------------
         BUSINESS METHODS
@@ -241,8 +241,12 @@ public class Board {
      * @throws BoardException.TaskTypeNotFound      if no task type matches {@code taskTypeId}.
      */
     public void removeTaskType(TaskTypeId taskTypeId) {
-        if (taskTypes.size() <= 1) throw new BoardException.LastTaskTypeProtected(taskTypeId);
+        TaskType taskType = findTaskTypeById(taskTypeId);
+
+        if (taskTypes.size() <= 1) throw new BoardException.LastTaskTypeProtected(taskType.label());
+
         taskTypes.remove(findTaskTypeById(taskTypeId));
+
         touchModified();
     }
 
@@ -271,7 +275,14 @@ public class Board {
                 .orElseThrow(() -> new BoardException.MemberNotFound(memberId));
     }
 
-    private TaskType findTaskTypeById(TaskTypeId taskTypeId) {
+    /**
+     * Finds a member by their user ID.
+     *
+     * @param taskTypeId The ID to look for.
+     * @return The found {@link TaskType}.
+     * @throws BoardException.TaskTypeNotFound if the user is not part of this board.
+     */
+    public TaskType findTaskTypeById(TaskTypeId taskTypeId) {
         return this.taskTypes.stream()
                 .filter(tt -> tt.id().equals(taskTypeId))
                 .findFirst()
@@ -280,13 +291,11 @@ public class Board {
 
     /**
      * Identity equality: two Boards are equal if they share the same ID.
-     * Transient boards (ID == null) are only equal by reference.
      */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Board board)) return false;
-        if (id == null || board.id == null) return false;
         return id.equals(board.id);
     }
 

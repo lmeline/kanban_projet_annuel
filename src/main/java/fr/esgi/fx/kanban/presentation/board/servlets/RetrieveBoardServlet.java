@@ -35,7 +35,7 @@ public class RetrieveBoardServlet extends BaseHtmlServlet {
     @Override
     protected void handleGet(HttpServletRequest req, HttpServletResponse resp) {
         BoardReadModel board = handler.handle(new RetrieveBoardQuery(
-                BoardId.fromLong(pathLong(req, 0))
+                BoardId.fromString(pathString(req, 0))
         ));
 
         render(req, resp, "board", Map.of("board", board));

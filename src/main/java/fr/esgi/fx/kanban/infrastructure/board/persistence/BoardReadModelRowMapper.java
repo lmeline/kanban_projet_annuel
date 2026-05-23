@@ -8,14 +8,16 @@ import fr.esgi.fx.kanban.infrastructure.shared.persistence.RowMapper;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.UUID;
 
 public class BoardReadModelRowMapper extends RowMapper {
     public static BoardSummary toSummary(ResultSet rs) throws SQLException {
         return new BoardSummary(
-                rs.getLong("id"),
+                rs.getObject("id", UUID.class).toString(),
                 rs.getString("title"),
                 rs.getString("color"),
                 rs.getString("last_activity_at"),
+                rs.getString("last_modified_at"),
                 rs.getLong("tasks_count"),
                 toMembersReadModels(rs)
         );
@@ -23,10 +25,11 @@ public class BoardReadModelRowMapper extends RowMapper {
 
     public static BoardReadModel toReadModel(ResultSet rs) throws SQLException {
         return new BoardReadModel(
-                rs.getLong("id"),
+                rs.getObject("id", UUID.class).toString(),
                 rs.getString("title"),
                 rs.getString("color"),
                 rs.getString("last_activity_at"),
+                rs.getString("last_modified_at"),
                 toColumnsReadModels(rs),
                 toTaskTypesReadModels(rs),
                 toMembersReadModels(rs)
@@ -35,10 +38,14 @@ public class BoardReadModelRowMapper extends RowMapper {
 
     private static List<BoardMemberReadModel> toMembersReadModels(ResultSet rs) throws SQLException {
         try {
-            return OBJECT_MAPPER.readValue(
+            List<BoardMemberReadModel> raw = OBJECT_MAPPER.readValue(
                     rs.getString("members"),
                     new TypeReference<List<BoardMemberReadModel>>() {}
             );
+            return raw.stream()
+                    .map(m -> new BoardMemberReadModel(
+                            m.userId(), m.userName(), m.email(), m.role()))
+                    .toList();
         } catch (JsonProcessingException e) {
             throw new SQLException("Failed to deserialize members", e);
         }
@@ -48,7 +55,7 @@ public class BoardReadModelRowMapper extends RowMapper {
         try {
             return OBJECT_MAPPER.readValue(
                     rs.getString("columns"),
-                    new TypeReference<List<ColumnReadModel>>() {}
+                    new TypeReference<>() {}
             );
         } catch (JsonProcessingException e) {
             throw new SQLException("Failed to deserialize columns", e);
@@ -59,7 +66,7 @@ public class BoardReadModelRowMapper extends RowMapper {
         try {
             return OBJECT_MAPPER.readValue(
                     rs.getString("task_types"),
-                    new TypeReference<List<TaskTypeReadModel>>() {}
+                    new TypeReference<>() {}
             );
         } catch (JsonProcessingException e) {
             throw new SQLException("Failed to deserialize task_types", e);

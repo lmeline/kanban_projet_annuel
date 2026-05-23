@@ -8,4 +8,8 @@ public class IdentifierException extends RuntimeException {
     public static class NullValue extends IdentifierException {
         public NullValue() { super("Identifier cannot be null"); }
     }
+
+    public static class Invalid extends IdentifierException {
+        public Invalid(String value) { super("Identifiant invalide : " + value); }
+    }
 }
