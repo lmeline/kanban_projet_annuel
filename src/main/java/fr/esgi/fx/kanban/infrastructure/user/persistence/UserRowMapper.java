@@ -1,6 +1,7 @@
 package fr.esgi.fx.kanban.infrastructure.user.persistence;
 
 import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
+import fr.esgi.fx.kanban.domain.shared.valueobjects.Identifier;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.TimeStamps;
 import fr.esgi.fx.kanban.domain.user.User;
 import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
@@ -46,7 +47,7 @@ public class UserRowMapper {
      */
     public static UserReadModel toReadModel(ResultSet rs) throws SQLException {
         return new UserReadModel(
-                rs.getLong("id"),
+                Identifier.fromLong(rs.getLong("id")).toString(),
                 rs.getString("username"),
                 rs.getString("email"),
                 rs.getString("created_at"),

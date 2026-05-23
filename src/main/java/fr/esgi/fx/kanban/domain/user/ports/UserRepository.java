@@ -1,59 +1,51 @@
 package fr.esgi.fx.kanban.domain.user.ports;
 
 import fr.esgi.fx.kanban.domain.user.User;
+import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserName;
+
 import java.util.Optional;
 
 /**
- * Port for persisting and retrieving User aggregates.
- * Defines the contract for the Write side of the User context.
+ * Port for persisting and retrieving {@link User} aggregates on the write side.
+ * Implementations live in the infrastructure layer.
  */
 public interface UserRepository {
+
     /**
-     * Persists a new user in the system. The aggregate's identity must already
-     * be set by the caller (generated via {@code IdGenerator}).
+     * Persists a new user. The aggregate's identity must already be assigned by the domain.
      *
-     * @param newUser The aggregate to add.
+     * @param newUser the aggregate to add.
      */
-    void add(User newUser);
+    void add(User newUser) throws UserException.RepositoryFailure;
 
     /**
-     * Finds a user by their unique username.
-     * 
-     * @param username The username to search for.
-     * @return An Optional containing the User if found.
+     * Retrieves a User by their identity.
+     *
+     * @param id the user identity.
+     * @return the aggregate if found, empty otherwise.
      */
-    Optional<User> findUserByUsername(UserName username);
+    Optional<User> findById(UserId id) throws UserException.RepositoryFailure;
 
     /**
-     * Finds a user by their unique identity.
-     * 
-     * @param id The user ID.
-     * @return An Optional containing the User if found.
+     * Retrieves a User by their unique username.
      */
-    Optional<User> findUserById(UserId id);
+    Optional<User> findByUsername(UserName username) throws UserException.RepositoryFailure;
 
     /**
-     * Finds a user by their unique email address.
-     * 
-     * @param email The email to search for.
-     * @return An Optional containing the User if found.
+     * Retrieves a User by their unique email address.
      */
-    Optional<User> findUserByEmail(Email email);
+    Optional<User> findByEmail(Email email) throws UserException.RepositoryFailure;
 
     /**
-     * Updates an existing user's state.
-     * 
-     * @param user The user aggregate to save.
+     * Persists changes applied to an existing User aggregate.
      */
-    void save(User user);
+    void save(User user) throws UserException.RepositoryFailure;
 
     /**
      * Permanently removes a user from the system.
-     * 
-     * @param userId The ID of the user to delete.
      */
-    void delete(UserId userId);
+    void delete(UserId userId) throws UserException.RepositoryFailure;
 }

@@ -40,7 +40,7 @@ public final class UserLoginCommandHandler implements ResultingCommandHandler<Us
     @Override
     public UserSummary handle(UserLoginCommand command) {
 
-        User user = repository.findUserByUsername(command.username())
+        User user = repository.findByUsername(command.username())
                 .orElseThrow(() -> new UserException.NotFound(command.username()));
 
         if (!passwordHasher.matches(command.password(), user.getPassword())) {
