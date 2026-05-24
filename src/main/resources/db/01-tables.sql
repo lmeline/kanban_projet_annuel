@@ -58,7 +58,7 @@ CREATE TABLE `columns` (
 CREATE TABLE boards_members (
     user_id UUID,
     board_id UUID,
-    board_role ENUM('OWNER', 'MEMBER'),
+    board_role ENUM('OWNER', 'MEMBER', 'ADMIN'),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,

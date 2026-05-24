@@ -133,9 +133,23 @@ public class BoardException extends RuntimeException {
         }
     }
 
+    /**
+     * Thrown when an operation targets a member who currently holds the OWNER role.
+     * The owner's role can only be changed through an ownership transfer.
+     */
     public static final class OwnerProtected extends BoardException {
         public OwnerProtected() {
             super("L'utilisateur propriétaire du tableau ne peut pas changer de rôle hormis dans une action de transfert de propriété");
+        }
+    }
+
+    /**
+     * Thrown when an operation attempts to assign the OWNER role through a regular
+     * role change. The OWNER role can only be granted through an ownership transfer.
+     */
+    public static final class OwnerAssignmentForbidden extends BoardException {
+        public OwnerAssignmentForbidden() {
+            super("Le rôle OWNER ne peut pas être attribué via un changement de rôle, il doit faire l'objet d'un transfert de propriété");
         }
     }
 }
