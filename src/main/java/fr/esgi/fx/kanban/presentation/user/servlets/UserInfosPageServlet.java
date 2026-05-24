@@ -17,7 +17,7 @@ import java.util.Objects;
 
 @WebServlet(name = "RetrieveUserServlet", value = "/user/account")
 public class UserInfosPageServlet extends BaseHtmlServlet {
-    RetrieveUserQueryHandler handler;
+    private RetrieveUserQueryHandler handler;
 
     @Override
     public void init(ServletConfig config) throws ServletException {

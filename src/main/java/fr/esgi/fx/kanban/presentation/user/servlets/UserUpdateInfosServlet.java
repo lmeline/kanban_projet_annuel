@@ -15,7 +15,7 @@ import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationExcepti
 
 @WebServlet(name = "UserUpdateInfosServlet", value = "/api/user/update-infos")
 public class UserUpdateInfosServlet extends BaseApiServlet {
-    UserUpdateInfosCommandHandler userUpdateInfosCommandHandler;
+    private UserUpdateInfosCommandHandler userUpdateInfosCommandHandler;
 
     @Override
     public void init(ServletConfig config) throws ServletException {
