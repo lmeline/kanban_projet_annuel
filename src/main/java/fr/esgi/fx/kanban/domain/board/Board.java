@@ -194,11 +194,11 @@ public class Board {
     }
 
     public void promoteMember(UserId memberId) {
-        BoardMember member = findMemberById(memberId);
+        changeMemberRole(memberId, BoardRole.ADMIN);
+    }
 
-        if (member.role().equals(BoardRole.OWNER)) throw new BoardException.OwnerProtected();
-
-        findMemberById(memberId).changeRole(BoardRole.ADMIN);
+    public void demoteMember(UserId memberId) {
+        changeMemberRole(memberId, BoardRole.MEMBER);
     }
 
     // Task Types
@@ -289,6 +289,14 @@ public class Board {
      */
     private void touchModified() {
         timeStamps = timeStamps.touchModified();
+    }
+
+    private void changeMemberRole(UserId memberId, BoardRole newRole) {
+        BoardMember member = findMemberById(memberId);
+
+        if (member.role().equals(BoardRole.OWNER)) throw new BoardException.OwnerProtected();
+
+        findMemberById(memberId).changeRole(newRole);
     }
 
     /**

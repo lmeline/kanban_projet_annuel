@@ -7,9 +7,11 @@ import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationExcepti
 import fr.esgi.fx.kanban.presentation.shared.servlets.BaseApiServlet;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+@WebServlet(name = "PromoteMemberServlet", value = "/api/boards/promote-member")
 public class PromoteMemberServlet extends BaseApiServlet {
     private PromoteMemberCommandHandler handler;
 
