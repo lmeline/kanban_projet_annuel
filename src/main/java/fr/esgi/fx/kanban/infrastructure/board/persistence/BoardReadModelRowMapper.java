@@ -37,9 +37,11 @@ public class BoardReadModelRowMapper extends RowMapper {
     }
 
     private static List<BoardMemberReadModel> toMembersReadModels(ResultSet rs) throws SQLException {
+        String json = rs.getString("members");
+        if (json == null) return List.of();
         try {
             List<BoardMemberReadModel> raw = OBJECT_MAPPER.readValue(
-                    rs.getString("members"),
+                    json,
                     new TypeReference<List<BoardMemberReadModel>>() {}
             );
             return raw.stream()
@@ -52,22 +54,20 @@ public class BoardReadModelRowMapper extends RowMapper {
     }
 
     private static List<ColumnReadModel> toColumnsReadModels(ResultSet rs) throws SQLException {
+        String json = rs.getString("columns");
+        if (json == null) return List.of();
         try {
-            return OBJECT_MAPPER.readValue(
-                    rs.getString("columns"),
-                    new TypeReference<>() {}
-            );
+            return OBJECT_MAPPER.readValue(json, new TypeReference<>() {});
         } catch (JsonProcessingException e) {
             throw new SQLException("Failed to deserialize columns", e);
         }
     }
 
     private static List<TaskTypeReadModel> toTaskTypesReadModels(ResultSet rs) throws SQLException {
+        String json = rs.getString("task_types");
+        if (json == null) return List.of();
         try {
-            return OBJECT_MAPPER.readValue(
-                    rs.getString("task_types"),
-                    new TypeReference<>() {}
-            );
+            return OBJECT_MAPPER.readValue(json, new TypeReference<>() {});
         } catch (JsonProcessingException e) {
             throw new SQLException("Failed to deserialize task_types", e);
         }

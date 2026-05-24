@@ -15,7 +15,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @WebServlet(name = "UserDeleteAccountServlet", value = "/user/delete-account")
 public class UserDeleteAccountServlet extends BaseHtmlServlet {
-    UserDeleteAccountCommandHandler handler;
+    private UserDeleteAccountCommandHandler handler;
 
     @Override
     public void init(ServletConfig config) throws ServletException {
