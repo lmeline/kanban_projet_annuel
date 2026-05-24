@@ -47,7 +47,7 @@ public class AddMemberServlet extends BaseApiServlet {
             case BoardException.NotFound ex -> sendError(resp, 404, ex.getMessage());
             case BoardException.Unauthorized ex -> sendError(resp, 403, ex.getMessage());
             case BoardException.MemberAlreadyPresent ex -> sendError(resp, 409, ex.getMessage());
-            case BoardException.MemberNotFound ex -> sendError(resp, 404, ex.getMessage());
+            case BoardException.UnknownUser ex -> sendError(resp, 404, ex.getMessage());
             default -> super.handleException(resp, e);
         }
     }

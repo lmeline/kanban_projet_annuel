@@ -74,6 +74,7 @@ public abstract class BaseApiServlet extends BaseServlet {
     protected void handlePost(HttpServletRequest req, HttpServletResponse resp) throws Exception {
         sendError(resp, 405, "Méthode non supportée");
     }
+
     protected void handlePut(HttpServletRequest req, HttpServletResponse resp) throws Exception {
         sendError(resp, 405, "Méthode non supportée");
     }

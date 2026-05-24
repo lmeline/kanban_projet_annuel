@@ -113,9 +113,15 @@ public class BoardException extends RuntimeException {
         }
     }
 
-    public static class MemberAlreadyPresent extends BoardException {
+    public static final class MemberAlreadyPresent extends BoardException {
         public MemberAlreadyPresent(UserId memberId) {
             super("L'utilisateur `" + memberId.toString() + "` est déjà présent dans ce board");
+        }
+    }
+
+    public static final class UnknownUser extends BoardException {
+        public UnknownUser(UserId userId) {
+            super("L'identifiant `" + userId.toString() + "` ne correspond à aucun utilisateur connu");
         }
     }
 }

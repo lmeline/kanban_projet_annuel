@@ -88,13 +88,13 @@ public class H2BoardRepository extends H2Repository implements BoardRepository {
         if (!quotedIds.isEmpty()) {
             database.update(
                     conn,
-                    "DELETE FROM board_members WHERE board_id = ? AND id NOT IN (" + quotedIds + ")",
+                    "DELETE FROM boards_members WHERE board_id = ? AND user_id NOT IN (" + quotedIds + ")",
                     boardId.value());
         }
 
         database.batch(
                 conn,
-                "MERGE INTO board_members (user_id, board_id, board_role) KEY(user_id, board_id) VALUES (?, ?, ?)",
+                "MERGE INTO boards_members (user_id, board_id, board_role) KEY(user_id, board_id) VALUES (?, ?, ?)",
                 boardMembers,
                 (stmt, bm) -> {
                     stmt.setObject(1, bm.id().value());
