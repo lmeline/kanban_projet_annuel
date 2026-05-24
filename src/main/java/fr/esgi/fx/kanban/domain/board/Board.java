@@ -193,6 +193,14 @@ public class Board {
         members.add(BoardMember.of(newMemberId, BoardRole.MEMBER));
     }
 
+    public void promoteMember(UserId memberId) {
+        BoardMember member = findMemberById(memberId);
+
+        if (member.role().equals(BoardRole.OWNER)) throw new BoardException.OwnerProtected();
+
+        findMemberById(memberId).changeRole(BoardRole.ADMIN);
+    }
+
     // Task Types
 
     /**
