@@ -6,21 +6,21 @@ import fr.esgi.fx.kanban.domain.board.exceptions.BoardException;
 import fr.esgi.fx.kanban.domain.board.ports.BoardRepository;
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardRole;
 
-public final class PromoteMemberCommandHandler implements CommandHandler<PromoteMemberCommand> {
+public final class ChangeMemberRoleCommandHandler implements CommandHandler<ChangeMemberRoleCommand> {
     private final BoardRepository repository;
 
-    public PromoteMemberCommandHandler(BoardRepository repository) {
+    public ChangeMemberRoleCommandHandler(BoardRepository repository) {
         this.repository = repository;
     }
 
     @Override
-    public void handle(PromoteMemberCommand command) {
+    public void handle(ChangeMemberRoleCommand command) {
         Board board = repository.findById(command.boardId())
                 .orElseThrow(() -> new BoardException.NotFound(command.boardId()));
 
         board.requireRole(command.authorId(), BoardRole.OWNER);
 
-        board.promoteMember(command.memberId());
+        board.changeMemberRole(command.memberId(), command.newRole());
 
         repository.save(board);
     }
