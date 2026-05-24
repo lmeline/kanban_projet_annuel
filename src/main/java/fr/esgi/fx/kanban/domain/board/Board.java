@@ -191,8 +191,6 @@ public class Board {
                 );
 
         members.add(BoardMember.of(newMemberId, BoardRole.MEMBER));
-
-        touchModified();
     }
 
     // Task Types
