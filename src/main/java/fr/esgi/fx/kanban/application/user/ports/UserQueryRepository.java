@@ -1,7 +1,10 @@
 package fr.esgi.fx.kanban.application.user.ports;
 
+import fr.esgi.fx.kanban.application.user.queries.SearchUsersQuery;
 import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
+
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -16,4 +19,6 @@ public interface UserQueryRepository {
      * @return An Optional containing the UserReadModel if the user exists.
      */
     Optional<UserReadModel> retrieveUser(UserId id);
+
+    List<UserReadModel> searchUsers(SearchUsersQuery query);
 }

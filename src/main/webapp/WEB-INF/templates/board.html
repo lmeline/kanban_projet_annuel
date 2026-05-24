@@ -226,6 +226,97 @@
     .member-avatar.c6 { background: #9B5DE5; }
     .member-avatar.c7 { background: #06A77D; }
 
+    /* Add-member button + search popover */
+    .add-member-wrapper { position: relative; margin-left: -8px; }
+
+    .add-member-btn {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px dashed #ccc;
+      color: #666;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0;
+      transition: all .2s;
+    }
+    .add-member-btn:hover { border-color: #1a1a1a; color: #1a1a1a; background: #fafafa; }
+    .add-member-btn.active {
+      border-style: solid;
+      border-color: #1a1a1a;
+      background: #1a1a1a;
+      color: #fff;
+    }
+
+    .member-search-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: 280px;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 10px;
+      z-index: 50;
+      box-shadow: 0 6px 20px rgba(0,0,0,.1);
+      display: none;
+    }
+    .member-search-popover.open { display: block; }
+
+    .member-search-input {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .member-search-input:focus { border-color: #1a1a1a; }
+
+    .member-search-results {
+      margin-top: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+
+    .member-search-result {
+      display: flex; align-items: center; gap: 10px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .12s;
+    }
+    .member-search-result:hover { background: #f5f5f3; }
+
+    .member-search-result .avatar-mini {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 11px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .member-search-result .info {
+      display: flex; flex-direction: column; min-width: 0;
+    }
+    .member-search-result .name { font-size: 13px; font-weight: 500; color: #1a1a1a; }
+    .member-search-result .email {
+      font-size: 11px; color: #999;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    .member-search-empty,
+    .member-search-hint {
+      padding: 12px 8px;
+      text-align: center;
+      color: #999;
+      font-size: 12px;
+    }
+
     .type-filters { display: flex; gap: 8px; }
     .type-chip {
       font-size: 12px;
@@ -476,6 +567,22 @@
              th:attr="data-user-id=${m.userId()}">
           <span th:text="${#strings.toUpperCase(#strings.substring(m.userName(), 0, 1))}">U</span>
         </div>
+
+        <th:block th:each="m : ${board.members()}" th:if="${m.userId() == connectedUser.id() && (m.role() == 'ADMIN' || m.role() == 'OWNER')}">
+          <div class="add-member-wrapper">
+            <button class="add-member-btn" id="addMemberBtn" type="button" title="Ajouter un membre">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </button>
+            <div class="member-search-popover" id="memberSearchPopover">
+              <input type="text" class="member-search-input" id="memberSearchInput" placeholder="Rechercher un utilisateur..." autocomplete="off">
+              <div class="member-search-results" id="memberSearchResults">
+                <div class="member-search-hint">Tape au moins 2 caractères</div>
+              </div>
+            </div>
+          </div>
+        </th:block>
       </div>
     </div>
 
@@ -856,6 +963,174 @@
     document.querySelectorAll('.member-avatar').forEach(el => {
       el.addEventListener('click', () => el.classList.toggle('active'));
     });
+
+    // ─── Add member: search + add (front-only, API à venir) ───
+    const addMemberBtn        = document.getElementById('addMemberBtn');
+    const memberSearchPopover = document.getElementById('memberSearchPopover');
+    const memberSearchInput   = document.getElementById('memberSearchInput');
+    const memberSearchResults = document.getElementById('memberSearchResults');
+
+    if (addMemberBtn && memberSearchPopover) {
+      // Palette identique aux classes .member-avatar.c0..c7
+      const BUCKET_COLORS = ['#FF6B6B','#4ECDC4','#FFD166','#95E1D3','#A8DADC','#F77F00','#9B5DE5','#06A77D'];
+
+      // Hash JVM-like pour un bucket de couleur stable par userId
+      function hashCode(s) {
+        let h = 0;
+        for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+        return h;
+      }
+      function colorBucket(userId) {
+        return ((hashCode(userId) % 8) + 8) % 8;
+      }
+
+      // IDs des members déjà affichés (initiaux + ceux ajoutés en session via mock)
+      function existingMemberIds() {
+        return new Set(
+          [...document.querySelectorAll('.member-avatar[data-user-id]')]
+            .map(el => el.dataset.userId)
+        );
+      }
+
+      let searchController = null;
+
+      async function renderResults(query) {
+        // Annule toujours toute requête précédente avant la branche d'affichage
+        // (sinon une vieille réponse peut écraser le hint après un backspace rapide)
+        searchController?.abort();
+        searchController = null;
+
+        const q = query.trim();
+        if (q.length < 2) {
+          memberSearchResults.innerHTML = '<div class="member-search-hint">Tape au moins 2 caractères</div>';
+          return;
+        }
+
+        searchController = new AbortController();
+        memberSearchResults.innerHTML = '<div class="member-search-hint">Recherche...</div>';
+
+        let users;
+        try {
+          const url = `/api/users/search?query=${encodeURIComponent(q)}&boardId=${encodeURIComponent(boardId)}`;
+          const response = await fetch(url, { signal: searchController.signal });
+          if (!response.ok) {
+            memberSearchResults.innerHTML = '<div class="member-search-empty">Erreur de recherche</div>';
+            return;
+          }
+          const body = await response.json();
+          users = body.users ?? [];
+        } catch (err) {
+          if (err.name === 'AbortError') return;   // requête remplacée, on ne touche pas au DOM
+          console.error(err);
+          memberSearchResults.innerHTML = '<div class="member-search-empty">Erreur réseau</div>';
+          return;
+        }
+
+        // Filtre supplémentaire : exclut les users ajoutés en session (le back ne les connaît pas encore)
+        const sessionAdded = existingMemberIds();
+        const matches = users.filter(u => !sessionAdded.has(u.id));
+
+        memberSearchResults.innerHTML = '';
+        if (matches.length === 0) {
+          memberSearchResults.innerHTML = '<div class="member-search-empty">Aucun utilisateur trouvé</div>';
+          return;
+        }
+
+        matches.forEach(user => {
+          const item = document.createElement('div');
+          item.className = 'member-search-result';
+          item.dataset.userId = user.id;
+
+          const avatar = document.createElement('div');
+          avatar.className = 'avatar-mini';
+          avatar.style.background = BUCKET_COLORS[colorBucket(user.id)];
+          avatar.textContent = user.username.charAt(0).toUpperCase();
+
+          const info = document.createElement('div');
+          info.className = 'info';
+          const name = document.createElement('span');
+          name.className = 'name';
+          name.textContent = user.username;
+          const email = document.createElement('span');
+          email.className = 'email';
+          email.textContent = user.email;
+          info.append(name, email);
+
+          item.append(avatar, info);
+          item.addEventListener('click', () => addMember(user));
+          memberSearchResults.appendChild(item);
+        });
+      }
+
+      function addMember(user) {
+        // TODO: remplacer par un POST quand le use case AddMember sera dispo côté back :
+        //   fetch('/api/boards/' + boardId + '/members', {
+        //     method: 'POST',
+        //     headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+        //     body: JSON.stringify({ userId: user.id })
+        //   })
+        // et n'insérer l'avatar qu'en cas de 2xx.
+        const filtersBar = document.querySelector('.member-filters');
+        const addWrapper = document.querySelector('.add-member-wrapper');
+
+        const newAvatar = document.createElement('div');
+        newAvatar.className = `member-avatar c${colorBucket(user.id)}`;
+        newAvatar.title = user.username;
+        newAvatar.dataset.userId = user.id;
+        const initial = document.createElement('span');
+        initial.textContent = user.username.charAt(0).toUpperCase();
+        newAvatar.appendChild(initial);
+        newAvatar.addEventListener('click', () => newAvatar.classList.toggle('active'));
+
+        filtersBar.insertBefore(newAvatar, addWrapper);
+        closePopover();
+      }
+
+      // Debounce sur la saisie
+      let debounceTimer;
+      memberSearchInput.addEventListener('input', (e) => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => renderResults(e.target.value), 200);
+      });
+
+      function openPopover() {
+        memberSearchPopover.classList.add('open');
+        addMemberBtn.classList.add('active');
+        memberSearchInput.value = '';
+        renderResults('');
+        memberSearchInput.focus();
+      }
+
+      function closePopover() {
+        searchController?.abort();
+        searchController = null;
+        clearTimeout(debounceTimer);
+        memberSearchPopover.classList.remove('open');
+        addMemberBtn.classList.remove('active');
+      }
+
+      addMemberBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        memberSearchPopover.classList.contains('open') ? closePopover() : openPopover();
+      });
+
+      // Click outside → close
+      document.addEventListener('click', (e) => {
+        if (memberSearchPopover.classList.contains('open')
+            && !memberSearchPopover.contains(e.target)
+            && !addMemberBtn.contains(e.target)) {
+          closePopover();
+        }
+      });
+
+      // Escape → close
+      memberSearchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closePopover();
+          addMemberBtn.focus();
+        }
+      });
+    }
   });
 </script>
 
