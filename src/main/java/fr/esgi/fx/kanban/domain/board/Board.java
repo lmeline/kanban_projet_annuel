@@ -292,11 +292,12 @@ public class Board {
     }
 
     private void changeMemberRole(UserId memberId, BoardRole newRole) {
-        BoardMember member = findMemberById(memberId);
+        BoardMember member = findMemberById(memberId)
+                .orElseThrow(() -> new BoardException.MemberNotFound(memberId));
 
         if (member.role().equals(BoardRole.OWNER)) throw new BoardException.OwnerProtected();
 
-        findMemberById(memberId).changeRole(newRole);
+        member.changeRole(newRole);
     }
 
     /**
