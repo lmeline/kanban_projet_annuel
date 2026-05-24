@@ -1062,14 +1062,28 @@
         });
       }
 
-      function addMember(user) {
-        // TODO: remplacer par un POST quand le use case AddMember sera dispo côté back :
-        //   fetch('/api/boards/' + boardId + '/members', {
-        //     method: 'POST',
-        //     headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
-        //     body: JSON.stringify({ userId: user.id })
-        //   })
-        // et n'insérer l'avatar qu'en cas de 2xx.
+      async function addMember(user) {
+        closePopover();   // feedback immédiat : on referme tout de suite
+
+        let response;
+        try {
+          response = await fetch('/api/boards/add-member', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            body: JSON.stringify({ boardId, memberId: user.id })
+          });
+        } catch (err) {
+          console.error(err);
+          alert('Erreur réseau');
+          return;
+        }
+
+        if (!response.ok) {
+          alert(await extractErrorMessage(response));
+          return;
+        }
+
+        // 2xx → on insère l'avatar dans le stack
         const filtersBar = document.querySelector('.member-filters');
         const addWrapper = document.querySelector('.add-member-wrapper');
 
@@ -1083,7 +1097,6 @@
         newAvatar.addEventListener('click', () => newAvatar.classList.toggle('active'));
 
         filtersBar.insertBefore(newAvatar, addWrapper);
-        closePopover();
       }
 
       // Debounce sur la saisie

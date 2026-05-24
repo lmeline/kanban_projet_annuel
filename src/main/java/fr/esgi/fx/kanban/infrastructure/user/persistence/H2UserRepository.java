@@ -1,5 +1,6 @@
 package fr.esgi.fx.kanban.infrastructure.user.persistence;
 
+import fr.esgi.fx.kanban.application.board.ports.UserExistenceChecker;
 import fr.esgi.fx.kanban.domain.user.User;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.domain.user.ports.UserRepository;
@@ -12,7 +13,7 @@ import fr.esgi.fx.kanban.infrastructure.shared.persistence.H2Repository;
 
 import java.util.Optional;
 
-public class H2UserRepository extends H2Repository implements UserRepository {
+public final class H2UserRepository extends H2Repository implements UserRepository, UserExistenceChecker {
 
     public H2UserRepository(JdbcTemplate database) {
         super(database);
@@ -22,7 +23,7 @@ public class H2UserRepository extends H2Repository implements UserRepository {
     public void add(User newUser) {
         try {
             database.update(
-                    "INSERT INTO users (id, username, email, password_hash) VALUES (?, ?, ?, ?, ?, ?)",
+                    "INSERT INTO users (id, username, email, password_hash) VALUES (?, ?, ?, ?)",
                     newUser.id().value(),
                     newUser.userName().value(),
                     newUser.email().value(),
@@ -50,7 +51,7 @@ public class H2UserRepository extends H2Repository implements UserRepository {
     public Optional<User> findByUsername(UserName username) {
         try {
             return database.queryOne(
-                    "SELECT id, username, email, password_hash, created_at, last_modified_at FROM users WHERE username = ?",
+                    "SELECT id, username, email, password_hash FROM users WHERE username = ?",
                     UserRowMapper::toAggregate,
                     username.value()
             );
@@ -63,7 +64,7 @@ public class H2UserRepository extends H2Repository implements UserRepository {
     public Optional<User> findByEmail(Email email) {
         try {
             return database.queryOne(
-                    "SELECT id, username, email, password_hash, created_at, last_modified_at FROM users WHERE email = ?",
+                    "SELECT id, username, email, password_hash FROM users WHERE email = ?",
                     UserRowMapper::toAggregate,
                     email.value()
             );
@@ -97,5 +98,19 @@ public class H2UserRepository extends H2Repository implements UserRepository {
         } catch (DatabaseException e) {
             throw new UserException.RepositoryFailure(e);
         }
+    }
+
+    @Override
+    public boolean exists(UserId userId) {
+        try {
+            return database.queryOne(
+                    "SELECT EXISTS(SELECT 1 FROM users WHERE id = ?)",
+                    rs -> rs.getBoolean(1),
+                    userId.value()
+            ).orElse(false);
+        } catch (DatabaseException e) {
+            throw new UserException.RepositoryFailure(e);
+        }
+
     }
 }

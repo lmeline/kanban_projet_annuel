@@ -10,6 +10,7 @@ import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Aggregate root representing a kanban board.
@@ -158,17 +159,38 @@ public class Board {
         touchModified();
     }
 
+    // Members
+
     /**
      * Ensures that a specific user has at least the required role on this board.
      *
      * @param memberId The ID of the user to check.
      * @param minimum  The minimum required role level.
-     * @throws BoardException.Unauthorized if the user is not a member or lacks the required role.
+     * @throws BoardException.Unauthorized if the user is not a member of the board,
+     *         or is a member but lacks the required role.
      */
     public void requireRole(UserId memberId, BoardRole minimum) {
-        if (!this.findMemberById(memberId).role().isAtLeast(minimum)) {
+        BoardMember member = findMemberById(memberId)
+                .orElseThrow(BoardException.Unauthorized::new);
+        if (!member.role().isAtLeast(minimum)) {
             throw new BoardException.Unauthorized();
         }
+    }
+
+    /**
+     * Adds a new member to this board. The new member is assigned the
+     * {@link BoardRole#MEMBER} role by default.
+     *
+     * @param newMemberId The ID of the user to add.
+     * @throws BoardException.MemberAlreadyPresent if the user is already a member of this board.
+     */
+    public void addMember(UserId newMemberId) {
+        findMemberById(newMemberId)
+                .ifPresent((m) -> {
+                    throw new BoardException.MemberAlreadyPresent(m.id());}
+                );
+
+        members.add(BoardMember.of(newMemberId, BoardRole.MEMBER));
     }
 
     // Task Types
@@ -265,14 +287,12 @@ public class Board {
      * Finds a member by their user ID.
      *
      * @param memberId The ID to look for.
-     * @return The found {@link BoardMember}.
-     * @throws BoardException.MemberNotFound if the user is not part of this board.
+     * @return An optional value of the result {@link Optional<BoardMember>}.
      */
-    private BoardMember findMemberById(UserId memberId) {
+    private Optional<BoardMember> findMemberById(UserId memberId) {
         return this.members.stream()
                 .filter(m -> m.id().equals(memberId))
-                .findFirst()
-                .orElseThrow(() -> new BoardException.MemberNotFound(memberId));
+                .findFirst();
     }
 
     /**
