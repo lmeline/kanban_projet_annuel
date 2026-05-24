@@ -196,7 +196,7 @@
       letter-spacing: 0.05em;
     }
 
-    .member-filters { display: flex; align-items: center; }
+    .member-filters { display: flex; align-items: center; position: relative; }
     .member-avatar {
       width: 28px;
       height: 28px;
@@ -307,6 +307,62 @@
     .member-search-result .email {
       font-size: 11px; color: #999;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    /* Change-role popover (OWNER only) */
+    .role-change-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 180px;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 8px;
+      z-index: 50;
+      box-shadow: 0 6px 20px rgba(0,0,0,.1);
+      display: none;
+    }
+    .role-change-popover.open { display: block; }
+
+    .role-change-header {
+      font-size: 12px;
+      color: #666;
+      padding: 4px 8px 8px;
+      border-bottom: 1px solid #f0f0f0;
+      margin-bottom: 6px;
+    }
+    .role-change-header span { color: #1a1a1a; font-weight: 600; }
+
+    .role-change-option,
+    .role-change-filter {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      color: #1a1a1a;
+      background: #fff;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .12s;
+    }
+    .role-change-option:hover,
+    .role-change-filter:hover { background: #f5f5f3; }
+    .role-change-option.current {
+      background: #1a1a1a;
+      color: #fff;
+      cursor: default;
+    }
+    .role-change-option.current:hover { background: #1a1a1a; }
+    .role-change-filter {
+      margin-top: 6px;
+      border-top: 1px solid #f0f0f0;
+      border-radius: 0 0 8px 8px;
+      color: #666;
+      font-size: 12px;
     }
 
     .member-search-empty,
@@ -564,7 +620,7 @@
              th:each="m : ${board.members()}"
              th:classappend="'c' + ${m.colorBucket()}"
              th:title="${m.userName()}"
-             th:attr="data-user-id=${m.userId()}">
+             th:attr="data-user-id=${m.userId()},data-role=${m.role()},data-user-name=${m.userName()}">
           <span th:text="${#strings.toUpperCase(#strings.substring(m.userName(), 0, 1))}">U</span>
         </div>
 
@@ -581,6 +637,15 @@
                 <div class="member-search-hint">Tape au moins 2 caractères</div>
               </div>
             </div>
+          </div>
+        </th:block>
+
+        <th:block th:each="vm : ${board.members()}" th:if="${vm.userId() == connectedUser.id() && vm.role() == 'OWNER'}">
+          <div class="role-change-popover" id="roleChangePopover">
+            <div class="role-change-header">Rôle de <span id="roleChangeMemberName">…</span></div>
+            <button class="role-change-option" type="button" data-role-value="MEMBER">Membre</button>
+            <button class="role-change-option" type="button" data-role-value="ADMIN">Admin</button>
+            <button class="role-change-filter" type="button">Filtrer ce membre</button>
           </div>
         </th:block>
       </div>
@@ -959,10 +1024,91 @@
       });
     }
 
-    // Member filter chips (type chips already wired above)
+    // Member avatars: filter toggle for everyone, role-change popover for OWNER viewer
+    const roleChangePopover = document.getElementById('roleChangePopover');
+    const viewerIsOwner = !!roleChangePopover;
+    let currentRoleTarget = null;
+
+    function toggleFilter(el) { el.classList.toggle('active'); }
+
+    function openRolePopover(avatar) {
+      const userName = avatar.dataset.userName || avatar.title;
+      const currentRole = avatar.dataset.role;
+      document.getElementById('roleChangeMemberName').textContent = userName;
+      roleChangePopover.style.left = `${avatar.offsetLeft}px`;
+      roleChangePopover.querySelectorAll('.role-change-option').forEach(btn => {
+        btn.classList.toggle('current', btn.dataset.roleValue === currentRole);
+      });
+      currentRoleTarget = avatar;
+      roleChangePopover.classList.add('open');
+    }
+
+    function closeRolePopover() {
+      roleChangePopover?.classList.remove('open');
+      currentRoleTarget = null;
+    }
+
     document.querySelectorAll('.member-avatar').forEach(el => {
-      el.addEventListener('click', () => el.classList.toggle('active'));
+      el.addEventListener('click', (e) => {
+        if (viewerIsOwner && el.dataset.role !== 'OWNER') {
+          e.stopPropagation();
+          openRolePopover(el);
+        } else {
+          toggleFilter(el);
+        }
+      });
     });
+
+    if (viewerIsOwner) {
+      roleChangePopover.querySelectorAll('.role-change-option').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          if (!currentRoleTarget || btn.classList.contains('current')) return;
+          const target = currentRoleTarget;
+          const newRole = btn.dataset.roleValue;
+
+          btn.disabled = true;
+          let response;
+          try {
+            response = await fetch('/api/boards/change-member-role', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+              body: JSON.stringify({ boardId, memberId: target.dataset.userId, role: newRole })
+            });
+          } catch (err) {
+            console.error(err);
+            alert('Erreur réseau');
+            btn.disabled = false;
+            return;
+          }
+          btn.disabled = false;
+
+          if (!response.ok) {
+            alert(await extractErrorMessage(response));
+            return;
+          }
+
+          target.dataset.role = newRole;
+          closeRolePopover();
+        });
+      });
+
+      roleChangePopover.querySelector('.role-change-filter').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (currentRoleTarget) toggleFilter(currentRoleTarget);
+        closeRolePopover();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (roleChangePopover.classList.contains('open') && !roleChangePopover.contains(e.target)) {
+          closeRolePopover();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeRolePopover();
+      });
+    }
 
     // ─── Add member: search + add (front-only, API à venir) ───
     const addMemberBtn        = document.getElementById('addMemberBtn');
@@ -1091,10 +1237,19 @@
         newAvatar.className = `member-avatar c${colorBucket(user.id)}`;
         newAvatar.title = user.username;
         newAvatar.dataset.userId = user.id;
+        newAvatar.dataset.role = 'MEMBER';
+        newAvatar.dataset.userName = user.username;
         const initial = document.createElement('span');
         initial.textContent = user.username.charAt(0).toUpperCase();
         newAvatar.appendChild(initial);
-        newAvatar.addEventListener('click', () => newAvatar.classList.toggle('active'));
+        newAvatar.addEventListener('click', (e) => {
+          if (viewerIsOwner && newAvatar.dataset.role !== 'OWNER') {
+            e.stopPropagation();
+            openRolePopover(newAvatar);
+          } else {
+            toggleFilter(newAvatar);
+          }
+        });
 
         filtersBar.insertBefore(newAvatar, addWrapper);
       }
