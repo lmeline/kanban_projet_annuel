@@ -8,6 +8,12 @@ import fr.esgi.fx.kanban.domain.board.ports.BoardRepository;
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardRole;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 
+/**
+ * Command handler responsible for adding a new member to a board.
+ * Authorization is restricted to the OWNER role. The user to add must reference
+ * an existing identity (validated via {@link UserExistenceChecker}); the new
+ * member is added with the {@link BoardRole#MEMBER} role by default.
+ */
 public final class AddMemberCommandHandler implements ResultingCommandHandler<AddMemberCommand, UserId> {
     BoardRepository repository;
     UserExistenceChecker userExistenceChecker;
@@ -17,6 +23,9 @@ public final class AddMemberCommandHandler implements ResultingCommandHandler<Ad
         this.userExistenceChecker = userExistenceChecker;
     }
 
+    /**
+     * @return The identity of the user just added as member.
+     */
     @Override
     public UserId handle(AddMemberCommand command) {
         if (!userExistenceChecker.exists(command.memberId())) {

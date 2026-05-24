@@ -166,8 +166,8 @@ public class Board {
      *
      * @param memberId The ID of the user to check.
      * @param minimum  The minimum required role level.
-     * @throws BoardException.MemberNotFound if the user is not a member of the board.
-     * @throws BoardException.Unauthorized if the user lacks the required role.
+     * @throws BoardException.Unauthorized if the user is not a member of the board,
+     *         or is a member but lacks the required role.
      */
     public void requireRole(UserId memberId, BoardRole minimum) {
         BoardMember member = findMemberById(memberId)
@@ -178,7 +178,8 @@ public class Board {
     }
 
     /**
-     * Add a new member for the board, based on its ID, new member has role `MEMBER` by default.
+     * Adds a new member to this board. The new member is assigned the
+     * {@link BoardRole#MEMBER} role by default.
      *
      * @param newMemberId The ID of the user to add.
      * @throws BoardException.MemberAlreadyPresent if the user is already a member of this board.
