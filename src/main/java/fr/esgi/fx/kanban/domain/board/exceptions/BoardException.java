@@ -113,12 +113,20 @@ public class BoardException extends RuntimeException {
         }
     }
 
+    /**
+     * Thrown when attempting to add a user as member of a board where they
+     * are already present.
+     */
     public static final class MemberAlreadyPresent extends BoardException {
         public MemberAlreadyPresent(UserId memberId) {
             super("L'utilisateur `" + memberId.toString() + "` est déjà présent dans ce board");
         }
     }
 
+    /**
+     * Thrown when an action references a user identity that does not exist
+     * in the system.
+     */
     public static final class UnknownUser extends BoardException {
         public UnknownUser(UserId userId) {
             super("L'identifiant `" + userId.toString() + "` ne correspond à aucun utilisateur connu");
