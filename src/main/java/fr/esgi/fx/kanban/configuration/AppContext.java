@@ -14,6 +14,7 @@ import fr.esgi.fx.kanban.application.user.commands.UserRegisterCommandHandler;
 import fr.esgi.fx.kanban.application.user.commands.UserUpdateInfosCommandHandler;
 
 import fr.esgi.fx.kanban.application.user.queries.RetrieveUserQueryHandler;
+import fr.esgi.fx.kanban.application.user.queries.SearchUsersQueryHandler;
 import fr.esgi.fx.kanban.domain.user.ports.PasswordHasher;
 import fr.esgi.fx.kanban.infrastructure.board.persistence.H2BoardQueryRepository;
 import fr.esgi.fx.kanban.infrastructure.board.persistence.H2BoardRepository;
@@ -61,7 +62,8 @@ public class AppContext implements ServletContextListener {
                 new UserDeleteAccountCommandHandler(userWriteRepository),
 
                 // Queries
-                new RetrieveUserQueryHandler(userQueryRepository)
+                new RetrieveUserQueryHandler(userQueryRepository),
+                new SearchUsersQueryHandler(userQueryRepository)
             ));
             System.out.println("✅ User Context OK");
 
