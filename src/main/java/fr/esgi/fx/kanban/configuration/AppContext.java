@@ -1,10 +1,7 @@
 package fr.esgi.fx.kanban.configuration;
 
 
-import fr.esgi.fx.kanban.application.board.commands.AddTaskTypeCommandHandler;
-import fr.esgi.fx.kanban.application.board.commands.RemoveTaskTypeCommandHandler;
-import fr.esgi.fx.kanban.application.board.commands.UpdateBoardInfosCommandHandler;
-import fr.esgi.fx.kanban.application.board.commands.UpdateTaskTypeInfosCommandHandler;
+import fr.esgi.fx.kanban.application.board.commands.*;
 import fr.esgi.fx.kanban.application.board.queries.RetrieveBoardQueryHandler;
 import fr.esgi.fx.kanban.application.board.queries.RetrieveUserBoardsQueryHandler;
 import fr.esgi.fx.kanban.application.user.commands.UserChangePasswordCommandHandler;
@@ -73,6 +70,7 @@ public class AppContext implements ServletContextListener {
                     new RemoveTaskTypeCommandHandler(boardWriteRepository, taskTypeDependenciesChecker),
                     new UpdateBoardInfosCommandHandler(boardWriteRepository),
                     new UpdateTaskTypeInfosCommandHandler(boardWriteRepository),
+                    new AddMemberCommandHandler(boardWriteRepository, userWriteRepository),
                     // Queries
                     new RetrieveUserBoardsQueryHandler(boardQueryRepository),
                     new RetrieveBoardQueryHandler(boardQueryRepository)
