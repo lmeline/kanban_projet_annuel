@@ -4,7 +4,6 @@ import fr.esgi.fx.kanban.application.board.commands.AddMemberCommand;
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
 import fr.esgi.fx.kanban.domain.shared.exceptions.IdentifierException;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
-import fr.esgi.fx.kanban.presentation.shared.requests.AuthentifiedRequest;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -12,8 +11,7 @@ import java.util.Map;
 public record AddMemberRequest (
         String boardId,
         String memberId
-) implements AuthentifiedRequest<AddMemberCommand> {
-    @Override
+) {
     public Map<String, String> validate() {
         Map<String, String> errors = new HashMap<>();
 
@@ -25,7 +23,6 @@ public record AddMemberRequest (
         return errors;
     }
 
-    @Override
     public AddMemberCommand toCommand(String authorId) {
         return new AddMemberCommand(
                 UserId.fromString(authorId),

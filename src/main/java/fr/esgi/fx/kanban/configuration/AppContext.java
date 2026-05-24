@@ -70,7 +70,7 @@ public class AppContext implements ServletContextListener {
                     new RemoveTaskTypeCommandHandler(boardWriteRepository, taskTypeDependenciesChecker),
                     new UpdateBoardInfosCommandHandler(boardWriteRepository),
                     new UpdateTaskTypeInfosCommandHandler(boardWriteRepository),
-                    new AddMemberCommandHandler(boardWriteRepository),
+                    new AddMemberCommandHandler(boardWriteRepository, userWriteRepository),
                     // Queries
                     new RetrieveUserBoardsQueryHandler(boardQueryRepository),
                     new RetrieveBoardQueryHandler(boardQueryRepository)

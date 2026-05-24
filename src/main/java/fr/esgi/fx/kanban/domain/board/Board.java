@@ -171,7 +171,7 @@ public class Board {
      */
     public void requireRole(UserId memberId, BoardRole minimum) {
         BoardMember member = findMemberById(memberId)
-                .orElseThrow(() -> new BoardException.MemberNotFound(memberId));
+                .orElseThrow(BoardException.Unauthorized::new);
         if (!member.role().isAtLeast(minimum)) {
             throw new BoardException.Unauthorized();
         }
