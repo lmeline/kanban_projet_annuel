@@ -132,4 +132,10 @@ public class BoardException extends RuntimeException {
             super("L'identifiant `" + userId.toString() + "` ne correspond à aucun utilisateur connu");
         }
     }
+
+    public static final class OwnerProtected extends BoardException {
+        public OwnerProtected() {
+            super("L'utilisateur propriétaire du tableau ne peut pas changer de rôle hormis dans une action de transfert de propriété");
+        }
+    }
 }
