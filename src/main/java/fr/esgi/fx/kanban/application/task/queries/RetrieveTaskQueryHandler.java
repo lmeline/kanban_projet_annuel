@@ -5,6 +5,10 @@ import fr.esgi.fx.kanban.application.task.ports.TaskQueryRepository;
 import fr.esgi.fx.kanban.application.task.readmodels.TaskReadModel;
 import fr.esgi.fx.kanban.domain.task.exceptions.TaskException;
 
+/**
+ * Handles {@link RetrieveTaskQuery} by delegating to the read-side repository.
+ * Translates a missing task into {@link TaskException.NotFound}.
+ */
 public class RetrieveTaskQueryHandler implements QueryHandler<RetrieveTaskQuery, TaskReadModel> {
     private final TaskQueryRepository repository;
 
