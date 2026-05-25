@@ -76,20 +76,16 @@ CREATE VIEW list_tasks AS (
       t.last_activity_at,
       t.last_modified_at,
       t.board_id,
+      t.task_type_id,
       t.column_id,
-      JSON_OBJECT(
-              KEY 'id' VALUE tt.id,
-              KEY 'label' VALUE tt.label,
-              KEY 'color' VALUE tt.color
-      ) as task_type,
-      JSON_OBJECT(
-              KEY 'id' VALUE u.id,
-              KEY 'username' VALUE u.username,
-              KEY 'email' VALUE u.email
-      ) as assignee
+      t.assignee_id,
+      (
+          SELECT COUNT(*)
+          FROM comments c
+          WHERE c.task_id = t.id
+      ) AS comments_count
   FROM tasks t
-    JOIN task_types tt ON t.task_type_id = tt.id
-    LEFT JOIN users u ON u.id = t.assignee_id
+    LEFT JOIN comments c ON t.id = c.task_id
 );
 
 CREATE VIEW task_details AS
