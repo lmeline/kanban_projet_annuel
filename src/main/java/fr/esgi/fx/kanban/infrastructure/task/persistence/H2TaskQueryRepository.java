@@ -1,0 +1,29 @@
+package fr.esgi.fx.kanban.infrastructure.task.persistence;
+
+import fr.esgi.fx.kanban.application.task.ports.TaskQueryRepository;
+import fr.esgi.fx.kanban.application.task.readmodels.TaskSummary;
+import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
+import fr.esgi.fx.kanban.infrastructure.shared.config.JdbcTemplate;
+import fr.esgi.fx.kanban.infrastructure.shared.exceptions.DatabaseException;
+import fr.esgi.fx.kanban.infrastructure.shared.persistence.H2Repository;
+
+import java.util.List;
+
+public final class H2TaskQueryRepository extends H2Repository implements TaskQueryRepository {
+    public H2TaskQueryRepository(JdbcTemplate database) {
+        super(database);
+    }
+
+    @Override
+    public List<TaskSummary> retrieveBoardTasks(BoardId boardId) {
+        try {
+            return database.queryMany(
+                    "SELECT * FROM list_tasks WHERE board_id = ?",
+                    TaskReadModelRowMapper::toSummary,
+                    boardId.value()
+            );
+        } catch (DatabaseException e) {
+            throw new TaskQueryRepository.Failed(e);
+        }
+    }
+}
