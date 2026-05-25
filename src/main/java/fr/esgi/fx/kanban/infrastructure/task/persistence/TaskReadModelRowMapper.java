@@ -1,15 +1,19 @@
 package fr.esgi.fx.kanban.infrastructure.task.persistence;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import fr.esgi.fx.kanban.application.task.readmodels.CommentReadModel;
+import fr.esgi.fx.kanban.application.task.readmodels.TaskReadModel;
 import fr.esgi.fx.kanban.application.task.readmodels.TaskSummary;
-import fr.esgi.fx.kanban.domain.board.valueobjects.TaskTypeId;
 import fr.esgi.fx.kanban.infrastructure.shared.persistence.RowMapper;
 
 
 import java.sql.SQLException;
+import java.util.List;
 import java.util.UUID;
 import java.sql.ResultSet;
 
-public class TaskReadModelRowMapper extends RowMapper {
+public final class TaskReadModelRowMapper extends RowMapper {
     public static TaskSummary toSummary(ResultSet rs) throws SQLException {
         UUID assignee = rs.getObject("assignee_id", UUID.class);
 
@@ -24,5 +28,44 @@ public class TaskReadModelRowMapper extends RowMapper {
                 rs.getTimestamp("last_modified_at").toLocalDateTime().toString(),
                 rs.getTimestamp("last_activity_at").toLocalDateTime().toString()
         );
+    }
+
+    public static TaskReadModel toReadModel(ResultSet rs) throws SQLException {
+        UUID assignee = rs.getObject("assignee_id", UUID.class);
+
+        return new TaskReadModel(
+                rs.getObject("id", UUID.class).toString(),
+                rs.getString("title"),
+                rs.getString("priority"),
+                rs.getObject("task_type_id", UUID.class).toString(),
+                assignee != null ? assignee.toString() : null,
+                rs.getObject("column_id", UUID.class).toString(),
+                rs.getString("content"),
+                toAttachmentStrings(rs),
+                toCommentReadModels(rs),
+                rs.getObject("board_id", UUID.class).toString(),
+                rs.getTimestamp("last_modified_at").toLocalDateTime().toString(),
+                rs.getTimestamp("last_activity_at").toLocalDateTime().toString()
+        );
+    }
+
+    private static List<String> toAttachmentStrings(ResultSet rs) throws SQLException {
+        String json = rs.getString("attachments");
+        if (json == null) return List.of();
+        try {
+            return OBJECT_MAPPER.readValue(json, new TypeReference<>() {});
+        } catch (JsonProcessingException e) {
+            throw new SQLException("Failed to deserialize attachments", e);
+        }
+    }
+
+    private static List<CommentReadModel> toCommentReadModels(ResultSet rs) throws SQLException {
+        String json = rs.getString("comments");
+        if (json == null) return List.of();
+        try {
+            return OBJECT_MAPPER.readValue(json, new TypeReference<>() {});
+        } catch (JsonProcessingException e) {
+            throw new SQLException("Failed to deserialize comments", e);
+        }
     }
 }

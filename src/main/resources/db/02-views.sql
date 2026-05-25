@@ -85,7 +85,6 @@ CREATE VIEW list_tasks AS (
           WHERE c.task_id = t.id
       ) AS comments_count
   FROM tasks t
-    LEFT JOIN comments c ON t.id = c.task_id
 );
 
 CREATE VIEW task_details AS
@@ -98,37 +97,31 @@ SELECT
     t.position,
     t.last_activity_at,
     t.last_modified_at,
-    JSON_OBJECT(KEY 'id' VALUE c.id, KEY 'label' VALUE c.label, KEY 'position' VALUE c.position) as parent_column,
-    JSON_OBJECT(KEY 'id' VALUE ta.id, KEY 'username' VALUE ta.username, KEY 'email' VALUE ta.email) as assignee,
-    JSON_OBJECT(KEY 'id' VALUE tt.id, KEY 'label' VALUE tt.label, KEY 'color' VALUE tt.color) as task_type,
+    t.column_id,
+    t.assignee_id,
+    t.task_type_id,
     (
-        SELECT JSON_ARRAYAGG(JSON_OBJECT(KEY 'id' VALUE tat.id, KEY 'filepath' VALUE tat.filepath))
+        SELECT JSON_ARRAYAGG(tat.filepath)
         FROM attachments tat
         WHERE tat.related_task_id = t.id
     ) as attachments,
     (
         SELECT JSON_ARRAYAGG(
                        JSON_OBJECT(
-                           KEY 'id' VALUE cm.id,
-                           KEY 'content' VALUE cm.content,
-                           KEY 'author_id' VALUE ca.id,
-                           KEY 'author_username' VALUE ca.username,
-                           KEY 'author_email' VALUE ca.email,
-                           KEY 'attachments' VALUE (
-                    SELECT JSON_ARRAYAGG(JSON_OBJECT(KEY 'id' VALUE cat.id, KEY 'filepath' VALUE cat.filepath))
-                    FROM attachments cat
-                    WHERE cat.related_comment_id = cm.id
-                )
+                           KEY 'commentId'      VALUE cm.id,
+                           KEY 'taskId'         VALUE cm.task_id,
+                           KEY 'content'        VALUE cm.content,
+                           KEY 'authorId'       VALUE ca.id,
+                           KEY 'authorUsername' VALUE ca.username,
+                           KEY 'authorEmail'    VALUE ca.email,
+                           KEY 'lastModifiedAt' VALUE cm.last_modified_at
             )
                )
         FROM comments cm
                  JOIN users ca ON cm.author_id = ca.id
         WHERE cm.task_id = t.id
     ) as comments
-FROM tasks t
-         LEFT JOIN users ta ON t.assignee_id = ta.id
-         JOIN task_types tt ON t.task_type_id = tt.id
-         JOIN columns c ON t.column_id = c.id;
+FROM tasks t;
 
 CREATE VIEW v_board_aggregate AS
 SELECT
