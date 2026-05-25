@@ -197,6 +197,107 @@
     }
 
     .member-filters { display: flex; align-items: center; position: relative; }
+
+    /* Overlay action button on avatar (visible on hover, OWNER manage / self leave) */
+    .member-action-btn {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #1a1a1a;
+      color: #fff;
+      border: 2px solid #fff;
+      padding: 0;
+      font-size: 9px;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 11;
+    }
+    .member-avatar:hover .member-action-btn,
+    .member-action-btn:focus { display: flex; }
+
+    /* Member action popover (manage / leave) */
+    .member-action-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 200px;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 8px;
+      z-index: 50;
+      box-shadow: 0 6px 20px rgba(0,0,0,.1);
+      display: none;
+    }
+    .member-action-popover.open { display: block; }
+
+    .member-action-header {
+      font-size: 12px;
+      color: #666;
+      padding: 4px 8px 8px;
+      border-bottom: 1px solid #f0f0f0;
+      margin-bottom: 6px;
+    }
+    .member-action-header span { color: #1a1a1a; font-weight: 600; }
+
+    .member-action-section-label {
+      font-size: 11px;
+      color: #999;
+      padding: 4px 8px 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .member-action-role,
+    .member-action-remove,
+    .member-action-leave {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      color: #1a1a1a;
+      background: #fff;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .12s;
+    }
+    .member-action-role:hover,
+    .member-action-remove:hover,
+    .member-action-leave:hover { background: #f5f5f3; }
+    .member-action-role.current {
+      background: #1a1a1a;
+      color: #fff;
+      cursor: default;
+    }
+    .member-action-role.current:hover { background: #1a1a1a; }
+
+    .member-action-remove,
+    .member-action-leave {
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid #f0f0f0;
+      border-radius: 0 0 8px 8px;
+      color: #c0392b;
+    }
+    .member-action-remove:hover,
+    .member-action-leave:hover { background: #fdeaea; }
+
+    /* Mode toggling: manage = roles + remove visible, leave = only leave visible */
+    .member-action-popover .member-action-roles,
+    .member-action-popover .member-action-remove,
+    .member-action-popover .member-action-leave { display: none; }
+    .member-action-popover.mode-manage .member-action-roles,
+    .member-action-popover.mode-manage .member-action-remove { display: block; }
+    .member-action-popover.mode-leave .member-action-leave { display: block; }
     .member-avatar {
       width: 28px;
       height: 28px;
@@ -622,6 +723,15 @@
              th:title="${m.userName()}"
              th:attr="data-user-id=${m.userId()},data-role=${m.role()},data-user-name=${m.userName()}">
           <span th:text="${#strings.toUpperCase(#strings.substring(m.userName(), 0, 1))}">U</span>
+
+          <th:block th:each="vm : ${board.members()}"
+                    th:if="${vm.userId() == connectedUser.id() && vm.role() == 'OWNER' && m.role() != 'OWNER'}">
+            <button class="member-action-btn" type="button" data-action="manage" title="Gérer ce membre">⋯</button>
+          </th:block>
+
+          <th:block th:if="${m.userId() == connectedUser.id() && m.role() != 'OWNER'}">
+            <button class="member-action-btn" type="button" data-action="leave" title="Quitter le board">⤺</button>
+          </th:block>
         </div>
 
         <th:block th:each="m : ${board.members()}" th:if="${m.userId() == connectedUser.id() && (m.role() == 'ADMIN' || m.role() == 'OWNER')}">
@@ -640,14 +750,18 @@
           </div>
         </th:block>
 
-        <th:block th:each="vm : ${board.members()}" th:if="${vm.userId() == connectedUser.id() && vm.role() == 'OWNER'}">
-          <div class="role-change-popover" id="roleChangePopover">
-            <div class="role-change-header">Rôle de <span id="roleChangeMemberName">…</span></div>
-            <button class="role-change-option" type="button" data-role-value="MEMBER">Membre</button>
-            <button class="role-change-option" type="button" data-role-value="ADMIN">Admin</button>
-            <button class="role-change-filter" type="button">Filtrer ce membre</button>
+        <div class="member-action-popover" id="memberActionPopover">
+          <div class="member-action-header">Membre <span id="memberActionName">…</span></div>
+
+          <div class="member-action-roles">
+            <div class="member-action-section-label">Rôle</div>
+            <button class="member-action-role" type="button" data-role-value="MEMBER">Membre</button>
+            <button class="member-action-role" type="button" data-role-value="ADMIN">Admin</button>
           </div>
-        </th:block>
+
+          <button class="member-action-remove" type="button">Retirer du board</button>
+          <button class="member-action-leave" type="button">Quitter le board</button>
+        </div>
       </div>
     </div>
 
@@ -1024,91 +1138,146 @@
       });
     }
 
-    // Member avatars: filter toggle for everyone, role-change popover for OWNER viewer
-    const roleChangePopover = document.getElementById('roleChangePopover');
-    const viewerIsOwner = !!roleChangePopover;
-    let currentRoleTarget = null;
-
-    function toggleFilter(el) { el.classList.toggle('active'); }
-
-    function openRolePopover(avatar) {
-      const userName = avatar.dataset.userName || avatar.title;
-      const currentRole = avatar.dataset.role;
-      document.getElementById('roleChangeMemberName').textContent = userName;
-      roleChangePopover.style.left = `${avatar.offsetLeft}px`;
-      roleChangePopover.querySelectorAll('.role-change-option').forEach(btn => {
-        btn.classList.toggle('current', btn.dataset.roleValue === currentRole);
-      });
-      currentRoleTarget = avatar;
-      roleChangePopover.classList.add('open');
-    }
-
-    function closeRolePopover() {
-      roleChangePopover?.classList.remove('open');
-      currentRoleTarget = null;
-    }
-
+    // Member filter chips (type chips already wired above)
     document.querySelectorAll('.member-avatar').forEach(el => {
       el.addEventListener('click', (e) => {
-        if (viewerIsOwner && el.dataset.role !== 'OWNER') {
-          e.stopPropagation();
-          openRolePopover(el);
-        } else {
-          toggleFilter(el);
-        }
+        if (e.target.closest('.member-action-btn')) return; // overlay button has its own handler
+        el.classList.toggle('active');
       });
     });
 
-    if (viewerIsOwner) {
-      roleChangePopover.querySelectorAll('.role-change-option').forEach(btn => {
-        btn.addEventListener('click', async (e) => {
-          e.stopPropagation();
-          if (!currentRoleTarget || btn.classList.contains('current')) return;
-          const target = currentRoleTarget;
-          const newRole = btn.dataset.roleValue;
+    // ─── Member actions: OWNER manage (change role / remove), self leave ───
+    const memberActionPopover = document.getElementById('memberActionPopover');
+    let currentActionTarget = null;
 
-          btn.disabled = true;
-          let response;
-          try {
-            response = await fetch('/api/boards/change-member-role', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
-              body: JSON.stringify({ boardId, memberId: target.dataset.userId, role: newRole })
-            });
-          } catch (err) {
-            console.error(err);
-            alert('Erreur réseau');
-            btn.disabled = false;
-            return;
-          }
-          btn.disabled = false;
+    function openMemberActionPopover(avatar, mode) {
+      currentActionTarget = avatar;
+      document.getElementById('memberActionName').textContent = avatar.dataset.userName || avatar.title;
+      memberActionPopover.className = `member-action-popover open mode-${mode}`;
+      memberActionPopover.style.left = `${avatar.offsetLeft}px`;
 
-          if (!response.ok) {
-            alert(await extractErrorMessage(response));
-            return;
-          }
-
-          target.dataset.role = newRole;
-          closeRolePopover();
+      if (mode === 'manage') {
+        const currentRole = avatar.dataset.role;
+        memberActionPopover.querySelectorAll('.member-action-role').forEach(btn => {
+          btn.classList.toggle('current', btn.dataset.roleValue === currentRole);
         });
-      });
+      }
+    }
 
-      roleChangePopover.querySelector('.role-change-filter').addEventListener('click', (e) => {
+    function closeMemberActionPopover() {
+      memberActionPopover.classList.remove('open', 'mode-manage', 'mode-leave');
+      currentActionTarget = null;
+    }
+
+    function bindMemberActionTrigger(btn) {
+      btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (currentRoleTarget) toggleFilter(currentRoleTarget);
-        closeRolePopover();
-      });
-
-      document.addEventListener('click', (e) => {
-        if (roleChangePopover.classList.contains('open') && !roleChangePopover.contains(e.target)) {
-          closeRolePopover();
-        }
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeRolePopover();
+        const avatar = btn.closest('.member-avatar');
+        openMemberActionPopover(avatar, btn.dataset.action);
       });
     }
+    document.querySelectorAll('.member-avatar .member-action-btn').forEach(bindMemberActionTrigger);
+
+    // Role change
+    memberActionPopover.querySelectorAll('.member-action-role').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (!currentActionTarget || btn.classList.contains('current')) return;
+        const target = currentActionTarget;
+        const newRole = btn.dataset.roleValue;
+
+        btn.disabled = true;
+        let response;
+        try {
+          response = await fetch('/api/boards/change-member-role', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            body: JSON.stringify({ boardId, memberId: target.dataset.userId, role: newRole })
+          });
+        } catch (err) {
+          console.error(err);
+          alert('Erreur réseau');
+          btn.disabled = false;
+          return;
+        }
+        btn.disabled = false;
+
+        if (!response.ok) {
+          alert(await extractErrorMessage(response));
+          return;
+        }
+
+        target.dataset.role = newRole;
+        closeMemberActionPopover();
+      });
+    });
+
+    // Remove member (OWNER kicking someone else)
+    memberActionPopover.querySelector('.member-action-remove').addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (!currentActionTarget) return;
+      const target = currentActionTarget;
+      const name = target.dataset.userName || target.title;
+      if (!confirm(`Retirer ${name} du board ?`)) return;
+
+      let response;
+      try {
+        response = await fetch('/api/boards/remove-member', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+          body: JSON.stringify({ boardId, memberId: target.dataset.userId })
+        });
+      } catch (err) {
+        console.error(err);
+        alert('Erreur réseau');
+        return;
+      }
+
+      if (!response.ok) {
+        alert(await extractErrorMessage(response));
+        return;
+      }
+
+      target.remove();
+      closeMemberActionPopover();
+    });
+
+    // Leave board (self, non-OWNER only)
+    memberActionPopover.querySelector('.member-action-leave').addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (!currentActionTarget) return;
+      if (!confirm('Quitter ce board ?')) return;
+
+      const target = currentActionTarget;
+      let response;
+      try {
+        response = await fetch('/api/boards/remove-member', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+          body: JSON.stringify({ boardId, memberId: target.dataset.userId })
+        });
+      } catch (err) {
+        console.error(err);
+        alert('Erreur réseau');
+        return;
+      }
+
+      if (!response.ok) {
+        alert(await extractErrorMessage(response));
+        return;
+      }
+
+      window.location.href = '/home';
+    });
+
+    document.addEventListener('click', (e) => {
+      if (memberActionPopover.classList.contains('open') && !memberActionPopover.contains(e.target)) {
+        closeMemberActionPopover();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMemberActionPopover();
+    });
 
     // ─── Add member: search + add (front-only, API à venir) ───
     const addMemberBtn        = document.getElementById('addMemberBtn');
@@ -1243,13 +1412,24 @@
         initial.textContent = user.username.charAt(0).toUpperCase();
         newAvatar.appendChild(initial);
         newAvatar.addEventListener('click', (e) => {
-          if (viewerIsOwner && newAvatar.dataset.role !== 'OWNER') {
-            e.stopPropagation();
-            openRolePopover(newAvatar);
-          } else {
-            toggleFilter(newAvatar);
-          }
+          if (e.target.closest('.member-action-btn')) return;
+          newAvatar.classList.toggle('active');
         });
+
+        // If the connected user is OWNER (manage popover exists with that mode wired),
+        // expose a manage trigger on the freshly added avatar. We detect ownership by
+        // checking whether any existing manage button is rendered in the current page.
+        const viewerIsOwner = !!document.querySelector('.member-action-btn[data-action="manage"]');
+        if (viewerIsOwner) {
+          const trigger = document.createElement('button');
+          trigger.type = 'button';
+          trigger.className = 'member-action-btn';
+          trigger.dataset.action = 'manage';
+          trigger.title = 'Gérer ce membre';
+          trigger.textContent = '⋯';
+          bindMemberActionTrigger(trigger);
+          newAvatar.appendChild(trigger);
+        }
 
         filtersBar.insertBefore(newAvatar, addWrapper);
       }
