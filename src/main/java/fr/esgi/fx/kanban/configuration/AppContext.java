@@ -5,6 +5,7 @@ import fr.esgi.fx.kanban.application.board.commands.*;
 import fr.esgi.fx.kanban.application.board.queries.RetrieveBoardQueryHandler;
 import fr.esgi.fx.kanban.application.board.queries.RetrieveUserBoardsQueryHandler;
 import fr.esgi.fx.kanban.application.task.queries.RetrieveBoardTasksQueryHandler;
+import fr.esgi.fx.kanban.application.task.queries.RetrieveTaskQueryHandler;
 import fr.esgi.fx.kanban.application.user.commands.UserChangePasswordCommandHandler;
 import fr.esgi.fx.kanban.application.user.commands.UserDeleteAccountCommandHandler;
 import fr.esgi.fx.kanban.application.user.commands.UserLoginCommandHandler;
@@ -88,7 +89,8 @@ public class AppContext implements ServletContextListener {
 
             addToContext(sce, List.of(
                     // Queries
-                    new RetrieveBoardTasksQueryHandler(taskQueryRepository)
+                    new RetrieveBoardTasksQueryHandler(taskQueryRepository),
+                    new RetrieveTaskQueryHandler(taskQueryRepository)
             ));
             System.out.println("✅ Task Context OK");
 
