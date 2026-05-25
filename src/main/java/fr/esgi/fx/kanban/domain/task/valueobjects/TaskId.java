@@ -5,6 +5,9 @@ import fr.esgi.fx.kanban.domain.shared.utils.Identifiers;
 
 import java.util.UUID;
 
+/**
+ * Strongly typed identifier of a Task aggregate.
+ */
 public record TaskId(UUID value) {
     public TaskId {
         if (value == null) throw new IdentifierException.NullValue();
