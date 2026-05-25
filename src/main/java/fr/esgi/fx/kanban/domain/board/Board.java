@@ -219,6 +219,15 @@ public class Board {
         member.changeRole(newRole);
     }
 
+    public void removeMember(UserId memberToRemoveId) {
+        BoardMember member = findMemberById(memberToRemoveId)
+                .orElseThrow(() -> new BoardException.MemberNotFound(memberToRemoveId));
+
+        if (member.role().equals(BoardRole.OWNER)) throw new BoardException.OwnerProtected();
+
+        members.remove(member);
+    }
+
     // Task Types
 
     /**
