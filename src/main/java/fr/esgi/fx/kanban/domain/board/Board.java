@@ -315,6 +315,41 @@ public class Board {
         touchModified();
     }
 
+    // Columns
+
+    /**
+     * Updates both the label and the color of an existing column in one atomic operation.
+     *
+     * <p>All preconditions are checked before any mutation is applied, ensuring the aggregate
+     * cannot end up in a partial state if one of the uniqueness checks fails.</p>
+     *
+     * @param columnId Identity of the column to update.
+     * @param newLabel New label, must be unique within the board (excluding self).
+     * @param newColor New color, must be unique within the board (excluding self).
+     * @throws BoardException.ColumnNotFound          if no column matches {@code columnId}.
+     * @throws BoardException.ColumnLabelAlreadyTaken if another column already uses {@code newLabel}.
+     * @throws BoardException.ColumnColorAlreadyTaken if another column already uses {@code newColor}.
+     */
+    public void updateColumnInfos(ColumnId columnId, Label newLabel, Color newColor) {
+        Column column = findColumnById(columnId)
+                .orElseThrow(() -> new BoardException.ColumnNotFound(columnId));
+
+        boolean labelAlreadyTaken = this.columns.stream()
+                .filter(c -> !c.id().equals(columnId))
+                .anyMatch(c -> c.label().equals(newLabel));
+        if (labelAlreadyTaken) throw new BoardException.ColumnLabelAlreadyTaken(newLabel);
+
+        boolean colorAlreadyTaken = this.columns.stream()
+                .filter(c -> !c.id().equals(columnId))
+                .anyMatch(c -> c.color().equals(newColor));
+        if (colorAlreadyTaken) throw new BoardException.ColumnColorAlreadyTaken(newColor);
+
+        column.rename(newLabel);
+        column.changeColor(newColor);
+
+        touchModified();
+    }
+
     /*----------------------------------------
         UTILS METHODS
      ---------------------------------------*/
@@ -351,6 +386,13 @@ public class Board {
                 .findFirst()
                 .orElseThrow(() -> new BoardException.TaskTypeNotFound(taskTypeId));
     }
+
+    private Optional<Column> findColumnById(ColumnId columnId) {
+        return this.columns.stream()
+                .filter(c -> c.id().equals(columnId))
+                .findFirst();
+    }
+
 
     /**
      * Identity equality: two Boards are equal if they share the same ID.
