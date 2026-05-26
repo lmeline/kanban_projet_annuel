@@ -598,7 +598,8 @@
     }
 
     .column {
-      flex: 0 0 300px;
+      flex: 1 1 0;
+      min-width: 280px;
       background: #ebecf0;
       border-radius: 12px;
       display: flex;
@@ -681,6 +682,132 @@
     .task-comments svg { width: 11px; height: 11px; }
 
     /* Scrollbar */
+    /* Column inline edit (ADMIN+) */
+    .column[data-mode="edit"] .column-header-view { display: none; }
+    .column[data-mode="view"] .column-header-edit { display: none; }
+    .column-header-view { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 8px; }
+    .column-header-edit { display: flex; align-items: center; gap: 6px; width: 100%; }
+
+    .edit-column-btn {
+      background: none; border: none; padding: 2px; margin-left: auto;
+      color: #999; opacity: 0; cursor: pointer;
+      display: flex; align-items: center; border-radius: 4px;
+      transition: opacity .15s, background .15s, color .15s;
+    }
+    .column-header-view:hover .edit-column-btn { opacity: 0.7; }
+    .edit-column-btn:hover { opacity: 1; color: #1a1a1a; background: rgba(0,0,0,0.06); }
+
+    .input-edit-column-color {
+      width: 20px; height: 20px; padding: 0;
+      border: 1px solid #ddd; border-radius: 50%;
+      background: none; cursor: pointer; overflow: hidden; flex-shrink: 0;
+    }
+    .input-edit-column-color::-webkit-color-swatch-wrapper { padding: 0; }
+    .input-edit-column-color::-webkit-color-swatch { border: none; border-radius: 50%; }
+
+    .input-edit-column-label {
+      font-size: 14px; font-family: inherit; font-weight: 700;
+      padding: 4px 8px; border: 1px solid #ddd; border-radius: 6px;
+      outline: none; flex: 1; min-width: 0; color: #1a1a1a;
+      transition: border-color .15s;
+    }
+    .input-edit-column-label:focus { border-color: #1a1a1a; }
+
+    /* Rearrange columns trigger + actions */
+    .rearrange-board-wrapper {
+      display: inline-flex; align-items: center; gap: 6px; margin-left: auto;
+    }
+    .rearrange-board-btn, .rearrange-validate-btn, .rearrange-cancel-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; font-size: 13px; font-weight: 600; font-family: inherit;
+      border-radius: 8px; cursor: pointer; transition: background .15s, color .15s, border-color .15s;
+    }
+    .rearrange-board-btn   { background: #fff; color: #1a1a1a; border: 1px solid #e0e0e0; }
+    .rearrange-board-btn:hover { background: #fafafa; border-color: #1a1a1a; }
+
+    .rearrange-validate-btn { background: #1a1a1a; color: #fff; border: 1px solid #1a1a1a; display: none; }
+    .rearrange-validate-btn:hover { background: #000; }
+
+    .rearrange-cancel-btn { background: #fff; color: #666; border: 1px solid #ddd; display: none; }
+    .rearrange-cancel-btn:hover { background: #f5f5f3; color: #1a1a1a; }
+
+    /* Rearrange mode: swap visible buttons + drag affordances */
+    body.rearranging .rearrange-board-btn { display: none; }
+    body.rearranging .rearrange-validate-btn,
+    body.rearranging .rearrange-cancel-btn { display: inline-flex; }
+    body.rearranging .add-column-wrapper,
+    body.rearranging .edit-board-btn { display: none; }
+    body.rearranging .column { cursor: grab; }
+    body.rearranging .column:active { cursor: grabbing; }
+    body.rearranging .edit-column-btn { display: none !important; }
+
+    /* SortableJS visual states */
+    .column.sortable-ghost { opacity: 0.35; }
+    .column.sortable-drag  { box-shadow: 0 8px 24px rgba(0,0,0,0.18); }
+
+    /* Add column trigger in the board title row */
+    .add-column-wrapper { position: relative; }
+
+    .add-column-trigger {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; font-size: 13px; font-weight: 600; font-family: inherit;
+      background: #1a1a1a; color: #fff; border: 1px solid #1a1a1a;
+      border-radius: 8px; cursor: pointer;
+      transition: background .15s;
+    }
+    .add-column-trigger:hover { background: #000; }
+    .add-column-trigger.active { background: #fff; color: #1a1a1a; }
+
+    .add-column-popover {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      width: 280px;
+      background: #fff; border: 1px solid #e0e0e0; border-radius: 12px;
+      padding: 10px; z-index: 50;
+      box-shadow: 0 6px 20px rgba(0,0,0,.1);
+      display: none;
+      flex-direction: column; gap: 10px;
+    }
+    .add-column-popover.open { display: flex; }
+
+    .add-column-popover-row { display: flex; align-items: center; gap: 8px; }
+    .input-add-column-color {
+      width: 28px; height: 28px; padding: 0;
+      border: 1px solid #ddd; border-radius: 50%;
+      background: none; cursor: pointer; overflow: hidden; flex-shrink: 0;
+    }
+    .input-add-column-color::-webkit-color-swatch-wrapper { padding: 0; }
+    .input-add-column-color::-webkit-color-swatch { border: none; border-radius: 50%; }
+    .input-add-column-label {
+      flex: 1; min-width: 0;
+      font-size: 13px; font-family: inherit;
+      padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px;
+      outline: none; transition: border-color .15s;
+    }
+    .input-add-column-label:focus { border-color: #1a1a1a; }
+
+    .add-column-popover-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .save-column-add-btn, .cancel-column-add-btn {
+      font-size: 12px; font-family: inherit;
+      padding: 6px 12px; border-radius: 6px; cursor: pointer;
+      transition: background .12s, color .12s;
+    }
+    .save-column-add-btn   { background: #1a1a1a; color: #fff; border: 1px solid #1a1a1a; }
+    .save-column-add-btn:hover { background: #000; }
+    .save-column-add-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .cancel-column-add-btn { background: #fff; color: #666; border: 1px solid #ddd; }
+    .cancel-column-add-btn:hover { background: #f5f5f3; color: #1a1a1a; }
+
+    .save-column-btn, .cancel-column-btn, .delete-column-btn {
+      background: none; border: none; padding: 2px;
+      color: #666; cursor: pointer;
+      display: flex; align-items: center; border-radius: 4px;
+      transition: background .12s, color .12s;
+    }
+    .save-column-btn:hover { color: #1a1a1a; background: rgba(0,0,0,0.06); }
+    .cancel-column-btn:hover { color: #c0392b; background: #fdeaea; }
+    .delete-column-btn { color: #c0392b; margin-left: 4px; }
+    .delete-column-btn:hover { background: #fdeaea; color: #a52a1f; }
+
     .column-body::-webkit-scrollbar { width: 6px; }
     .column-body::-webkit-scrollbar-track { background: transparent; }
     .column-body::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
@@ -860,6 +987,7 @@
     }
     .btn-primary:hover { background: #000; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
 </head>
 <body>
 
@@ -903,6 +1031,47 @@
       <button class="edit-board-btn" id="editBoardBtn" title="Modifier">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
       </button>
+    </th:block>
+
+    <th:block th:each="m : ${board.members()}" th:if="${m.userId() == connectedUser.id() && (m.role() == 'ADMIN' || m.role() == 'OWNER')}">
+      <div class="rearrange-board-wrapper">
+        <button class="rearrange-board-btn" id="rearrangeBoardBtn" type="button" title="Réorganiser les colonnes">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 7 2 11 6"/><line x1="7" y1="2" x2="7" y2="22"/>
+            <polyline points="21 18 17 22 13 18"/><line x1="17" y1="22" x2="17" y2="2"/>
+          </svg>
+          <span>Réorganiser</span>
+        </button>
+        <button class="rearrange-validate-btn" id="rearrangeValidateBtn" type="button" title="Valider la nouvelle disposition">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Valider</span>
+        </button>
+        <button class="rearrange-cancel-btn" id="rearrangeCancelBtn" type="button" title="Annuler">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span>Annuler</span>
+        </button>
+      </div>
+    </th:block>
+
+    <th:block th:each="m : ${board.members()}" th:if="${m.userId() == connectedUser.id() && (m.role() == 'ADMIN' || m.role() == 'OWNER')}">
+      <div class="add-column-wrapper">
+        <button class="add-column-trigger" id="addColumnBtn" type="button" title="Ajouter une colonne">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span>Colonne</span>
+        </button>
+        <div class="add-column-popover" id="addColumnPopover">
+          <div class="add-column-popover-row">
+            <input type="color" class="input-add-column-color" value="#888888">
+            <input type="text"  class="input-add-column-label" placeholder="Nom de la colonne" maxlength="20">
+          </div>
+          <div class="add-column-popover-actions">
+            <button class="cancel-column-add-btn" type="button">Annuler</button>
+            <button class="save-column-add-btn"   type="button">Valider</button>
+          </div>
+        </div>
+      </div>
     </th:block>
   </div>
 
@@ -1046,13 +1215,47 @@
 </div>
 
 <main class="kanban-container">
-  <div class="column" th:each="col : ${board.columns()}" th:attr="data-column-id=${col.id()}">
+  <div class="column"
+       th:each="col : ${board.columns()}"
+       th:attr="data-column-id=${col.id()},data-original-label=${col.label()},data-original-color=${col.color()}"
+       data-mode="view">
     <div class="column-header">
-      <div class="column-title-group">
-        <span class="column-color-dot" th:style="'background:' + ${col.color()}"></span>
-        <span class="column-title" th:text="${col.label()}">En cours</span>
+      <div class="column-header-view">
+        <div class="column-title-group">
+          <span class="column-color-dot" th:style="'background:' + ${col.color()}"></span>
+          <span class="column-title" th:text="${col.label()}">En cours</span>
+        </div>
+        <span class="column-count">0</span>
+        <th:block th:each="m : ${board.members()}" th:if="${m.userId() == connectedUser.id() && (m.role() == 'ADMIN' || m.role() == 'OWNER')}">
+          <button class="edit-column-btn" type="button" title="Modifier la colonne">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+          </button>
+        </th:block>
       </div>
-      <span class="column-count">0</span>
+
+      <th:block th:each="m : ${board.members()}" th:if="${m.userId() == connectedUser.id() && (m.role() == 'ADMIN' || m.role() == 'OWNER')}">
+        <div class="column-header-edit">
+          <input type="color" class="input-edit-column-color" th:value="${col.color()}">
+          <input type="text" class="input-edit-column-label" th:value="${col.label()}" maxlength="50">
+          <button class="save-column-btn" type="button" title="Valider">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+          <button class="cancel-column-btn" type="button" title="Annuler">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+          <button class="delete-column-btn" type="button" title="Supprimer la colonne">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+              <path d="M10 11v6"/><path d="M14 11v6"/>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+            </svg>
+          </button>
+        </div>
+      </th:block>
     </div>
     <div class="column-body">
       <div class="empty-state">Aucune tâche</div>
@@ -1062,6 +1265,7 @@
       Ajouter
     </button>
   </div>
+
 </main>
 
 <template id="task-type-chip-template">
@@ -1287,6 +1491,322 @@
       wireUpTypeChip(chip);
       wireUpFilterToggle(chip);
     });
+
+    // Inline Editing — Columns (ADMIN/OWNER only)
+    function wireUpColumnInlineEdit(column) {
+      const editBtn = column.querySelector('.edit-column-btn');
+      if (!editBtn) return; // viewer is not ADMIN/OWNER: no edit affordance
+
+      const saveBtn   = column.querySelector('.save-column-btn');
+      const cancelBtn = column.querySelector('.cancel-column-btn');
+      const deleteBtn = column.querySelector('.delete-column-btn');
+      const colorInput = column.querySelector('.input-edit-column-color');
+      const labelInput = column.querySelector('.input-edit-column-label');
+      const dot   = column.querySelector('.column-color-dot');
+      const title = column.querySelector('.column-title');
+
+      editBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        column.dataset.mode = 'edit';
+        labelInput.focus();
+        labelInput.select();
+      });
+
+      cancelBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        labelInput.value = column.dataset.originalLabel;
+        colorInput.value = column.dataset.originalColor;
+        column.dataset.mode = 'view';
+      });
+
+      saveBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const newLabel = labelInput.value.trim();
+        const newColor = colorInput.value;
+        if (!newLabel) return alert('Label requis');
+
+        saveBtn.disabled = true;
+        let response;
+        try {
+          response = await fetch('/api/boards/update-column-infos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            body: JSON.stringify({ boardId, columnId: column.dataset.columnId, label: newLabel, color: newColor })
+          });
+        } catch (err) {
+          console.error(err);
+          alert('Erreur réseau');
+          saveBtn.disabled = false;
+          return;
+        }
+        saveBtn.disabled = false;
+
+        if (!response.ok) {
+          alert(await extractErrorMessage(response));
+          return;
+        }
+
+        title.textContent = newLabel;
+        dot.style.background = newColor;
+        column.dataset.originalLabel = newLabel;
+        column.dataset.originalColor = newColor;
+        column.dataset.mode = 'view';
+      });
+
+      labelInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter')  saveBtn.click();
+        if (e.key === 'Escape') cancelBtn.click();
+      });
+
+      deleteBtn?.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const name = column.dataset.originalLabel || labelInput.value;
+        if (!confirm(`Supprimer la colonne « ${name} » ?`)) return;
+
+        deleteBtn.disabled = true;
+        let response;
+        try {
+          response = await fetch('/api/boards/remove-column', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            body: JSON.stringify({ boardId, columnId: column.dataset.columnId })
+          });
+        } catch (err) {
+          console.error(err);
+          alert('Erreur réseau');
+          deleteBtn.disabled = false;
+          return;
+        }
+        deleteBtn.disabled = false;
+
+        if (!response.ok) {
+          alert(await extractErrorMessage(response));
+          return;
+        }
+
+        column.remove();
+      });
+    }
+
+    document.querySelectorAll('.column[data-column-id]').forEach(wireUpColumnInlineEdit);
+
+    // Add Column popover in board title row (ADMIN/OWNER only)
+    const addColumnBtn     = document.getElementById('addColumnBtn');
+    const addColumnPopover = document.getElementById('addColumnPopover');
+    if (addColumnBtn && addColumnPopover) {
+      const labelInput   = addColumnPopover.querySelector('.input-add-column-label');
+      const colorInput   = addColumnPopover.querySelector('.input-add-column-color');
+      const saveAddBtn   = addColumnPopover.querySelector('.save-column-add-btn');
+      const cancelAddBtn = addColumnPopover.querySelector('.cancel-column-add-btn');
+      const defaultColor = colorInput.value;
+      const kanbanContainer = document.querySelector('.kanban-container');
+
+      const openPopover = () => {
+        addColumnPopover.classList.add('open');
+        addColumnBtn.classList.add('active');
+        labelInput.focus();
+      };
+      const closePopover = () => {
+        addColumnPopover.classList.remove('open');
+        addColumnBtn.classList.remove('active');
+        labelInput.value = '';
+        colorInput.value = defaultColor;
+      };
+
+      addColumnBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        addColumnPopover.classList.contains('open') ? closePopover() : openPopover();
+      });
+
+      cancelAddBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closePopover();
+      });
+
+      saveAddBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const label = labelInput.value.trim();
+        const color = colorInput.value;
+        if (!label) return alert('Label requis');
+
+        saveAddBtn.disabled = true;
+        let response;
+        try {
+          response = await fetch('/api/boards/add-column', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            body: JSON.stringify({ boardId, label, color })
+          });
+        } catch (err) {
+          console.error(err);
+          alert('Erreur réseau');
+          saveAddBtn.disabled = false;
+          return;
+        }
+        saveAddBtn.disabled = false;
+
+        if (!response.ok) {
+          alert(await extractErrorMessage(response));
+          return;
+        }
+
+        const body = await response.json().catch(() => null);
+        if (body?.columnId == null) {
+          alert('Réponse serveur inattendue (columnId manquant)');
+          return;
+        }
+
+        const newCol = buildColumnDom(body.columnId, label, color);
+        kanbanContainer.appendChild(newCol);
+        wireUpColumnInlineEdit(newCol);
+        closePopover();
+      });
+
+      labelInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter')  saveAddBtn.click();
+        if (e.key === 'Escape') cancelAddBtn.click();
+      });
+
+      // Close on click outside
+      document.addEventListener('click', (e) => {
+        if (addColumnPopover.classList.contains('open')
+            && !addColumnPopover.contains(e.target)
+            && !addColumnBtn.contains(e.target)) {
+          closePopover();
+        }
+      });
+    }
+
+    function buildColumnDom(columnId, label, color) {
+      const editIconSvg   = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+      const checkIconSvg  = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      const crossIconSvg  = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+      const trashIconSvg  = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+      const plusIconSvg   = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+
+      const col = document.createElement('div');
+      col.className = 'column';
+      col.dataset.columnId      = columnId;
+      col.dataset.originalLabel = label;
+      col.dataset.originalColor = color;
+      col.dataset.mode = 'view';
+
+      const header = document.createElement('div');
+      header.className = 'column-header';
+
+      const headerView = document.createElement('div');
+      headerView.className = 'column-header-view';
+      headerView.innerHTML = `
+        <div class="column-title-group">
+          <span class="column-color-dot" style="background:${color}"></span>
+          <span class="column-title"></span>
+        </div>
+        <span class="column-count">0</span>
+        <button class="edit-column-btn" type="button" title="Modifier la colonne">${editIconSvg}</button>`;
+      headerView.querySelector('.column-title').textContent = label;
+
+      const headerEdit = document.createElement('div');
+      headerEdit.className = 'column-header-edit';
+      headerEdit.innerHTML = `
+        <input type="color" class="input-edit-column-color">
+        <input type="text"  class="input-edit-column-label" maxlength="50">
+        <button class="save-column-btn"   type="button" title="Valider">${checkIconSvg}</button>
+        <button class="cancel-column-btn" type="button" title="Annuler">${crossIconSvg}</button>
+        <button class="delete-column-btn" type="button" title="Supprimer la colonne">${trashIconSvg}</button>`;
+      headerEdit.querySelector('.input-edit-column-color').value = color;
+      headerEdit.querySelector('.input-edit-column-label').value = label;
+
+      header.append(headerView, headerEdit);
+
+      const body = document.createElement('div');
+      body.className = 'column-body';
+      body.innerHTML = '<div class="empty-state">Aucune tâche</div>';
+
+      const addTaskBtn = document.createElement('button');
+      addTaskBtn.className = 'add-task-btn';
+      addTaskBtn.innerHTML = `${plusIconSvg}Ajouter`;
+
+      col.append(header, body, addTaskBtn);
+      return col;
+    }
+
+    // Rearrange Columns (ADMIN/OWNER only)
+    const rearrangeBtn      = document.getElementById('rearrangeBoardBtn');
+    const rearrangeValidate = document.getElementById('rearrangeValidateBtn');
+    const rearrangeCancel   = document.getElementById('rearrangeCancelBtn');
+    if (rearrangeBtn && rearrangeValidate && rearrangeCancel && window.Sortable) {
+      const kanban = document.querySelector('.kanban-container');
+      let sortable = null;
+      let initialOrder = [];
+
+      const currentOrder = () =>
+        [...kanban.querySelectorAll('.column[data-column-id]')].map(c => c.dataset.columnId);
+
+      const enterRearrange = () => {
+        initialOrder = currentOrder();
+        document.body.classList.add('rearranging');
+        sortable = window.Sortable.create(kanban, {
+          animation: 150,
+          draggable: '.column[data-column-id]',
+          ghostClass: 'sortable-ghost',
+          dragClass:  'sortable-drag',
+        });
+      };
+
+      const exitRearrange = () => {
+        sortable?.destroy();
+        sortable = null;
+        document.body.classList.remove('rearranging');
+      };
+
+      const revertOrder = () => {
+        const byId = new Map(
+          [...kanban.querySelectorAll('.column[data-column-id]')].map(c => [c.dataset.columnId, c])
+        );
+        for (const id of initialOrder) {
+          const el = byId.get(id);
+          if (el) kanban.appendChild(el); // appendChild moves the node in DOM order
+        }
+      };
+
+      rearrangeBtn.addEventListener('click', enterRearrange);
+
+      rearrangeCancel.addEventListener('click', () => {
+        revertOrder();
+        exitRearrange();
+      });
+
+      rearrangeValidate.addEventListener('click', async () => {
+        const orderedIds = currentOrder();
+        if (orderedIds.join() === initialOrder.join()) {
+          exitRearrange();
+          return;
+        }
+
+        rearrangeValidate.disabled = true;
+        let response;
+        try {
+          response = await fetch('/api/boards/rearrange-columns', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            body: JSON.stringify({ boardId, columnIds: orderedIds })
+          });
+        } catch (err) {
+          console.error(err);
+          alert('Erreur réseau');
+          rearrangeValidate.disabled = false;
+          return;
+        }
+        rearrangeValidate.disabled = false;
+
+        if (!response.ok) {
+          alert(await extractErrorMessage(response));
+          return; // stay in rearrange mode so the user can retry or cancel
+        }
+
+        exitRearrange();
+      });
+    }
 
     // Add Task Type
     const addChip = document.querySelector('.type-chip-add');
