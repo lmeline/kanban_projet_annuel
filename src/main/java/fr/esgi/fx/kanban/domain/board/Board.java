@@ -402,6 +402,37 @@ public class Board {
         touchModified();
     }
 
+    /**
+     * Reorders the columns of this board according to the given list. The provided
+     * list must contain exactly the same set of column identities as the board
+     * (no missing, extra or duplicate id) — partial reorders are refused to avoid
+     * ambiguity. Positions are reassigned sequentially from 1 to {@code n} following
+     * the order of the list.
+     *
+     * @param orderedColumnIds Column identities in their desired final order.
+     * @throws BoardException.ColumnReorderMismatch if the list does not contain
+     *         exactly the current column identities of the board.
+     */
+    public void rearrangeColumns(List<ColumnId> orderedColumnIds) {
+        if (orderedColumnIds == null || orderedColumnIds.size() != columns.size()
+                || !new java.util.HashSet<>(orderedColumnIds).equals(
+                        columns.stream().map(Column::id).collect(java.util.stream.Collectors.toSet()))) {
+            throw new BoardException.ColumnReorderMismatch();
+        }
+
+        List<Column> reordered = new ArrayList<>(columns.size());
+        for (int i = 0; i < orderedColumnIds.size(); i++) {
+            Column column = findColumnById(orderedColumnIds.get(i));
+            column.changePosition(Position.fromInt(i + 1));
+            reordered.add(column);
+        }
+
+        columns.clear();
+        columns.addAll(reordered);
+
+        touchModified();
+    }
+
     /*----------------------------------------
         UTILS METHODS
      ---------------------------------------*/
