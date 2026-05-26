@@ -94,6 +94,16 @@ public class BoardException extends RuntimeException {
     }
 
     /**
+     * Thrown when removing a task type would leave the board without any,
+     * violating the aggregate invariant of at least one task type per board.
+     */
+    public static final class LastTaskTypeProtected extends BoardException {
+        public LastTaskTypeProtected(Label label) {
+            super("Le type de tâche " + label.value() + " est le dernier du board et ne peut pas être supprimé");
+        }
+    }
+
+    /**
      * Thrown when a task type removal is refused because tasks still reference it.
      * The cross-aggregate check is performed by the application layer before the
      * mutation is attempted.
@@ -101,16 +111,6 @@ public class BoardException extends RuntimeException {
     public static final class TaskTypeHasDependencies extends BoardException {
         public TaskTypeHasDependencies(Label label) {
             super("Le type de tâche " + label.value() + " est référencé par des tâches, supprimez ou mettez à jour ces tâches avant de retenter");
-        }
-    }
-
-    /**
-     * Thrown when removing a task type would leave the board without any,
-     * violating the aggregate invariant of at least one task type per board.
-     */
-    public static final class LastTaskTypeProtected extends BoardException {
-        public LastTaskTypeProtected(Label label) {
-            super("Le type de tâche " + label.value() + " est le dernier du board et ne peut pas être supprimé");
         }
     }
 
@@ -178,4 +178,20 @@ public class BoardException extends RuntimeException {
         }
     }
 
+    public static class LastColumnProtected extends BoardException {
+        public LastColumnProtected(Label label) {
+            super("La colonne " + label.value() + " est la dernière du board et ne peut pas être supprimée");
+        }
+    }
+
+    /**
+     * Thrown when a column removal is refused because tasks still reference it.
+     * The cross-aggregate check is performed by the application layer before the
+     * mutation is attempted.
+     */
+    public static final class ColumnHasDependencies extends BoardException {
+        public ColumnHasDependencies(Label label) {
+            super("La colonne " + label.value() + " est référencée par des tâches, supprimez ou déplacez ces tâches avant de retenter");
+        }
+    }
 }
