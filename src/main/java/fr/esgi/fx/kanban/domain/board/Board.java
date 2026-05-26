@@ -193,6 +193,32 @@ public class Board {
         members.add(BoardMember.of(newMemberId, BoardRole.MEMBER));
     }
 
+    /**
+     * Changes the role of an existing member. The OWNER role can neither be assigned
+     * through this method nor stripped from its current holder — both are reserved
+     * to an explicit ownership transfer.
+     *
+     * @param memberId The ID of the member whose role is being changed.
+     * @param newRole  The new role to assign to the member.
+     * @throws BoardException.OwnerAssignmentForbidden if {@code newRole} is OWNER.
+     * @throws BoardException.MemberNotFound           if no member matches {@code memberId}.
+     * @throws BoardException.OwnerProtected           if the targeted member is the OWNER.
+     */
+    public void changeMemberRole(UserId memberId, BoardRole newRole) {
+        if (newRole.equals(BoardRole.OWNER)) {
+            throw new BoardException.OwnerAssignmentForbidden();
+        }
+
+        BoardMember member = findMemberById(memberId)
+                .orElseThrow(() -> new BoardException.MemberNotFound(memberId));
+
+        if (member.role().equals(BoardRole.OWNER)) {
+            throw new BoardException.OwnerProtected();
+        }
+
+        member.changeRole(newRole);
+    }
+
     // Task Types
 
     /**
