@@ -219,6 +219,14 @@ public class Board {
         member.changeRole(newRole);
     }
 
+    /**
+     * Removes an existing member from this board. The OWNER cannot be removed —
+     * the role must first be transferred through an explicit ownership transfer.
+     *
+     * @param memberToRemoveId The ID of the member to remove.
+     * @throws BoardException.MemberNotFound if no member matches {@code memberToRemoveId}.
+     * @throws BoardException.OwnerProtected if the targeted member is the OWNER.
+     */
     public void removeMember(UserId memberToRemoveId) {
         BoardMember member = findMemberById(memberToRemoveId)
                 .orElseThrow(() -> new BoardException.MemberNotFound(memberToRemoveId));
