@@ -194,4 +194,14 @@ public class BoardException extends RuntimeException {
             super("La colonne " + label.value() + " est référencée par des tâches, supprimez ou déplacez ces tâches avant de retenter");
         }
     }
+
+    /**
+     * Thrown when a column reorder request does not contain exactly the
+     * same set of column identities as the board (missing, extra or duplicate id).
+     */
+    public static final class ColumnReorderMismatch extends BoardException {
+        public ColumnReorderMismatch() {
+            super("La liste de colonnes fournie ne correspond pas exactement aux colonnes du board");
+        }
+    }
 }
