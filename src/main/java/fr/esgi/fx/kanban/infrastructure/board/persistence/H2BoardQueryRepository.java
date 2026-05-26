@@ -63,6 +63,5 @@ public class H2BoardQueryRepository extends H2Repository implements BoardQueryRe
         } catch (DatabaseException e) {
             throw new BoardException.RepositoryFailure(e);
         }
-
     }
 }

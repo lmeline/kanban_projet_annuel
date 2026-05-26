@@ -4,6 +4,8 @@ package fr.esgi.fx.kanban.configuration;
 import fr.esgi.fx.kanban.application.board.commands.*;
 import fr.esgi.fx.kanban.application.board.queries.RetrieveBoardQueryHandler;
 import fr.esgi.fx.kanban.application.board.queries.RetrieveUserBoardsQueryHandler;
+import fr.esgi.fx.kanban.application.task.queries.RetrieveBoardTasksQueryHandler;
+import fr.esgi.fx.kanban.application.task.queries.RetrieveTaskQueryHandler;
 import fr.esgi.fx.kanban.application.user.commands.UserChangePasswordCommandHandler;
 import fr.esgi.fx.kanban.application.user.commands.UserDeleteAccountCommandHandler;
 import fr.esgi.fx.kanban.application.user.commands.UserLoginCommandHandler;
@@ -19,6 +21,7 @@ import fr.esgi.fx.kanban.infrastructure.board.persistence.H2BoardQueryRepository
 import fr.esgi.fx.kanban.infrastructure.board.persistence.H2BoardRepository;
 import fr.esgi.fx.kanban.infrastructure.shared.config.H2DatabaseConfig;
 import fr.esgi.fx.kanban.infrastructure.shared.config.JdbcTemplate;
+import fr.esgi.fx.kanban.infrastructure.task.persistence.H2TaskQueryRepository;
 import fr.esgi.fx.kanban.infrastructure.user.adapters.BcryptPasswordHasher;
 import fr.esgi.fx.kanban.infrastructure.user.persistence.H2UserRepository;
 import fr.esgi.fx.kanban.infrastructure.user.persistence.H2UserQueryRepository;
@@ -41,6 +44,9 @@ public class AppContext implements ServletContextListener {
             H2UserRepository userWriteRepository = new H2UserRepository(jdbcTemplate);
             H2UserQueryRepository userQueryRepository = new H2UserQueryRepository(jdbcTemplate);
             System.out.println("✅ User Repos OK");
+
+            H2TaskQueryRepository taskQueryRepository = new H2TaskQueryRepository(jdbcTemplate);
+            System.out.println("✅ Task Repos OK");
 
             H2BoardQueryRepository boardQueryRepository = new H2BoardQueryRepository(jdbcTemplate);
             H2BoardRepository boardWriteRepository = new H2BoardRepository(jdbcTemplate);
@@ -80,6 +86,13 @@ public class AppContext implements ServletContextListener {
                     new RetrieveBoardQueryHandler(boardQueryRepository)
             ));
             System.out.println("✅ Board Context OK");
+
+            addToContext(sce, List.of(
+                    // Queries
+                    new RetrieveBoardTasksQueryHandler(taskQueryRepository),
+                    new RetrieveTaskQueryHandler(taskQueryRepository)
+            ));
+            System.out.println("✅ Task Context OK");
 
 
         } catch (Exception e) {
