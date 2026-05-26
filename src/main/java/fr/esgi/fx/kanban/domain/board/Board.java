@@ -311,7 +311,7 @@ public class Board {
 
         if (taskTypes.size() <= 1) throw new BoardException.LastTaskTypeProtected(taskType.label());
 
-        taskTypes.remove(findTaskTypeById(taskTypeId));
+        taskTypes.remove(taskType);
 
         touchModified();
     }
@@ -364,8 +364,7 @@ public class Board {
      * @throws BoardException.ColumnColorAlreadyTaken if another column already uses {@code newColor}.
      */
     public void updateColumnInfos(ColumnId columnId, Label newLabel, Color newColor) {
-        Column column = findColumnById(columnId)
-                .orElseThrow(() -> new BoardException.ColumnNotFound(columnId));
+        Column column = findColumnById(columnId);
 
         boolean labelAlreadyTaken = this.columns.stream()
                 .filter(c -> !c.id().equals(columnId))
@@ -379,6 +378,26 @@ public class Board {
 
         column.rename(newLabel);
         column.changeColor(newColor);
+
+        touchModified();
+    }
+
+    /**
+     * Removes a column from this board. The aggregate enforces the invariant
+     * of at least one column per board, refusing the removal otherwise.
+     * The cross-aggregate check « no task references this column » is performed
+     * by the application layer before calling this method.
+     *
+     * @param columnId Identity of the column to remove.
+     * @throws BoardException.ColumnNotFound        if no column matches {@code columnId}.
+     * @throws BoardException.LastColumnProtected   if removing would leave the board without any column.
+     */
+    public void removeColumn(ColumnId columnId) {
+        Column column = findColumnById(columnId);
+
+        if (columns.size() <= 1) throw new BoardException.LastColumnProtected(column.label());
+
+        columns.remove(column);
 
         touchModified();
     }
@@ -420,10 +439,18 @@ public class Board {
                 .orElseThrow(() -> new BoardException.TaskTypeNotFound(taskTypeId));
     }
 
-    private Optional<Column> findColumnById(ColumnId columnId) {
+    /**
+     * Finds a column by its identity.
+     *
+     * @param columnId The ID to look for.
+     * @return The matching {@link Column}.
+     * @throws BoardException.ColumnNotFound if no column matches {@code columnId}.
+     */
+    public Column findColumnById(ColumnId columnId) {
         return this.columns.stream()
                 .filter(c -> c.id().equals(columnId))
-                .findFirst();
+                .findFirst()
+                .orElseThrow(() -> new BoardException.ColumnNotFound(columnId));
     }
 
 
