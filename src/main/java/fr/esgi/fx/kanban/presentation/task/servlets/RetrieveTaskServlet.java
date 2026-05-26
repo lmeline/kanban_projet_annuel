@@ -1,0 +1,47 @@
+package fr.esgi.fx.kanban.presentation.task.servlets;
+
+import fr.esgi.fx.kanban.application.task.queries.RetrieveTaskQuery;
+import fr.esgi.fx.kanban.application.task.queries.RetrieveTaskQueryHandler;
+import fr.esgi.fx.kanban.application.task.readmodels.TaskReadModel;
+import fr.esgi.fx.kanban.domain.task.exceptions.TaskException;
+import fr.esgi.fx.kanban.domain.task.valueobjects.TaskId;
+import fr.esgi.fx.kanban.presentation.shared.servlets.BaseApiServlet;
+import jakarta.servlet.ServletConfig;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.util.Map;
+
+@WebServlet(name = "RetrieveTaskServlet", value = "/api/task/*")
+public class RetrieveTaskServlet extends BaseApiServlet {
+    private RetrieveTaskQueryHandler handler;
+
+    @Override
+    public void init(ServletConfig config) throws ServletException {
+        super.init(config);
+        handler = (RetrieveTaskQueryHandler)
+                getServletContext().getAttribute(RetrieveTaskQueryHandler.class.getSimpleName());
+    }
+
+    @Override
+    protected void handleGet(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+        TaskReadModel task = handler.handle(new RetrieveTaskQuery(
+                TaskId.fromString(pathString(req, 0))
+        ));
+
+        resp.setStatus(200);
+        sendJson(resp, Map.of("task", task));
+    }
+
+    @Override
+    protected void handleException(HttpServletResponse resp, Exception e) {
+        e.printStackTrace();
+        if (e instanceof TaskException.NotFound ex) {
+            sendError(resp, 404, ex.getMessage());
+        } else {
+            super.handleException(resp, e);
+        }
+    }
+}

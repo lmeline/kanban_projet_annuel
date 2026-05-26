@@ -474,7 +474,23 @@
       font-size: 12px;
     }
 
-    .type-filters { display: flex; gap: 8px; }
+    .type-filters,
+    .priority-filters { display: flex; gap: 8px; }
+
+    .priority-chip {
+      font-size: 12px;
+      padding: 5px 12px;
+      background: #f5f5f3;
+      border: 1px solid #e8e8e8;
+      border-radius: 16px;
+      color: #666;
+      cursor: pointer;
+      font-weight: 500;
+      font-family: inherit;
+      transition: all .2s;
+    }
+    .priority-chip:hover { border-color: #ccc; color: #1a1a1a; background: #fff; }
+    .priority-chip.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
     .type-chip {
       font-size: 12px;
       padding: 5px 12px;
@@ -650,6 +666,20 @@
 
     .empty-state { text-align: center; color: #999; padding: 2.5rem 1rem; font-size: 13px; font-style: italic; }
 
+    /* Task card extras */
+    .task-priority {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 2px 6px; border-radius: 4px;
+      background: rgba(0,0,0,0.06); color: #555;
+    }
+    .task-priority.p-low      { background: #eef6ee; color: #2d7a2d; }
+    .task-priority.p-medium   { background: #fff4e0; color: #b46b00; }
+    .task-priority.p-high     { background: #fde4e1; color: #b03524; }
+
+    .task-comments,
+    .task-activity { display: inline-flex; align-items: center; gap: 4px; }
+    .task-comments svg { width: 11px; height: 11px; }
+
     /* Scrollbar */
     .column-body::-webkit-scrollbar { width: 6px; }
     .column-body::-webkit-scrollbar-track { background: transparent; }
@@ -657,6 +687,178 @@
     .kanban-container::-webkit-scrollbar { height: 8px; }
     .kanban-container::-webkit-scrollbar-track { background: transparent; }
     .kanban-container::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
+
+    /* ====== Task side panel ====== */
+    .task-panel-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(20,20,20,0.18);
+      opacity: 0; pointer-events: none;
+      transition: opacity .25s ease;
+      z-index: 199;
+    }
+    .task-panel-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .task-panel {
+      position: fixed; top: 0; right: -720px; width: 720px; max-width: 100vw; height: 100vh;
+      background: #fff; border-left: 1px solid #e8e8e8;
+      display: flex; flex-direction: column;
+      transition: right .25s ease; z-index: 200; overflow: hidden;
+      box-shadow: -8px 0 24px rgba(0,0,0,.05);
+    }
+    .task-panel.open { right: 0; }
+
+    .task-panel-header {
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex; flex-direction: column; gap: 12px; flex-shrink: 0;
+    }
+    .task-panel-header-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .task-panel-col-label { font-size: 11px; color: #999; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+    .task-panel-close {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid #e8e8e8;
+      background: #fff; color: #666; cursor: pointer; font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .12s, color .12s;
+    }
+    .task-panel-close:hover { background: #f5f5f3; color: #1a1a1a; }
+
+    .task-panel-title {
+      font-size: 17px; font-weight: 600; color: #1a1a1a;
+      background: transparent; border: none; outline: none;
+      font-family: inherit; width: 100%; padding: 2px 0;
+      border-bottom: 1px solid transparent; transition: border-color .15s;
+    }
+    .task-panel-title:focus { border-bottom-color: #1a1a1a; }
+
+    .task-panel-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .task-panel-meta select {
+      background: #fafafa; border: 1px solid #e8e8e8; border-radius: 8px;
+      height: 28px; padding: 0 10px; font-size: 12px; color: #1a1a1a;
+      outline: none; font-family: inherit; cursor: pointer;
+      transition: border-color .12s;
+    }
+    .task-panel-meta select:focus { border-color: #1a1a1a; }
+
+    .task-panel-body { flex: 1; overflow-y: auto; padding: 18px 22px; }
+    .task-panel-section-label {
+      font-size: 11px; color: #999; text-transform: uppercase;
+      letter-spacing: 0.07em; margin-bottom: 8px; font-weight: 600;
+    }
+
+    /* Editor */
+    .editor-outer { position: relative; }
+    .editor-wrapper {
+      border: 1px solid #e8e8e8; border-radius: 10px; overflow: hidden;
+      background: #fafafa; transition: border-color .15s, background .15s;
+    }
+    .editor-wrapper.editing { border-color: #1a1a1a; background: #fff; }
+
+    .editor-toolbar {
+      display: none; flex-wrap: wrap; gap: 2px;
+      padding: 6px 8px; border-bottom: 1px solid #f0f0f0; background: #fafafa;
+    }
+    .editor-toolbar.visible { display: flex; }
+    .toolbar-btn {
+      width: 28px; height: 28px; border-radius: 6px; border: none;
+      background: transparent; color: #666; cursor: pointer;
+      font-size: 12px; font-family: inherit;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .1s, color .1s;
+    }
+    .toolbar-btn:hover { background: #f0f0f0; color: #1a1a1a; }
+    .toolbar-btn.is-active { background: #1a1a1a; color: #fff; }
+    .toolbar-divider { width: 1px; height: 18px; background: #e0e0e0; margin: 0 2px; align-self: center; }
+
+    #editor-zone { padding: 10px 14px; min-height: 140px; font-size: 13px; color: #1a1a1a; line-height: 1.55; }
+    #editor-zone:focus { outline: none; }
+    .editor-actions {
+      display: none; align-items: center; justify-content: space-between;
+      padding: 8px 10px; border-top: 1px solid #f0f0f0; background: #fafafa;
+    }
+    .editor-actions.visible { display: flex; }
+
+    .edit-trigger-btn {
+      position: absolute; top: 6px; right: 6px;
+      width: 26px; height: 26px; border-radius: 7px;
+      border: 1px solid #e8e8e8; background: #fff;
+      color: #999; cursor: pointer; font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transition: opacity .15s, color .12s;
+      z-index: 2;
+    }
+    .editor-outer:hover .edit-trigger-btn { opacity: 1; }
+    .edit-trigger-btn:hover { color: #1a1a1a; border-color: #1a1a1a; }
+
+    .ProseMirror h1 { font-size: 1.2rem; font-weight: 600; margin: .75rem 0 .4rem; color: #1a1a1a; }
+    .ProseMirror h2 { font-size: 1rem;   font-weight: 600; margin: .75rem 0 .35rem; color: #1a1a1a; }
+    .ProseMirror ul { list-style: disc; padding-left: 1.25rem; margin: .4rem 0; }
+    .ProseMirror ol { list-style: decimal; padding-left: 1.25rem; margin: .4rem 0; }
+    .ProseMirror li { margin: .15rem 0; }
+    .ProseMirror blockquote { border-left: 3px solid #e0e0e0; padding-left: .875rem; color: #666; margin: .5rem 0; }
+    .ProseMirror code { background: #f0f0f0; padding: .1rem .35rem; border-radius: 4px; font-size: .8rem; font-family: monospace; }
+    .ProseMirror pre { background: #1a1a1a; color: #fafafa; padding: .875rem; border-radius: 8px; font-size: .8rem; margin: .5rem 0; overflow-x: auto; }
+    .ProseMirror pre code { background: none; padding: 0; color: inherit; }
+    .ProseMirror p { margin: .3rem 0; }
+    .ProseMirror:focus { outline: none; }
+
+    .task-panel-info {
+      display: flex; flex-direction: column; gap: 6px;
+      font-size: 12px; color: #666; margin-top: 18px;
+    }
+    .task-panel-info .row { display: flex; justify-content: space-between; gap: 12px; }
+    .task-panel-info .row .label { color: #999; }
+
+    .task-comments-list { display: flex; flex-direction: column; gap: 10px; }
+    .task-comments-empty {
+      font-size: 12px; color: #999; font-style: italic;
+      padding: 12px; text-align: center;
+      border: 1px dashed #e8e8e8; border-radius: 10px; background: #fafafa;
+    }
+    .task-comments-loading {
+      font-size: 12px; color: #999; padding: 8px 12px; text-align: center;
+    }
+    .task-comment {
+      display: flex; gap: 10px;
+      padding: 10px 12px;
+      background: #fafafa; border: 1px solid #f0f0f0; border-radius: 10px;
+    }
+    .task-comment-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 11px; font-weight: 600;
+      flex-shrink: 0;
+    }
+    .task-comment-body { flex: 1; min-width: 0; }
+    .task-comment-meta {
+      display: flex; gap: 8px; align-items: baseline;
+      font-size: 11px; color: #999; margin-bottom: 4px;
+    }
+    .task-comment-meta .author { color: #1a1a1a; font-weight: 600; font-size: 12px; }
+    .task-comment-content {
+      font-size: 13px; color: #1a1a1a; line-height: 1.5;
+      white-space: pre-wrap; word-wrap: break-word;
+    }
+
+    .task-panel-footer {
+      padding: 14px 22px; border-top: 1px solid #f0f0f0;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0;
+    }
+    .btn-ghost {
+      height: 32px; padding: 0 12px; border-radius: 8px;
+      border: 1px solid #e8e8e8; background: #fff;
+      color: #666; font-size: 12px; font-family: inherit;
+      cursor: pointer; transition: background .12s, color .12s;
+    }
+    .btn-ghost:hover { background: #f5f5f3; color: #1a1a1a; }
+    .btn-ghost.danger { color: #c0392b; border-color: #eed0cb; }
+    .btn-ghost.danger:hover { background: #fdeaea; }
+    .btn-primary {
+      height: 32px; padding: 0 14px; border-radius: 8px;
+      border: none; background: #1a1a1a; color: #fff;
+      font-size: 12px; font-weight: 600; font-family: inherit;
+      cursor: pointer; transition: background .12s;
+    }
+    .btn-primary:hover { background: #000; }
   </style>
 </head>
 <body>
@@ -829,6 +1031,15 @@
             </div>
           </div>
         </th:block>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <span class="filter-label">Priorité</span>
+      <div class="priority-filters">
+        <button type="button" class="priority-chip" data-priority="LOW">Low</button>
+        <button type="button" class="priority-chip" data-priority="MEDIUM">Medium</button>
+        <button type="button" class="priority-chip" data-priority="HIGH">High</button>
       </div>
     </div>
   </div>
@@ -1479,7 +1690,577 @@
         }
       });
     }
+
+    // ─── Lazy load tasks (read side, lit la projection list_tasks) ───
+    (function setupLazyTasks() {
+      function avatarHashBucket(id) {
+        let h = 0;
+        for (let i = 0; i < id.length; i++) h = ((h << 5) - h + id.charCodeAt(i)) | 0;
+        return ((h % 8) + 8) % 8;
+      }
+
+      const taskTypesById = new Map(
+        [...document.querySelectorAll('.type-chip[data-type-id]')].map(chip => [
+          chip.dataset.typeId,
+          {
+            label: chip.querySelector('.type-label')?.textContent?.trim() || '',
+            color: chip.dataset.originalColor || '#888'
+          }
+        ])
+      );
+
+      const membersById = new Map(
+        [...document.querySelectorAll('.member-avatar[data-user-id]')].map(el => [
+          el.dataset.userId,
+          { name: el.title || '?' }
+        ])
+      );
+
+      function hexWithAlpha(hex, alpha) {
+        const a = Math.round(alpha * 255).toString(16).padStart(2, '0');
+        return hex + a;
+      }
+
+      function formatRelative(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        const secs = Math.max(0, (Date.now() - d.getTime()) / 1000);
+        if (secs < 60)        return `il y a ${Math.floor(secs)} s`;
+        if (secs < 3600)      return `il y a ${Math.floor(secs / 60)} min`;
+        if (secs < 86400)     return `il y a ${Math.floor(secs / 3600)} h`;
+        if (secs < 86400 * 7) return `il y a ${Math.floor(secs / 86400)} j`;
+        return d.toLocaleDateString();
+      }
+
+      function buildTaskCard(task) {
+        const card = document.createElement('div');
+        card.className = 'task-card';
+        card.dataset.taskId = task.id;
+        card.addEventListener('click', () => window.openTaskPanel?.(task));
+
+        const tt = taskTypesById.get(task.taskTypeId);
+        if (tt) {
+          const tag = document.createElement('span');
+          tag.className = 'task-type-tag';
+          tag.style.background = hexWithAlpha(tt.color, 0.18);
+          tag.style.color = tt.color;
+          tag.textContent = tt.label;
+          card.appendChild(tag);
+        }
+
+        const title = document.createElement('div');
+        title.className = 'task-title';
+        title.textContent = task.title;
+        card.appendChild(title);
+
+        const footer = document.createElement('div');
+        footer.className = 'task-footer';
+
+        const meta = document.createElement('div');
+        meta.className = 'task-meta';
+
+        if (task.priority) {
+          const p = document.createElement('span');
+          p.className = `task-priority p-${task.priority.toLowerCase()}`;
+          p.textContent = task.priority;
+          meta.appendChild(p);
+        }
+
+        if (task.commentsCount && task.commentsCount > 0) {
+          const c = document.createElement('span');
+          c.className = 'task-comments';
+          c.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+          c.append(String(task.commentsCount));
+          meta.appendChild(c);
+        }
+
+        if (task.lastActivityAt) {
+          const t = document.createElement('span');
+          t.className = 'task-activity';
+          t.textContent = formatRelative(task.lastActivityAt);
+          t.title = task.lastActivityAt;
+          meta.appendChild(t);
+        }
+
+        footer.appendChild(meta);
+
+        if (task.assigneeId) {
+          const m = membersById.get(task.assigneeId);
+          const a = document.createElement('div');
+          a.className = `task-assignee member-avatar c${avatarHashBucket(task.assigneeId)}`;
+          a.title = m?.name || task.assigneeId;
+          a.textContent = (m?.name || '?').charAt(0).toUpperCase();
+          footer.appendChild(a);
+        }
+
+        card.appendChild(footer);
+        return card;
+      }
+
+      function renderTasks(tasks) {
+        const byColumn = new Map();
+        for (const t of tasks) {
+          if (!byColumn.has(t.columnId)) byColumn.set(t.columnId, []);
+          byColumn.get(t.columnId).push(t);
+        }
+
+        document.querySelectorAll('.column[data-column-id]').forEach(col => {
+          const list = byColumn.get(col.dataset.columnId) || [];
+          const body = col.querySelector('.column-body');
+          body.innerHTML = '';
+          if (list.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'empty-state';
+            empty.textContent = 'Aucune tâche';
+            body.appendChild(empty);
+          } else {
+            list.forEach(t => body.appendChild(buildTaskCard(t)));
+          }
+          const count = col.querySelector('.column-count');
+          if (count) count.textContent = String(list.length);
+        });
+      }
+
+      // Active filter state derived from DOM (.active classes maintained by chip toggles)
+      let allTasks = [];
+
+      function activeIds(selector, attr) {
+        return new Set(
+          [...document.querySelectorAll(selector)].map(el => el.dataset[attr])
+        );
+      }
+
+      function applyFilters() {
+        const assignees  = activeIds('.member-avatar.active[data-user-id]', 'userId');
+        const types      = activeIds('.type-chip.active[data-type-id]:not(.type-chip-add)', 'typeId');
+        const priorities = activeIds('.priority-chip.active[data-priority]', 'priority');
+
+        const filtered = allTasks.filter(task => {
+          if (assignees.size  > 0 && (!task.assigneeId || !assignees.has(task.assigneeId))) return false;
+          if (types.size      > 0 && !types.has(task.taskTypeId)) return false;
+          if (priorities.size > 0 && (!task.priority || !priorities.has(task.priority))) return false;
+          return true;
+        });
+        renderTasks(filtered);
+      }
+
+      // Single delegated listener: existing toggle handlers (on each chip/avatar) fire first
+      // and flip the .active class, then this one re-renders with the updated state.
+      const filtersBar = document.querySelector('.filters-bar');
+      filtersBar?.addEventListener('click', (e) => {
+        const isFilterTarget =
+          e.target.closest('.member-avatar[data-user-id]') ||
+          e.target.closest('.type-chip[data-type-id]:not(.type-chip-add)') ||
+          e.target.closest('.priority-chip[data-priority]');
+        if (!isFilterTarget) return;
+        // Skip if the click landed on an edit/delete button inside a type-chip
+        if (e.target.closest('.edit-type-btn, .delete-type-btn, .save-type-btn, .cancel-type-btn, .type-chip[data-mode="edit"]')) return;
+        applyFilters();
+      });
+
+      // Wire toggle for priority chips (the only group not already wired elsewhere)
+      document.querySelectorAll('.priority-chip[data-priority]').forEach(chip => {
+        chip.addEventListener('click', () => chip.classList.toggle('active'));
+      });
+
+      async function loadTasks() {
+        let response;
+        try {
+          response = await fetch(`/api/tasks/retrieve-board-tasks?boardId=${encodeURIComponent(boardId)}`);
+        } catch (err) {
+          console.error('Tasks fetch failed', err);
+          return;
+        }
+        if (!response.ok) {
+          console.error('Tasks endpoint returned', response.status);
+          return;
+        }
+        const body = await response.json().catch(() => null);
+        if (!body || !Array.isArray(body.tasks)) return;
+        allTasks = body.tasks;
+        applyFilters();
+      }
+
+      loadTasks();
+    })();
   });
+</script>
+
+<!-- ====== Task side panel (TipTap-powered, currently display + local edit, no API yet) ====== -->
+<div class="task-panel-backdrop" id="taskPanelBackdrop"></div>
+<aside class="task-panel" id="taskPanel" aria-hidden="true">
+  <header class="task-panel-header">
+    <div class="task-panel-header-top">
+      <span class="task-panel-col-label" id="taskPanelColLabel">—</span>
+      <button class="task-panel-close" id="taskPanelClose" type="button" aria-label="Fermer">✕</button>
+    </div>
+    <input class="task-panel-title" id="taskPanelTitle" placeholder="Titre de la tâche…" />
+    <div class="task-panel-meta">
+      <select id="taskPanelColumn"   aria-label="Colonne"></select>
+      <select id="taskPanelType"     aria-label="Type"></select>
+      <select id="taskPanelPriority" aria-label="Priorité"></select>
+      <select id="taskPanelAssignee" aria-label="Assigné"></select>
+    </div>
+  </header>
+
+  <div class="task-panel-body">
+    <p class="task-panel-section-label">Description</p>
+    <div class="editor-outer">
+      <div class="editor-wrapper" id="editorWrapper">
+        <div class="editor-toolbar" id="editorToolbar">
+          <button class="toolbar-btn" type="button" data-action="bold"        title="Gras"><b>B</b></button>
+          <button class="toolbar-btn" type="button" data-action="italic"      title="Italique"><i>I</i></button>
+          <button class="toolbar-btn" type="button" data-action="strike"      title="Barré"><s>S</s></button>
+          <div class="toolbar-divider"></div>
+          <button class="toolbar-btn" type="button" data-action="h1"          title="Titre 1">H1</button>
+          <button class="toolbar-btn" type="button" data-action="h2"          title="Titre 2">H2</button>
+          <div class="toolbar-divider"></div>
+          <button class="toolbar-btn" type="button" data-action="bulletList"  title="Liste à puces">≡</button>
+          <button class="toolbar-btn" type="button" data-action="orderedList" title="Liste ordonnée">≔</button>
+          <div class="toolbar-divider"></div>
+          <button class="toolbar-btn" type="button" data-action="blockquote"  title="Citation">"</button>
+          <button class="toolbar-btn" type="button" data-action="code"        title="Code inline">&lt;/&gt;</button>
+          <button class="toolbar-btn" type="button" data-action="codeBlock"   title="Bloc code" style="font-size:10px;">bloc</button>
+          <div class="toolbar-divider"></div>
+          <button class="toolbar-btn" type="button" data-action="undo"        title="Annuler">↩</button>
+          <button class="toolbar-btn" type="button" data-action="redo"        title="Refaire">↪</button>
+        </div>
+        <div id="editor-zone"></div>
+        <div class="editor-actions" id="editorActions">
+          <span id="editorStatus" style="font-size:11px;color:#999;">Prêt</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-ghost"   id="editorCancel" type="button">Annuler</button>
+            <button class="btn-primary" id="editorSave"   type="button">Sauvegarder</button>
+          </div>
+        </div>
+      </div>
+      <button class="edit-trigger-btn" id="editTrigger" type="button" title="Modifier la description">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+      </button>
+    </div>
+
+    <p class="task-panel-section-label" style="margin-top: 22px;">
+      Commentaires <span id="taskPanelCommentsCount" style="color:#1a1a1a;font-weight:600;">(0)</span>
+    </p>
+    <div class="task-comments-list" id="taskPanelCommentsList">
+      <div class="task-comments-empty">Aucun commentaire.</div>
+    </div>
+
+    <div class="task-panel-info">
+      <div class="row"><span class="label">Dernière activité</span><span id="taskPanelActivity">—</span></div>
+      <div class="row"><span class="label">Dernière modification</span><span id="taskPanelModified">—</span></div>
+    </div>
+  </div>
+
+  <footer class="task-panel-footer">
+    <button class="btn-ghost danger" id="taskPanelDelete" type="button">Supprimer</button>
+    <button class="btn-primary"      id="taskPanelSave"   type="button">Enregistrer</button>
+  </footer>
+</aside>
+
+<script type="module">
+  import { Editor } from 'https://esm.sh/@tiptap/core@2.4.0';
+  import StarterKit from 'https://esm.sh/@tiptap/starter-kit@2.4.0';
+  import { marked } from 'https://cdn.jsdelivr.net/npm/marked@12/+esm';
+  import CodeBlockLowlight from 'https://esm.sh/@tiptap/extension-code-block-lowlight@2.4.0?bundle';
+  import { createLowlight, common } from 'https://esm.sh/lowlight@3?bundle';
+
+  const lowlight = createLowlight(common);
+
+  // ── DOM refs ─────────────────────────────────────────────
+  const panel       = document.getElementById('taskPanel');
+  const backdrop    = document.getElementById('taskPanelBackdrop');
+  const closeBtn    = document.getElementById('taskPanelClose');
+  const titleInput  = document.getElementById('taskPanelTitle');
+  const colLabel    = document.getElementById('taskPanelColLabel');
+  const colSelect   = document.getElementById('taskPanelColumn');
+  const typeSelect  = document.getElementById('taskPanelType');
+  const prioSelect  = document.getElementById('taskPanelPriority');
+  const memberSelect = document.getElementById('taskPanelAssignee');
+  const commentsCount = document.getElementById('taskPanelCommentsCount');
+  const commentsList  = document.getElementById('taskPanelCommentsList');
+  const activityOut   = document.getElementById('taskPanelActivity');
+  const modifiedOut   = document.getElementById('taskPanelModified');
+  const toolbar     = document.getElementById('editorToolbar');
+  const actions     = document.getElementById('editorActions');
+  const wrapper     = document.getElementById('editorWrapper');
+  const trigger     = document.getElementById('editTrigger');
+  const editorZone  = document.getElementById('editor-zone');
+  const editorStatus = document.getElementById('editorStatus');
+  const cancelBtn   = document.getElementById('editorCancel');
+  const saveBtn     = document.getElementById('editorSave');
+  const deleteBtn   = document.getElementById('taskPanelDelete');
+  const persistBtn  = document.getElementById('taskPanelSave');
+
+  // ── Options from rendered DOM ────────────────────────────
+  function readColumns() {
+    return [...document.querySelectorAll('.column[data-column-id]')].map(c => ({
+      id: c.dataset.columnId,
+      label: c.querySelector('.column-title')?.textContent?.trim() || ''
+    }));
+  }
+  function readTaskTypes() {
+    return [...document.querySelectorAll('.type-chip[data-type-id]')].map(c => ({
+      id: c.dataset.typeId,
+      label: c.querySelector('.type-label')?.textContent?.trim() || ''
+    }));
+  }
+  function readMembers() {
+    return [...document.querySelectorAll('.member-avatar[data-user-id]')].map(el => ({
+      id: el.dataset.userId,
+      name: el.title || el.dataset.userId
+    }));
+  }
+  const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH'];
+
+  function fillSelect(select, options, currentValue, { allowEmpty = false, emptyLabel = '—' } = {}) {
+    select.innerHTML = '';
+    if (allowEmpty) {
+      const opt = document.createElement('option');
+      opt.value = ''; opt.textContent = emptyLabel;
+      select.appendChild(opt);
+    }
+    for (const o of options) {
+      const opt = document.createElement('option');
+      opt.value = o.value; opt.textContent = o.label;
+      select.appendChild(opt);
+    }
+    select.value = currentValue ?? '';
+  }
+
+  // ── TipTap editor (instantiated once, content swapped per task) ──
+  let isEditing = false;
+  let activeTask = null;
+
+  const editor = new Editor({
+    element: editorZone,
+    extensions: [
+      StarterKit.configure({ codeBlock: false }),
+      CodeBlockLowlight.configure({ lowlight }),
+    ],
+    content: '<p></p>',
+    editable: false,
+    onUpdate() { editorStatus.textContent = 'Non sauvegardé'; updateToolbarState(); },
+    onSelectionUpdate: updateToolbarState,
+  });
+
+  function setEditMode(on) {
+    isEditing = on;
+    editor.setEditable(on);
+    toolbar.classList.toggle('visible', on);
+    actions.classList.toggle('visible', on);
+    wrapper.classList.toggle('editing', on);
+    trigger.style.display = on ? 'none' : '';
+    if (on) editor.commands.focus('end');
+  }
+
+  function updateToolbarState() {
+    const states = {
+      bold:        editor.isActive('bold'),
+      italic:      editor.isActive('italic'),
+      strike:      editor.isActive('strike'),
+      h1:          editor.isActive('heading', { level: 1 }),
+      h2:          editor.isActive('heading', { level: 2 }),
+      bulletList:  editor.isActive('bulletList'),
+      orderedList: editor.isActive('orderedList'),
+      blockquote:  editor.isActive('blockquote'),
+      code:        editor.isActive('code'),
+      codeBlock:   editor.isActive('codeBlock'),
+    };
+    toolbar.querySelectorAll('[data-action]').forEach(btn => {
+      btn.classList.toggle('is-active', !!states[btn.dataset.action]);
+    });
+  }
+
+  toolbar.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const chain = editor.chain().focus();
+    const map = {
+      bold:        () => chain.toggleBold().run(),
+      italic:      () => chain.toggleItalic().run(),
+      strike:      () => chain.toggleStrike().run(),
+      h1:          () => chain.toggleHeading({ level: 1 }).run(),
+      h2:          () => chain.toggleHeading({ level: 2 }).run(),
+      bulletList:  () => chain.toggleBulletList().run(),
+      orderedList: () => chain.toggleOrderedList().run(),
+      blockquote:  () => chain.toggleBlockquote().run(),
+      code:        () => chain.toggleCode().run(),
+      codeBlock:   () => chain.toggleCodeBlock().run(),
+      undo:        () => chain.undo().run(),
+      redo:        () => chain.redo().run(),
+    };
+    map[btn.dataset.action]?.();
+  });
+
+  trigger.addEventListener('click', () => setEditMode(true));
+  cancelBtn.addEventListener('click', () => {
+    editor.commands.setContent(marked.parse(activeTask?.description || ''));
+    editorStatus.textContent = 'Prêt';
+    setEditMode(false);
+  });
+  saveBtn.addEventListener('click', () => {
+    if (activeTask) activeTask.description = editor.getHTML();
+    editorStatus.textContent = 'Sauvegardé ✓ (local — pas encore d\'API)';
+    setEditMode(false);
+  });
+
+  // ── Panel open / close ───────────────────────────────────
+  function formatRelative(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return iso;
+    const secs = Math.max(0, (Date.now() - d.getTime()) / 1000);
+    if (secs < 60)        return `il y a ${Math.floor(secs)} s`;
+    if (secs < 3600)      return `il y a ${Math.floor(secs / 60)} min`;
+    if (secs < 86400)     return `il y a ${Math.floor(secs / 3600)} h`;
+    if (secs < 86400 * 7) return `il y a ${Math.floor(secs / 86400)} j`;
+    return d.toLocaleDateString();
+  }
+
+  function hashBucket(id) {
+    if (!id) return 0;
+    let h = 0;
+    for (let i = 0; i < id.length; i++) h = ((h << 5) - h + id.charCodeAt(i)) | 0;
+    return ((h % 8) + 8) % 8;
+  }
+  const AVATAR_COLORS = ['#FF6B6B','#4ECDC4','#FFD166','#95E1D3','#A8DADC','#F77F00','#9B5DE5','#06A77D'];
+
+  function renderComments(comments) {
+    commentsList.innerHTML = '';
+    if (!comments || comments.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'task-comments-empty';
+      empty.textContent = 'Aucun commentaire.';
+      commentsList.appendChild(empty);
+      return;
+    }
+    for (const c of comments) {
+      const item = document.createElement('div');
+      item.className = 'task-comment';
+
+      const avatar = document.createElement('div');
+      avatar.className = 'task-comment-avatar';
+      const author = c.authorUsername || '?';
+      avatar.style.background = AVATAR_COLORS[hashBucket(c.authorId || author)];
+      avatar.textContent = author.charAt(0).toUpperCase();
+
+      const body = document.createElement('div');
+      body.className = 'task-comment-body';
+
+      const meta = document.createElement('div');
+      meta.className = 'task-comment-meta';
+      const name = document.createElement('span');
+      name.className = 'author';
+      name.textContent = author;
+      meta.appendChild(name);
+      if (c.lastModifiedAt) {
+        const when = document.createElement('span');
+        when.textContent = formatRelative(c.lastModifiedAt);
+        when.title = c.lastModifiedAt;
+        meta.appendChild(when);
+      }
+
+      const content = document.createElement('div');
+      content.className = 'task-comment-content';
+      content.textContent = c.content || '';
+
+      body.append(meta, content);
+      item.append(avatar, body);
+      commentsList.appendChild(item);
+    }
+  }
+
+  async function fetchTaskDetails(taskId) {
+    try {
+      const response = await fetch(`/api/task/${encodeURIComponent(taskId)}`);
+      if (!response.ok) return null;
+      const body = await response.json().catch(() => null);
+      return body?.task ?? null;
+    } catch (err) {
+      console.error('Task details fetch failed', err);
+      return null;
+    }
+  }
+
+  function openPanel(task) {
+    activeTask = task;
+
+    const columns = readColumns();
+    const types   = readTaskTypes();
+    const members = readMembers();
+
+    fillSelect(colSelect,    columns.map(c => ({ value: c.id, label: c.label })), task.columnId);
+    fillSelect(typeSelect,   types.map(t => ({ value: t.id, label: t.label })),   task.taskTypeId);
+    fillSelect(prioSelect,   PRIORITIES.map(p => ({ value: p, label: p })),       task.priority);
+    fillSelect(memberSelect, members.map(m => ({ value: m.id, label: m.name })),  task.assigneeId, { allowEmpty: true, emptyLabel: 'Non assigné' });
+
+    colLabel.textContent  = columns.find(c => c.id === task.columnId)?.label || '—';
+    titleInput.value      = task.title || '';
+    commentsCount.textContent = `(${task.commentsCount ?? 0})`;
+    activityOut.textContent   = formatRelative(task.lastActivityAt);
+    modifiedOut.textContent   = formatRelative(task.lastModifiedAt);
+
+    // Content + comments come from the detail endpoint (lazy)
+    editor.commands.setContent('<p><em style="color:#999">Chargement…</em></p>');
+    commentsList.innerHTML = '<div class="task-comments-loading">Chargement…</div>';
+    editorStatus.textContent = 'Prêt';
+    setEditMode(false);
+
+    panel.classList.add('open');
+    backdrop.classList.add('open');
+    panel.setAttribute('aria-hidden', 'false');
+
+    fetchTaskDetails(task.id).then(detail => {
+      if (!detail || activeTask?.id !== task.id) return; // panel may have been closed/changed
+      activeTask.description = detail.content || '';
+      editor.commands.setContent(marked.parse(activeTask.description || ''));
+      renderComments(detail.comments || []);
+      commentsCount.textContent = `(${(detail.comments || []).length})`;
+    }).catch(() => {
+      editor.commands.setContent('<p></p>');
+      commentsList.innerHTML = '<div class="task-comments-empty">Impossible de charger les détails.</div>';
+    });
+  }
+
+  function closePanel() {
+    panel.classList.remove('open');
+    backdrop.classList.remove('open');
+    panel.setAttribute('aria-hidden', 'true');
+    activeTask = null;
+    setEditMode(false);
+  }
+
+  closeBtn.addEventListener('click', closePanel);
+  backdrop.addEventListener('click', closePanel);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel.classList.contains('open')) closePanel(); });
+
+  // Live sync of header label when column select changes
+  colSelect.addEventListener('change', () => {
+    if (activeTask) activeTask.columnId = colSelect.value;
+    colLabel.textContent = readColumns().find(c => c.id === colSelect.value)?.label || '—';
+  });
+  typeSelect.addEventListener('change',   () => { if (activeTask) activeTask.taskTypeId = typeSelect.value; });
+  prioSelect.addEventListener('change',   () => { if (activeTask) activeTask.priority   = prioSelect.value; });
+  memberSelect.addEventListener('change', () => { if (activeTask) activeTask.assigneeId = memberSelect.value || null; });
+  titleInput.addEventListener('input',    () => { if (activeTask) activeTask.title      = titleInput.value; });
+
+  persistBtn.addEventListener('click', () => {
+    // TODO: brancher sur PATCH /api/tasks/{id} quand l'endpoint existera
+    alert('Endpoint update task pas encore disponible — modifs gardées en mémoire seulement.');
+  });
+  deleteBtn.addEventListener('click', () => {
+    // TODO: brancher sur DELETE /api/tasks/{id} quand l'endpoint existera
+    if (!confirm('Supprimer cette tâche ?')) return;
+    alert('Endpoint delete task pas encore disponible.');
+  });
+
+  // ── Public API consumed by buildTaskCard ─────────────────
+  window.openTaskPanel = openPanel;
 </script>
 
 </body>
