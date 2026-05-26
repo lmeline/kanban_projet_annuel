@@ -2,6 +2,7 @@ package fr.esgi.fx.kanban.infrastructure.board.persistence;
 
 import fr.esgi.fx.kanban.domain.board.Board;
 import fr.esgi.fx.kanban.domain.board.BoardMember;
+import fr.esgi.fx.kanban.domain.board.Column;
 import fr.esgi.fx.kanban.domain.board.TaskType;
 import fr.esgi.fx.kanban.domain.board.exceptions.BoardException;
 import fr.esgi.fx.kanban.domain.board.ports.BoardRepository;
@@ -35,20 +36,9 @@ public class H2BoardRepository extends H2Repository implements BoardRepository {
                         board.id().value()
                 );
 
-                database.batch(
-                        conn,
-                        "UPDATE columns SET label = ?, color = ?, position = ? WHERE id = ?",
-                        board.columns(),
-                        (stmt, c) -> {
-                            stmt.setString(1, c.label().value());
-                            stmt.setString(2, c.color().value());
-                            stmt.setInt(3, c.position().value());
-                            stmt.setObject(4, c.id().value());
-                        }
-                );
-
                 syncTaskTypes(conn, board.id(), board.taskTypes());
                 syncMembers(conn, board.id(), board.members());
+                syncColumns(conn, board.id(), board.columns());
 
             });
         } catch (DatabaseException e) {
@@ -103,6 +93,32 @@ public class H2BoardRepository extends H2Repository implements BoardRepository {
                 }
         );
 
+    }
+
+    private void syncColumns(Connection conn, BoardId boardId, List<Column> boardColumns) throws SQLException {
+        String quotedIds = boardColumns.stream()
+                .map(c -> "'" + c.id().value() + "'")
+                .collect(Collectors.joining(","));
+
+        if (!quotedIds.isEmpty()) {
+            database.update(
+                    conn,
+                    "DELETE FROM columns WHERE board_id = ? AND id NOT IN (" + quotedIds + ")",
+                    boardId.value());
+        }
+
+        database.batch(
+                conn,
+                "MERGE INTO columns (id, board_id, label, color, position) KEY(id) VALUES (?, ?, ?, ?, ?)",
+                boardColumns,
+                (stmt, c) -> {
+                    stmt.setObject(1, c.id().value());
+                    stmt.setObject(2, boardId.value());
+                    stmt.setString(3, c.label().value());
+                    stmt.setString(4, c.color().value());
+                    stmt.setInt(5, c.position().value());
+                }
+        );
     }
 
     @Override

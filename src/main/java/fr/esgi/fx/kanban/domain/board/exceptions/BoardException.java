@@ -1,6 +1,7 @@
 package fr.esgi.fx.kanban.domain.board.exceptions;
 
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
+import fr.esgi.fx.kanban.domain.board.valueobjects.ColumnId;
 import fr.esgi.fx.kanban.domain.board.valueobjects.TaskTypeId;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Color;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Label;
@@ -68,7 +69,7 @@ public class BoardException extends RuntimeException {
      */
     public static final class TaskTypeNotFound extends BoardException {
         public TaskTypeNotFound(TaskTypeId taskTypeId) {
-            super("Le type de tâche demandé n'existe pas dans le board : " + taskTypeId);
+            super("Le type de tâche demandé n'existe pas dans le board : " + taskTypeId.value());
         }
     }
 
@@ -152,4 +153,23 @@ public class BoardException extends RuntimeException {
             super("Le rôle OWNER ne peut pas être attribué via un changement de rôle, il doit faire l'objet d'un transfert de propriété");
         }
     }
+
+    public static final class ColumnNotFound extends BoardException {
+        public ColumnNotFound(ColumnId columnId) {
+            super("La colonne demandée n'existe pas dans le board : " + columnId.toString());
+        }
+    }
+
+    public static final class ColumnLabelAlreadyTaken extends BoardException {
+        public ColumnLabelAlreadyTaken(Label label) {
+            super("Le label " + label.value() + " est déjà utilisé par une colonne de ce board");
+        }
+    }
+
+    public static final class ColumnColorAlreadyTaken extends BoardException {
+        public ColumnColorAlreadyTaken(Color color) {
+            super("La couleur " + color.value() + " est déjà utilisée par une colonne de ce board");
+        }
+    }
+
 }
