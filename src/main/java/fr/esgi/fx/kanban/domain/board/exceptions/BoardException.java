@@ -172,4 +172,10 @@ public class BoardException extends RuntimeException {
         }
     }
 
+    public static final class MaxColumnReached extends BoardException {
+        public MaxColumnReached(Integer limit) {
+            super("Un board ne peut contenir plus de " + limit + " colonnes");
+        }
+    }
+
 }
