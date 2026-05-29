@@ -21,4 +21,16 @@ public record Label(String value) {
     }
 
     public static Label fromString(String value) { return new Label(value); }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof Label other)) return false;
+        return value.toLowerCase().equals(other.value.toLowerCase());
+    }
+
+    @Override
+    public int hashCode() {
+        return value.toLowerCase().hashCode();
+    }
 }

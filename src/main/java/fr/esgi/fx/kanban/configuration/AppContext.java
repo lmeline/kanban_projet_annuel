@@ -16,7 +16,7 @@ import fr.esgi.fx.kanban.application.user.queries.RetrieveUserQueryHandler;
 import fr.esgi.fx.kanban.application.user.queries.SearchUsersQueryHandler;
 import fr.esgi.fx.kanban.domain.user.ports.PasswordHasher;
 import fr.esgi.fx.kanban.infrastructure.board.adapters.H2MemberAssignmentCleaner;
-import fr.esgi.fx.kanban.infrastructure.board.adapters.H2TaskTypeDependenciesChecker;
+import fr.esgi.fx.kanban.infrastructure.board.adapters.H2TaskDependenciesChecker;
 import fr.esgi.fx.kanban.infrastructure.board.persistence.H2BoardQueryRepository;
 import fr.esgi.fx.kanban.infrastructure.board.persistence.H2BoardRepository;
 import fr.esgi.fx.kanban.infrastructure.shared.config.H2DatabaseConfig;
@@ -50,7 +50,7 @@ public class AppContext implements ServletContextListener {
 
             H2BoardQueryRepository boardQueryRepository = new H2BoardQueryRepository(jdbcTemplate);
             H2BoardRepository boardWriteRepository = new H2BoardRepository(jdbcTemplate);
-            H2TaskTypeDependenciesChecker taskTypeDependenciesChecker = new H2TaskTypeDependenciesChecker(jdbcTemplate);
+            H2TaskDependenciesChecker taskTypeDependenciesChecker = new H2TaskDependenciesChecker(jdbcTemplate);
             H2MemberAssignmentCleaner memberAssignmentCleaner = new H2MemberAssignmentCleaner(jdbcTemplate);
 
             PasswordHasher passwordHasher = new BcryptPasswordHasher();
@@ -78,6 +78,10 @@ public class AppContext implements ServletContextListener {
                     new RemoveTaskTypeCommandHandler(boardWriteRepository, taskTypeDependenciesChecker),
                     new UpdateBoardInfosCommandHandler(boardWriteRepository),
                     new UpdateTaskTypeInfosCommandHandler(boardWriteRepository),
+                    new UpdateColumnInfosCommandHandler(boardWriteRepository),
+                    new AddColumnCommandHandler(boardWriteRepository),
+                    new RemoveColumnCommandHandler(boardWriteRepository, taskTypeDependenciesChecker),
+                    new RearrangeColumnsCommandHandler(boardWriteRepository),
                     new AddMemberCommandHandler(boardWriteRepository, userWriteRepository),
                     new ChangeMemberRoleCommandHandler(boardWriteRepository),
                     new RemoveMemberCommandHandler(boardWriteRepository, memberAssignmentCleaner),
