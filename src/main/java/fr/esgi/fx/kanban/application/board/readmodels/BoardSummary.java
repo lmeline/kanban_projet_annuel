@@ -11,7 +11,6 @@ public record BoardSummary(
         String title,
         String color,
         String lastActivityAt,
-        String lastModifiedAt,
-        long tasksCount,
+        int tasksCount,
         List<BoardMemberReadModel> members
 ) { }

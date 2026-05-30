@@ -7,8 +7,6 @@ SELECT
     b.id,
     b.title,
     b.color,
-    b.last_activity_at,
-    b.last_modified_at,
     (
         SELECT JSON_ARRAYAGG(JSON_OBJECT(
                 KEY 'id' VALUE ul.id,
@@ -46,8 +44,14 @@ CREATE VIEW list_boards AS (
        b.id,
        b.title,
        b.color,
-       b.last_activity_at,
-       b.last_modified_at,
+       COALESCE(
+               (
+                   SELECT MAX(t.created_at)
+                   FROM tasks t
+                   WHERE t.board_id = b.id
+               ),
+               b.created_at
+       ) AS last_activity_at,
        (
            SELECT COUNT(t.id)
            FROM tasks t
@@ -64,7 +68,7 @@ CREATE VIEW list_boards AS (
    FROM boards b
         JOIN boards_members bm ON b.id = bm.board_id
         JOIN users u ON bm.user_id = u.id
-   GROUP BY b.id, b.title, b.color, b.last_activity_at, b.last_modified_at
+   GROUP BY b.id, b.title, b.color
 );
 
 CREATE VIEW list_tasks AS (
@@ -128,9 +132,6 @@ SELECT
     b.id,
     b.title,
     b.color,
-    b.created_at,
-    b.last_modified_at,
-    b.last_activity_at,
     (
         SELECT JSON_ARRAYAGG(JSON_OBJECT(KEY 'user_id' VALUE bm.user_id, KEY 'role' VALUE bm.board_role))
         FROM boards_members bm

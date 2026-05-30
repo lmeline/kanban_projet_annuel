@@ -10,7 +10,6 @@ import fr.esgi.fx.kanban.domain.board.valueobjects.*;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Color;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Label;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Position;
-import fr.esgi.fx.kanban.domain.shared.valueobjects.TimeStamps;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import fr.esgi.fx.kanban.infrastructure.shared.persistence.RowMapper;
 
@@ -28,12 +27,7 @@ public class BoardRowMapper extends RowMapper {
                 Color.fromString(rs.getString("color")),
                 toMembers(rs),
                 toColumns(rs),
-                toTaskTypes(rs),
-                new TimeStamps(
-                        rs.getTimestamp("created_at").toLocalDateTime(),
-                        rs.getTimestamp("last_modified_at").toLocalDateTime(),
-                        rs.getTimestamp("last_activity_at").toLocalDateTime()
-                )
+                toTaskTypes(rs)
         );
     }
 

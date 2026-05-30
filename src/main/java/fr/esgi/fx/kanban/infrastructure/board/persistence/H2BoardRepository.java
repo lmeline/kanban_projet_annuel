@@ -28,11 +28,9 @@ public class H2BoardRepository extends H2Repository implements BoardRepository {
             database.transaction(conn -> {
                 database.update(
                         conn,
-                        "UPDATE boards SET title = ?, color = ?, last_modified_at = ?, last_activity_at = ? WHERE id = ?",
+                        "UPDATE boards SET title = ?, color = ? WHERE id = ?",
                         board.title().value(),
                         board.color().value(),
-                        board.timeStamps().lastModifiedAt(),
-                        board.timeStamps().lastActivityAt(),
                         board.id().value()
                 );
 
