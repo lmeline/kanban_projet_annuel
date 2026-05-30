@@ -5,7 +5,6 @@ import fr.esgi.fx.kanban.domain.board.valueobjects.*;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Color;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Label;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Position;
-import fr.esgi.fx.kanban.domain.shared.valueobjects.TimeStamps;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 
 import java.util.ArrayList;
@@ -36,7 +35,6 @@ public class Board {
     private List<BoardMember> members;
     private List<Column> columns;
     private List<TaskType> taskTypes;
-    private TimeStamps timeStamps;
 
     /**
      * Internal constructor for the Board aggregate.
@@ -48,8 +46,7 @@ public class Board {
             Color color,
             List<BoardMember> members,
             List<Column> columns,
-            List<TaskType> taskTypes,
-            TimeStamps timeStamps
+            List<TaskType> taskTypes
     ) {
         this.id = id;
         this.title = Objects.requireNonNull(title, "title");
@@ -57,7 +54,6 @@ public class Board {
         this.members = new ArrayList<>(Objects.requireNonNull(members, "members"));
         this.columns = new ArrayList<>(Objects.requireNonNull(columns, "columns"));
         this.taskTypes = new ArrayList<>(Objects.requireNonNull(taskTypes, "taskTypes"));
-        this.timeStamps = Objects.requireNonNull(timeStamps, "timeStamps");
         validateInvariants();
     }
 
@@ -85,7 +81,6 @@ public class Board {
      * @param members    The list of board members.
      * @param columns    The list of columns within the board.
      * @param taskTypes  The list of available task types.
-     * @param timeStamps Lifecycle timestamps.
      * @return A restored Board aggregate instance.
      */
     public static Board restore(
@@ -94,10 +89,9 @@ public class Board {
             Color color,
             List<BoardMember> members,
             List<Column> columns,
-            List<TaskType> taskTypes,
-            TimeStamps timeStamps
+            List<TaskType> taskTypes
     ) {
-        return new Board(id, title, color, members, columns, taskTypes, timeStamps);
+        return new Board(id, title, color, members, columns, taskTypes);
     }
 
     /** @return The unique identifier of this board. */
@@ -131,9 +125,6 @@ public class Board {
      */
     public List<TaskType> taskTypes() { return List.copyOf(this.taskTypes); }
 
-    /** @return The lifecycle timestamps for this board. */
-    public TimeStamps timeStamps() { return this.timeStamps; }
-
     /*----------------------------------------
         BUSINESS METHODS
      ---------------------------------------*/
@@ -146,7 +137,6 @@ public class Board {
      */
     public void rename(BoardTitle newTitle) {
         this.title = Objects.requireNonNull(newTitle, "newTitle");
-        touchModified();
     }
 
     /**
@@ -157,7 +147,6 @@ public class Board {
      */
     public void changeColor(Color newColor) {
         this.color = Objects.requireNonNull(newColor, "newColor");
-        touchModified();
     }
 
     // Members
@@ -261,8 +250,6 @@ public class Board {
         TaskType newTaskType = TaskType.create(label, color);
         taskTypes.add(newTaskType);
 
-        touchModified();
-
         return newTaskType.id();
     }
 
@@ -294,8 +281,6 @@ public class Board {
 
         target.rename(newLabel);
         target.changeColor(newColor);
-
-        touchModified();
     }
 
     /**
@@ -312,8 +297,6 @@ public class Board {
         if (taskTypes.size() <= 1) throw new BoardException.LastTaskTypeProtected(taskType.label());
 
         taskTypes.remove(taskType);
-
-        touchModified();
     }
 
     // Columns
@@ -344,8 +327,6 @@ public class Board {
         Column column = Column.create(label, color, Position.fromInt(columns.size() + 1));
 
         columns.add(column);
-
-        touchModified();
 
         return column.id();
     }
@@ -378,8 +359,6 @@ public class Board {
 
         column.rename(newLabel);
         column.changeColor(newColor);
-
-        touchModified();
     }
 
     /**
@@ -398,8 +377,6 @@ public class Board {
         if (columns.size() <= 1) throw new BoardException.LastColumnProtected(column.label());
 
         columns.remove(column);
-
-        touchModified();
     }
 
     /**
@@ -429,20 +406,11 @@ public class Board {
 
         columns.clear();
         columns.addAll(reordered);
-
-        touchModified();
     }
 
     /*----------------------------------------
         UTILS METHODS
      ---------------------------------------*/
-
-    /**
-     * Internal helper to update the modified timestamp.
-     */
-    private void touchModified() {
-        timeStamps = timeStamps.touchModified();
-    }
 
     /**
      * Finds a member by their user ID.
