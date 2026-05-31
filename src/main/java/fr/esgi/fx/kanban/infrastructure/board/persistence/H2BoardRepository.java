@@ -114,7 +114,7 @@ public class H2BoardRepository extends H2Repository implements BoardRepository {
                     stmt.setObject(2, boardId.value());
                     stmt.setString(3, c.label().value());
                     stmt.setString(4, c.color().value());
-                    stmt.setInt(5, c.position().value());
+                    stmt.setInt(5, boardColumns.indexOf(c) + 1);
                 }
         );
     }

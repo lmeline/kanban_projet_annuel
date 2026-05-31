@@ -4,13 +4,10 @@ import fr.esgi.fx.kanban.domain.board.exceptions.BoardException;
 import fr.esgi.fx.kanban.domain.board.valueobjects.*;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Color;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Label;
-import fr.esgi.fx.kanban.domain.shared.valueobjects.Position;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Aggregate root representing a kanban board.
@@ -324,7 +321,7 @@ public class Board {
                 .anyMatch(c -> c.color().equals(color));
         if (colorAlreadyTaken) throw new BoardException.ColumnColorAlreadyTaken(color);
 
-        Column column = Column.create(label, color, Position.fromInt(columns.size() + 1));
+        Column column = Column.create(label, color);
 
         columns.add(column);
 
@@ -391,17 +388,23 @@ public class Board {
      *         exactly the current column identities of the board.
      */
     public void rearrangeColumns(List<ColumnId> orderedColumnIds) {
-        if (orderedColumnIds == null || orderedColumnIds.size() != columns.size()
-                || !new java.util.HashSet<>(orderedColumnIds).equals(
-                        columns.stream().map(Column::id).collect(java.util.stream.Collectors.toSet()))) {
+        if (orderedColumnIds == null || orderedColumnIds.size() != columns.size()) {
+            throw new BoardException.ColumnReorderMismatch();
+        }
+
+        Set<ColumnId> newColumnIdsSet = new HashSet<>(orderedColumnIds);
+        Set<ColumnId> currentColumnIdsSet = columns.stream()
+                .map(Column::id)
+                .collect(Collectors.toSet());
+
+        if (!newColumnIdsSet.equals(currentColumnIdsSet)) {
             throw new BoardException.ColumnReorderMismatch();
         }
 
         List<Column> reordered = new ArrayList<>(columns.size());
-        for (int i = 0; i < orderedColumnIds.size(); i++) {
-            Column column = findColumnById(orderedColumnIds.get(i));
-            column.changePosition(Position.fromInt(i + 1));
-            reordered.add(column);
+
+        for (ColumnId columnId : orderedColumnIds) {
+            reordered.add(findColumnById(columnId));
         }
 
         columns.clear();
