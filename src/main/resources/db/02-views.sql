@@ -138,7 +138,7 @@ SELECT
         WHERE bm.board_id = b.id
     ) as members,
     (
-        SELECT JSON_ARRAYAGG(JSON_OBJECT(KEY 'id' VALUE c.id, KEY 'label' VALUE c.label, KEY 'color' VALUE c.color, KEY 'position' VALUE c.position) ORDER BY c.position)
+        SELECT JSON_ARRAYAGG(JSON_OBJECT(KEY 'id' VALUE c.id, KEY 'label' VALUE c.label, KEY 'color' VALUE c.color) ORDER BY c.position)
         FROM columns c
         WHERE c.board_id = b.id
     ) as columns,

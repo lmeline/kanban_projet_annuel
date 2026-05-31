@@ -3,7 +3,6 @@ package fr.esgi.fx.kanban.domain.board;
 import fr.esgi.fx.kanban.domain.board.valueobjects.ColumnId;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Color;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Label;
-import fr.esgi.fx.kanban.domain.shared.valueobjects.Position;
 
 import java.util.Objects;
 
@@ -17,13 +16,11 @@ public class Column {
     private final ColumnId id;
     private Label label;
     private Color color;
-    private Position position;
 
-    private Column(ColumnId id, Label label, Color color, Position position) {
+    private Column(ColumnId id, Label label, Color color) {
         this.id = id;
         this.label = Objects.requireNonNull(label, "label");
         this.color = Objects.requireNonNull(color, "color");
-        this.position = Objects.requireNonNull(position, "position");
     }
 
     /**
@@ -31,11 +28,10 @@ public class Column {
      *
      * @param label    The column's label.
      * @param color    The column's representative color.
-     * @param position The position of the column within the board.
      * @return A new Column instance.
      */
-    public static Column create(Label label, Color color, Position position) {
-        return new Column(ColumnId.generate(), label, color, position);
+    public static Column create(Label label, Color color) {
+        return new Column(ColumnId.generate(), label, color);
     }
 
     /**
@@ -44,11 +40,10 @@ public class Column {
      * @param id       The column's identity.
      * @param label    The column's label.
      * @param color    The column's representative color.
-     * @param position The position of the column.
      * @return A restored Column instance.
      */
-    public static Column restore(ColumnId id, Label label, Color color, Position position) {
-        return new Column(id, label, color, position);
+    public static Column restore(ColumnId id, Label label, Color color) {
+        return new Column(id, label, color);
     }
 
     /** @return The column's identity (null if transient). */
@@ -59,9 +54,6 @@ public class Column {
 
     /** @return The column's current color. */
     public Color color() { return this.color; }
-
-    /** @return The column's current position. */
-    public Position position() { return this.position; }
 
     /**
      * Replaces the label. Uniqueness within the board is enforced by the {@link Board} aggregate.
@@ -79,15 +71,6 @@ public class Column {
      */
     public void changeColor(Color newColor) {
         this.color = Objects.requireNonNull(newColor, "newColor");
-    }
-
-    /**
-     * Replaces the position. Ordering invariants are enforced by the {@link Board} aggregate.
-     *
-     * @param newPosition The new position.
-     */
-    public void changePosition(Position newPosition) {
-        this.position = Objects.requireNonNull(newPosition, "newPosition");
     }
 
     /** Identity equality based on the column id; transient columns (id == null) only equal themselves by reference. */
