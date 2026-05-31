@@ -9,8 +9,6 @@ import fr.esgi.fx.kanban.domain.board.TaskType;
 import fr.esgi.fx.kanban.domain.board.valueobjects.*;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Color;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Label;
-import fr.esgi.fx.kanban.domain.shared.valueobjects.Position;
-import fr.esgi.fx.kanban.domain.shared.valueobjects.TimeStamps;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import fr.esgi.fx.kanban.infrastructure.shared.persistence.RowMapper;
 
@@ -28,12 +26,7 @@ public class BoardRowMapper extends RowMapper {
                 Color.fromString(rs.getString("color")),
                 toMembers(rs),
                 toColumns(rs),
-                toTaskTypes(rs),
-                new TimeStamps(
-                        rs.getTimestamp("created_at").toLocalDateTime(),
-                        rs.getTimestamp("last_modified_at").toLocalDateTime(),
-                        rs.getTimestamp("last_activity_at").toLocalDateTime()
-                )
+                toTaskTypes(rs)
         );
     }
 
@@ -57,14 +50,14 @@ public class BoardRowMapper extends RowMapper {
     private static List<Column> toColumns(ResultSet rs) throws SQLException {
         try {
             JsonNode array = OBJECT_MAPPER.readTree(rs.getString("columns"));
+
             List<Column> columns = new ArrayList<>();
             if (array == null || array.isNull()) return columns;
             for (JsonNode node : array) {
                 columns.add(Column.restore(
                         ColumnId.fromString(node.get("id").asText()),
                         Label.fromString(node.get("label").asText()),
-                        Color.fromString(node.get("color").asText()),
-                        Position.fromInt(node.get("position").asInt())
+                        Color.fromString(node.get("color").asText())
                 ));
             }
             return columns;

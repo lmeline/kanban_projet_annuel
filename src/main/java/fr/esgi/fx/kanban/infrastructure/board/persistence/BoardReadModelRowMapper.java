@@ -17,8 +17,7 @@ public class BoardReadModelRowMapper extends RowMapper {
                 rs.getString("title"),
                 rs.getString("color"),
                 rs.getString("last_activity_at"),
-                rs.getString("last_modified_at"),
-                rs.getLong("tasks_count"),
+                rs.getInt("tasks_count"),
                 toMembersReadModels(rs)
         );
     }
@@ -28,8 +27,6 @@ public class BoardReadModelRowMapper extends RowMapper {
                 rs.getObject("id", UUID.class).toString(),
                 rs.getString("title"),
                 rs.getString("color"),
-                rs.getString("last_activity_at"),
-                rs.getString("last_modified_at"),
                 toColumnsReadModels(rs),
                 toTaskTypesReadModels(rs),
                 toMembersReadModels(rs)
