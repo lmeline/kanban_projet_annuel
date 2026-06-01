@@ -7,6 +7,7 @@ import fr.esgi.fx.kanban.application.board.queries.RetrieveUserBoardsQueryHandle
 import fr.esgi.fx.kanban.application.task.commands.ChangePriorityCommandHandler;
 import fr.esgi.fx.kanban.application.task.commands.ChangeTaskTypeCommandHandler;
 import fr.esgi.fx.kanban.application.task.commands.CreateTaskCommandHandler;
+import fr.esgi.fx.kanban.application.task.commands.EditContentCommandHandler;
 import fr.esgi.fx.kanban.application.task.commands.RenameTaskCommandHandler;
 import fr.esgi.fx.kanban.application.task.queries.RetrieveBoardTasksQueryHandler;
 import fr.esgi.fx.kanban.application.task.queries.RetrieveTaskQueryHandler;
@@ -103,6 +104,7 @@ public class AppContext implements ServletContextListener {
                     new RenameTaskCommandHandler(taskWriteRepository, boardWriteRepository),
                     new ChangeTaskTypeCommandHandler(taskWriteRepository, boardWriteRepository, boardWriteRepository),
                     new ChangePriorityCommandHandler(taskWriteRepository, boardWriteRepository),
+                    new EditContentCommandHandler(taskWriteRepository, boardWriteRepository),
                     // Queries
                     new RetrieveBoardTasksQueryHandler(taskQueryRepository),
                     new RetrieveTaskQueryHandler(taskQueryRepository)
