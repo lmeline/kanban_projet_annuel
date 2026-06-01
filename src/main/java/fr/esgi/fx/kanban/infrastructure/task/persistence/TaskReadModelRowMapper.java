@@ -25,6 +25,7 @@ public final class TaskReadModelRowMapper extends RowMapper {
                 rs.getString("priority"),
                 rs.getObject("task_type_id", UUID.class).toString(),
                 rs.getObject("column_id", UUID.class).toString(),
+                rs.getDouble("position"),
                 rs.getInt("comments_count"),
                 assignee != null ? assignee.toString() : null,
                 rs.getTimestamp("last_activity_at").toLocalDateTime().toString()

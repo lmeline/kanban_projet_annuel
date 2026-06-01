@@ -87,7 +87,7 @@ CREATE TABLE task_column_transitions (
     id UUID PRIMARY KEY,
     task_id UUID NOT NULL,
     from_column_id UUID,
-    to_column_id UUID NOT NULL,
+    to_column_id UUID,
     actor_id UUID,
     moved_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE,
