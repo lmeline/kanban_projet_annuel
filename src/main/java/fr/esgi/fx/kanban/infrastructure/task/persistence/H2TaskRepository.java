@@ -98,6 +98,15 @@ public final class H2TaskRepository extends H2Repository implements TaskReposito
     }
 
     @Override
+    public void delete(TaskId taskId) {
+        try {
+            database.update("DELETE FROM tasks WHERE id = ?", taskId.value());
+        } catch (DatabaseException e) {
+            throw new TaskException.RepositoryFailure(e);
+        }
+    }
+
+    @Override
     public Position positionBetween(ColumnId columnId, TaskId before, TaskId after) {
         try {
             Double beforePos = before != null ? lookupPosition(before) : null;
