@@ -2587,6 +2587,10 @@
         openInlineForm(column);
       });
 
+      // Exposed so the task panel module can refresh the grid after a mutation
+      // (rename, type change, etc.) without diverging from the source of truth.
+      window.refreshBoardTasks = loadTasks;
+
       loadTasks();
     })();
   });
@@ -2700,6 +2704,7 @@
   const deleteBtn   = document.getElementById('taskPanelDelete');
   const csrfTokenForApi = document.querySelector('meta[name="csrf-token"]')?.content || '';
   let titleAtOpen = '';
+  let taskTypeAtOpen = '';
 
   // ── Options from rendered DOM ────────────────────────────
   function readColumns() {
@@ -2907,6 +2912,7 @@
     colLabel.textContent  = columns.find(c => c.id === task.columnId)?.label || '—';
     titleInput.value      = task.title || '';
     titleAtOpen           = titleInput.value;
+    taskTypeAtOpen        = typeSelect.value;
     commentsCount.textContent = `(${task.commentsCount ?? 0})`;
     activityOut.textContent   = formatRelative(task.lastActivityAt);
     modifiedOut.textContent   = formatRelative(task.lastModifiedAt);
@@ -2950,7 +2956,35 @@
     if (activeTask) activeTask.columnId = colSelect.value;
     colLabel.textContent = readColumns().find(c => c.id === colSelect.value)?.label || '—';
   });
-  typeSelect.addEventListener('change',   () => { if (activeTask) activeTask.taskTypeId = typeSelect.value; });
+  async function persistTaskTypeIfChanged() {
+    if (!activeTask) return;
+    const newTypeId = typeSelect.value;
+    if (newTypeId === taskTypeAtOpen) return;
+
+    try {
+      const response = await fetch('/api/tasks/change-task-type', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id, taskTypeId: newTypeId })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        typeSelect.value = taskTypeAtOpen;
+        return;
+      }
+      taskTypeAtOpen = newTypeId;
+      activeTask.taskTypeId = newTypeId;
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Change task type failed', err);
+      typeSelect.value = taskTypeAtOpen;
+    }
+  }
+  typeSelect.addEventListener('change', persistTaskTypeIfChanged);
   prioSelect.addEventListener('change',   () => { if (activeTask) activeTask.priority   = prioSelect.value; });
   memberSelect.addEventListener('change', () => { if (activeTask) activeTask.assigneeId = memberSelect.value || null; });
   async function persistTitleIfChanged() {
@@ -2979,8 +3013,7 @@
       }
       titleAtOpen = newTitle;
       activeTask.title = newTitle;
-      const cardTitleEl = document.querySelector(`.task-card[data-task-id="${activeTask.id}"] .task-title`);
-      if (cardTitleEl) cardTitleEl.textContent = newTitle;
+      window.refreshBoardTasks?.();
     } catch (err) {
       console.error('Rename task failed', err);
       titleInput.value = titleAtOpen;
