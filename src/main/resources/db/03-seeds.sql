@@ -48,49 +48,49 @@ VALUES
 (
     '018f45a0-0001-7c3a-8692-750000000001',
     'Concevoir système de notifications',
-    '# 🔔 Notifications...',
+    '<h1>🔔 Notifications</h1><p>Spec du système de notifications transactionnelles.</p>',
     'MEDIUM', 1, '018f45a0-0001-7c3a-8692-720000000001', '018f45a0-0001-7c3a-8692-730000000001', '018f45a0-0001-7c3a-8692-740000000001', '018f45a0-0004-7c3a-8692-710000000004'
 ),
 (
     '018f45a0-0002-7c3a-8692-750000000002',
     'Créer endpoint API boards',
-    '# 🌐 API Boards...',
+    '<h1>🌐 API Boards</h1><p>Implémenter <code>GET /api/boards</code> avec pagination.</p>',
     'HIGH', 2, '018f45a0-0001-7c3a-8692-720000000001', '018f45a0-0001-7c3a-8692-730000000001', '018f45a0-0001-7c3a-8692-740000000001', '018f45a0-0002-7c3a-8692-710000000002'
 ),
 (
     '018f45a0-0003-7c3a-8692-750000000003',
     'Implémenter drag and drop',
-    '#  🧩 Drag and Drop...',
+    '<h1>🧩 Drag and Drop</h1><p>Brancher SortableJS sur les colonnes du Kanban.</p>',
     'HIGH', 1, '018f45a0-0001-7c3a-8692-720000000001', '018f45a0-0003-7c3a-8692-730000000003', '018f45a0-0002-7c3a-8692-740000000002', '018f45a0-0003-7c3a-8692-710000000003'
 ),
 (
     '018f45a0-0004-7c3a-8692-750000000004',
     'Corriger bug duplication tâches',
-    '# 🐛 Bug duplication...',
+    '<h1>🐛 Bug duplication</h1><p>Les tâches sont créées en double lors d''un double-click rapide.</p>',
     'HIGH', 2, '018f45a0-0001-7c3a-8692-720000000001', '018f45a0-0002-7c3a-8692-730000000002', '018f45a0-0002-7c3a-8692-740000000002', '018f45a0-0003-7c3a-8692-710000000003'
 ),
 (
     '018f45a0-0005-7c3a-8692-750000000005',
     'Ajouter pièces jointes',
-    '# 📎 Attachments...',
+    '<h1>📎 Attachments</h1><p>Upload via multipart, stockage filesystem.</p>',
     'MEDIUM', 1, '018f45a0-0001-7c3a-8692-720000000001', '018f45a0-0001-7c3a-8692-730000000001', '018f45a0-0003-7c3a-8692-740000000003', '018f45a0-0001-7c3a-8692-710000000001'
 ),
 (
     '018f45a0-0006-7c3a-8692-750000000006',
     'Mettre en place authentification',
-    '# 🔐 Authentification...',
+    '<h1>🔐 Authentification</h1><p>Session-based avec hash bcrypt et CSRF token.</p>',
     'HIGH', 1, '018f45a0-0001-7c3a-8692-720000000001', '018f45a0-0001-7c3a-8692-730000000001', '018f45a0-0004-7c3a-8692-740000000004', '018f45a0-0001-7c3a-8692-710000000001'
 ),
 (
     '018f45a0-0007-7c3a-8692-750000000007',
     'Créer schéma base de données',
-    '# 🧱 Database...',
+    '<h1>🧱 Database</h1><p>Tables boards, columns, tasks, comments, attachments.</p>',
     'HIGH', 2, '018f45a0-0001-7c3a-8692-720000000001', '018f45a0-0004-7c3a-8692-730000000004', '018f45a0-0004-7c3a-8692-740000000004', '018f45a0-0002-7c3a-8692-710000000002'
 );
 
 INSERT INTO comments (id, content, author_id, task_id) VALUES
-    ('018f45a0-0001-7c3a-8692-760000000001', 'Redis is better...', '018f45a0-0002-7c3a-8692-710000000002', '018f45a0-0001-7c3a-8692-750000000001'),
-    ('018f45a0-0002-7c3a-8692-760000000002', 'Agreed...', '018f45a0-0001-7c3a-8692-710000000001', '018f45a0-0001-7c3a-8692-750000000001');
+    ('018f45a0-0001-7c3a-8692-760000000001', '<p>Redis pourrait être un bon choix pour la queue de notifications.</p>', '018f45a0-0002-7c3a-8692-710000000002', '018f45a0-0001-7c3a-8692-750000000001'),
+    ('018f45a0-0002-7c3a-8692-760000000002', '<p>D''accord, on part là-dessus.</p>', '018f45a0-0001-7c3a-8692-710000000001', '018f45a0-0001-7c3a-8692-750000000001');
 
 INSERT INTO attachments (id, filepath, file_name, uploaded_by_id, related_task_id) VALUES
     ('018f45a0-0001-7c3a-8692-770000000001', 'uploads/abc-123.pdf', 'Spec produit.pdf', '018f45a0-0001-7c3a-8692-710000000001', '018f45a0-0001-7c3a-8692-750000000001');
