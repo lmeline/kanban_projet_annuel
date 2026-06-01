@@ -12,4 +12,10 @@ public class ContentException extends RuntimeException {
             super("Le contenu ne peut pas être vide");
         }
     }
+
+    public static final class TooLong extends ContentException {
+        public TooLong(int limit) {
+            super("Le contenu ne doit pas dépasser " + limit + " caractères");
+        }
+    }
 }
