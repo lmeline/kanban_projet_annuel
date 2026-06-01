@@ -986,6 +986,50 @@
       cursor: pointer; transition: background .12s;
     }
     .btn-primary:hover { background: #000; }
+    /* ====== New Task inline form (in-column) ====== */
+    .new-task-inline {
+      display: flex; flex-direction: column; gap: 6px;
+      margin: 8px;
+      padding: 10px;
+      background: #fff;
+      border: 1px solid #1a1a1a;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,.06);
+    }
+    .new-task-inline input[type="text"],
+    .new-task-inline select {
+      font-family: inherit; font-size: 13px;
+      padding: 6px 8px;
+      border: 1px solid #e0e0e0; border-radius: 6px;
+      outline: none; background: #fff; color: #1a1a1a;
+      transition: border-color .15s;
+      width: 100%;
+    }
+    .new-task-inline input[type="text"]:focus,
+    .new-task-inline select:focus { border-color: #1a1a1a; }
+
+    .new-task-inline .row { display: flex; gap: 6px; }
+    .new-task-inline .row select { flex: 1; min-width: 0; }
+
+    .new-task-inline-actions {
+      display: flex; justify-content: flex-end; gap: 6px;
+      margin-top: 2px;
+    }
+    .new-task-inline-cancel,
+    .new-task-inline-submit {
+      font: inherit; font-size: 12px;
+      padding: 5px 10px; border-radius: 6px;
+      cursor: pointer;
+    }
+    .new-task-inline-cancel {
+      background: #fff; border: 1px solid #e0e0e0; color: #666;
+    }
+    .new-task-inline-cancel:hover { background: #fafafa; color: #1a1a1a; }
+    .new-task-inline-submit {
+      background: #1a1a1a; border: none; color: #fff; font-weight: 600;
+    }
+    .new-task-inline-submit:hover { background: #000; }
+    .new-task-inline-submit:disabled { background: #999; cursor: not-allowed; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
 </head>
@@ -2401,6 +2445,147 @@
         allTasks = body.tasks;
         applyFilters();
       }
+
+      // Resolve the assignee from the active member filter:
+      // exactly one member-avatar.active → that user becomes the assignee,
+      // otherwise (0 or 2+ active filters) → no assignee.
+      function resolveAssigneeFromFilter() {
+        const active = [...document.querySelectorAll('.member-avatar.active[data-user-id]')];
+        if (active.length !== 1) return { userId: null, label: null };
+        const el = active[0];
+        return { userId: el.dataset.userId, label: el.title || el.dataset.userId };
+      }
+
+      // ── New Task inline form ───────────────────────────────
+      // Only one inline form open at a time across the whole board.
+      // Opening another column closes the previous one.
+      let activeInlineForm = null;
+
+      function closeInlineForm() {
+        if (!activeInlineForm) return;
+        const { form, addBtn, column } = activeInlineForm;
+        form.remove();
+        column.appendChild(addBtn);
+        activeInlineForm = null;
+      }
+
+      function openInlineForm(column) {
+        if (taskTypesById.size === 0) {
+          alert('Aucun type de tâche disponible sur ce board.');
+          return;
+        }
+        closeInlineForm();
+
+        const columnId = column.dataset.columnId;
+        const addBtn = column.querySelector('.add-task-btn');
+        if (!addBtn) return;
+        addBtn.remove();
+
+        const form = document.createElement('form');
+        form.className = 'new-task-inline';
+        form.autocomplete = 'off';
+
+        const titleInput = document.createElement('input');
+        titleInput.type = 'text';
+        titleInput.required = true;
+        titleInput.maxLength = 50;
+        titleInput.placeholder = 'Titre de la tâche…';
+        form.appendChild(titleInput);
+
+        const row = document.createElement('div');
+        row.className = 'row';
+
+        const typeSelect = document.createElement('select');
+        typeSelect.required = true;
+        for (const [id, info] of taskTypesById.entries()) {
+          const opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = info.label || '—';
+          typeSelect.appendChild(opt);
+        }
+
+        const prioritySelect = document.createElement('select');
+        prioritySelect.required = true;
+        [ ['LOW', 'Basse'], ['MEDIUM', 'Moyenne'], ['HIGH', 'Haute'] ].forEach(([v, l]) => {
+          const opt = document.createElement('option');
+          opt.value = v; opt.textContent = l;
+          if (v === 'MEDIUM') opt.selected = true;
+          prioritySelect.appendChild(opt);
+        });
+
+        row.append(typeSelect, prioritySelect);
+        form.appendChild(row);
+
+        const actions = document.createElement('div');
+        actions.className = 'new-task-inline-actions';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'new-task-inline-cancel';
+        cancelBtn.textContent = 'Annuler';
+
+        const submitBtn = document.createElement('button');
+        submitBtn.type = 'submit';
+        submitBtn.className = 'new-task-inline-submit';
+        submitBtn.textContent = 'Créer';
+
+        actions.append(cancelBtn, submitBtn);
+        form.appendChild(actions);
+
+        column.appendChild(form);
+        activeInlineForm = { form, addBtn, column };
+
+        cancelBtn.addEventListener('click', closeInlineForm);
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const title = titleInput.value.trim();
+          if (!title) return;
+
+          submitBtn.disabled = true;
+          try {
+            const response = await fetch('/api/tasks/create', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+              body: JSON.stringify({
+                boardId,
+                title,
+                columnId,
+                taskTypeId: typeSelect.value,
+                priority: prioritySelect.value,
+                assigneeId: resolveAssigneeFromFilter().userId
+              })
+            });
+            if (!response.ok) {
+              alert(await extractErrorMessage(response));
+              submitBtn.disabled = false;
+              return;
+            }
+            closeInlineForm();
+            await loadTasks();
+          } catch (err) {
+            console.error('Create task failed', err);
+            submitBtn.disabled = false;
+          }
+        });
+
+        titleInput.focus();
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && activeInlineForm) closeInlineForm();
+      });
+
+      // Delegation: a single listener on the kanban container catches
+      // every "+ Ajouter" click, whichever column was the target.
+      const kanbanContainer = document.querySelector('.kanban-container');
+      kanbanContainer?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.add-task-btn');
+        if (!btn) return;
+        const column = btn.closest('.column[data-column-id]');
+        if (!column) return;
+        openInlineForm(column);
+      });
 
       loadTasks();
     })();
