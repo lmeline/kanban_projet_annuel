@@ -929,6 +929,42 @@
     .ProseMirror p { margin: .3rem 0; }
     .ProseMirror:focus { outline: none; }
 
+    /* Column transitions history */
+    .task-history-section { margin-top: 22px; }
+    .task-history-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .task-history-toggle {
+      border: none; background: transparent; padding: 0;
+      font: inherit; font-size: 11px; color: #666;
+      cursor: pointer; text-decoration: underline;
+    }
+    .task-history-toggle:hover { color: #1a1a1a; }
+    .task-history-list {
+      list-style: none; padding: 0; margin: 0;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .task-history-empty {
+      font-size: 12px; color: #999;
+      padding: 8px 0;
+    }
+    .task-history-item {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: #1a1a1a;
+      padding: 6px 8px;
+      background: #fafafa; border: 1px solid #f0f0f0; border-radius: 6px;
+    }
+    .task-history-col {
+      font-weight: 600; padding: 1px 6px; border-radius: 3px;
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .task-history-arrow { color: #999; font-size: 11px; }
+    .task-history-meta {
+      margin-left: auto; color: #999; font-size: 11px; white-space: nowrap;
+    }
+
     .task-panel-info {
       display: flex; flex-direction: column; gap: 6px;
       font-size: 12px; color: #666; margin-top: 18px;
@@ -2723,6 +2759,16 @@
       </button>
     </div>
 
+    <div class="task-history-section">
+      <div class="task-history-header">
+        <span class="task-panel-section-label" style="margin: 0;">Historique</span>
+        <button type="button" class="task-history-toggle" id="taskHistoryToggle" hidden>Voir tout</button>
+      </div>
+      <ol class="task-history-list" id="taskHistoryList">
+        <li class="task-history-empty">Aucun mouvement.</li>
+      </ol>
+    </div>
+
     <p class="task-panel-section-label" style="margin-top: 22px;">
       Commentaires <span id="taskPanelCommentsCount" style="color:#1a1a1a;font-weight:600;">(0)</span>
     </p>
@@ -2792,6 +2838,11 @@
   const memberSelect = document.getElementById('taskPanelAssignee');
   const commentsCount = document.getElementById('taskPanelCommentsCount');
   const commentsList  = document.getElementById('taskPanelCommentsList');
+  const historyList   = document.getElementById('taskHistoryList');
+  const historyToggle = document.getElementById('taskHistoryToggle');
+  const HISTORY_PREVIEW = 2;
+  let historyExpanded = false;
+  let historyData = [];
   const activityOut   = document.getElementById('taskPanelActivity');
   const modifiedOut   = document.getElementById('taskPanelModified');
   const toolbar     = document.getElementById('editorToolbar');
@@ -3134,6 +3185,89 @@
     <button class="toolbar-btn" type="button" data-action="redo"        title="Refaire">↪</button>
   `;
 
+  function hexWithAlpha(hex, alpha) {
+    const a = Math.round(alpha * 255).toString(16).padStart(2, '0');
+    return hex + a;
+  }
+
+  function renderColumnTransitions(transitions) {
+    historyData = Array.isArray(transitions) ? transitions : [];
+    paintHistory();
+  }
+
+  function paintHistory() {
+    historyList.innerHTML = '';
+    if (historyData.length === 0) {
+      const empty = document.createElement('li');
+      empty.className = 'task-history-empty';
+      empty.textContent = 'Aucun mouvement.';
+      historyList.appendChild(empty);
+      historyToggle.hidden = true;
+      return;
+    }
+
+    const slice = historyExpanded ? historyData : historyData.slice(0, HISTORY_PREVIEW);
+    for (const t of slice) {
+      historyList.appendChild(buildHistoryItem(t));
+    }
+
+    if (historyData.length > HISTORY_PREVIEW) {
+      historyToggle.hidden = false;
+      historyToggle.textContent = historyExpanded
+        ? 'Réduire'
+        : `Voir tout (${historyData.length})`;
+    } else {
+      historyToggle.hidden = true;
+    }
+  }
+
+  function buildHistoryItem(t) {
+    const li = document.createElement('li');
+    li.className = 'task-history-item';
+
+    if (t.fromColumnLabel) {
+      const from = document.createElement('span');
+      from.className = 'task-history-col';
+      const fromColor = t.fromColumnColor || '#999';
+      from.style.background = hexWithAlpha(fromColor, 0.18);
+      from.style.color = fromColor;
+      from.textContent = t.fromColumnLabel;
+      li.appendChild(from);
+
+      const arrow = document.createElement('span');
+      arrow.className = 'task-history-arrow';
+      arrow.textContent = '→';
+      li.appendChild(arrow);
+    } else {
+      const created = document.createElement('span');
+      created.className = 'task-history-arrow';
+      created.textContent = 'Créée dans';
+      li.appendChild(created);
+    }
+
+    const to = document.createElement('span');
+    to.className = 'task-history-col';
+    const toColor = t.toColumnColor || '#999';
+    to.style.background = hexWithAlpha(toColor, 0.18);
+    to.style.color = toColor;
+    to.textContent = t.toColumnLabel || '—';
+    li.appendChild(to);
+
+    const meta = document.createElement('span');
+    meta.className = 'task-history-meta';
+    const actor = t.actorUsername ? `par ${t.actorUsername} · ` : '';
+    meta.textContent = `${actor}${formatRelative(t.movedAt)}`;
+    meta.title = t.movedAt || '';
+    li.appendChild(meta);
+
+    return li;
+  }
+
+  historyToggle.addEventListener('click', () => {
+    historyExpanded = !historyExpanded;
+    paintHistory();
+  });
+
   function bindToolbarToEditor(toolbarEl, instance) {
     function updateState() {
       const states = {
@@ -3350,6 +3484,9 @@
     // Content + comments come from the detail endpoint (lazy)
     editor.commands.setContent('<p><em style="color:#999">Chargement…</em></p>');
     commentsList.innerHTML = '<div class="task-comments-loading">Chargement…</div>';
+    historyExpanded = false;
+    historyData = [];
+    paintHistory();
     editorStatus.textContent = 'Prêt';
     setEditMode(false);
 
@@ -3359,10 +3496,12 @@
 
     fetchTaskDetails(task.id).then(detail => {
       if (!detail || activeTask?.id !== task.id) return; // panel may have been closed/changed
+      console.log('[task-panel] detail received', detail);
       activeTask.description = detail.content || '';
       editor.commands.setContent(activeTask.description || '<p></p>');
       renderComments(detail.comments || []);
       commentsCount.textContent = `(${(detail.comments || []).length})`;
+      renderColumnTransitions(detail.columnTransitions || []);
     }).catch(() => {
       editor.commands.setContent('<p></p>');
       commentsList.innerHTML = '<div class="task-comments-empty">Impossible de charger les détails.</div>';
@@ -3484,10 +3623,32 @@
     if (e.key === 'Escape') { titleInput.value = titleAtOpen; titleInput.blur(); }
   });
 
-  deleteBtn.addEventListener('click', () => {
-    // TODO: brancher sur DELETE /api/tasks/{id} quand l'endpoint existera
+  deleteBtn.addEventListener('click', async () => {
+    if (!activeTask) return;
     if (!confirm('Supprimer cette tâche ?')) return;
-    alert('Endpoint delete task pas encore disponible.');
+
+    deleteBtn.disabled = true;
+    try {
+      const response = await fetch('/api/tasks/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        return;
+      }
+      closePanel();
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Delete task failed', err);
+    } finally {
+      deleteBtn.disabled = false;
+    }
   });
 
   // ── Public API consumed by buildTaskCard ─────────────────
