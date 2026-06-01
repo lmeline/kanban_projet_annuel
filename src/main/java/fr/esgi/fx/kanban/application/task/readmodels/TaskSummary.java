@@ -13,6 +13,7 @@ public record TaskSummary(
         String priority,
         String taskTypeId,
         String columnId,
+        Double position,
         Integer commentsCount,
         String assigneeId,
         String lastActivityAt
