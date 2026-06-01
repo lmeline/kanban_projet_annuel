@@ -1009,17 +1009,23 @@
       cursor: pointer; transition: background .12s;
     }
     .btn-primary:hover { background: #000; }
-    /* Inline edit of an existing comment */
+    /* Inline edit / delete of an existing comment */
     .task-comment { position: relative; }
-    .task-comment-edit-btn {
+    .task-comment-actions {
       position: absolute; top: 6px; right: 8px;
+      display: flex; gap: 2px;
+      opacity: 0; transition: opacity .12s;
+    }
+    .task-comment:hover .task-comment-actions { opacity: 1; }
+    .task-comment-edit-btn,
+    .task-comment-delete-btn {
       border: none; background: transparent;
       color: #999; cursor: pointer;
       font-size: 12px; padding: 2px 4px;
-      opacity: 0; transition: opacity .12s, color .12s;
+      transition: color .12s;
     }
-    .task-comment:hover .task-comment-edit-btn { opacity: 1; }
     .task-comment-edit-btn:hover { color: #1a1a1a; }
+    .task-comment-delete-btn:hover { color: #c0392b; }
 
     /* In edit mode the surrounding comment shell is muted so the editor takes over visually */
     .task-comment.editing {
@@ -1030,7 +1036,7 @@
     }
     .task-comment.editing .task-comment-avatar,
     .task-comment.editing .task-comment-meta,
-    .task-comment.editing .task-comment-edit-btn { display: none; }
+    .task-comment.editing .task-comment-actions { display: none; }
     .task-comment.editing .task-comment-body { flex: 1; }
 
     .comment-edit-zone {
@@ -3085,13 +3091,25 @@
       item.append(avatar, body);
 
       if (c.authorId && c.authorId === connectedUserId) {
+        const actions = document.createElement('div');
+        actions.className = 'task-comment-actions';
+
         const editBtn = document.createElement('button');
         editBtn.type = 'button';
         editBtn.className = 'task-comment-edit-btn';
         editBtn.title = 'Modifier';
         editBtn.textContent = '✎';
         editBtn.addEventListener('click', () => switchCommentToEdit(item, c, content));
-        item.appendChild(editBtn);
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'task-comment-delete-btn';
+        deleteBtn.title = 'Supprimer';
+        deleteBtn.textContent = '✕';
+        deleteBtn.addEventListener('click', () => removeComment(c));
+
+        actions.append(editBtn, deleteBtn);
+        item.appendChild(actions);
       }
 
       commentsList.appendChild(item);
@@ -3261,6 +3279,39 @@
         saveBtn.disabled = false;
       }
     });
+  }
+
+  async function removeComment(comment) {
+    if (!activeTask) return;
+    if (!confirm('Supprimer ce commentaire ?')) return;
+
+    try {
+      const response = await fetch('/api/tasks/remove-comment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({
+          taskId: activeTask.id,
+          commentId: comment.commentId
+        })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        return;
+      }
+      const detail = await fetchTaskDetails(activeTask.id);
+      if (detail && activeTask?.id === detail.taskId) {
+        renderComments(detail.comments || []);
+        commentsCount.textContent = `(${(detail.comments || []).length})`;
+        renderColumnTransitions(detail.columnTransitions || []);
+      }
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Remove comment failed', err);
+    }
   }
 
   async function fetchTaskDetails(taskId) {
