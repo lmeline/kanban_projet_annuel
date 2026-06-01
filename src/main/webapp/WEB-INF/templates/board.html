@@ -3038,6 +3038,7 @@
   let titleAtOpen = '';
   let taskTypeAtOpen = '';
   let priorityAtOpen = '';
+  let assigneeAtOpen = '';
 
   // ── Options from rendered DOM ────────────────────────────
   function readColumns() {
@@ -3665,6 +3666,7 @@
     titleAtOpen           = titleInput.value;
     taskTypeAtOpen        = typeSelect.value;
     priorityAtOpen        = prioSelect.value;
+    assigneeAtOpen        = memberSelect.value;
     commentsCount.textContent = `(${task.commentsCount ?? 0})`;
     activityOut.textContent   = formatRelative(task.lastActivityAt);
     modifiedOut.textContent   = formatRelative(task.lastModifiedAt);
@@ -3771,7 +3773,35 @@
     }
   }
   prioSelect.addEventListener('change', persistPriorityIfChanged);
-  memberSelect.addEventListener('change', () => { if (activeTask) activeTask.assigneeId = memberSelect.value || null; });
+  async function persistAssigneeIfChanged() {
+    if (!activeTask) return;
+    const newAssigneeId = memberSelect.value || '';
+    if (newAssigneeId === assigneeAtOpen) return;
+
+    try {
+      const response = await fetch('/api/tasks/change-assignment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id, assigneeId: newAssigneeId || null })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        memberSelect.value = assigneeAtOpen;
+        return;
+      }
+      assigneeAtOpen = newAssigneeId;
+      activeTask.assigneeId = newAssigneeId || null;
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Change assignment failed', err);
+      memberSelect.value = assigneeAtOpen;
+    }
+  }
+  memberSelect.addEventListener('change', persistAssigneeIfChanged);
   async function persistTitleIfChanged() {
     if (!activeTask) return;
     const newTitle = titleInput.value.trim();
