@@ -5,6 +5,7 @@ import fr.esgi.fx.kanban.application.board.commands.*;
 import fr.esgi.fx.kanban.application.board.queries.RetrieveBoardQueryHandler;
 import fr.esgi.fx.kanban.application.board.queries.RetrieveUserBoardsQueryHandler;
 import fr.esgi.fx.kanban.application.task.commands.CreateTaskCommandHandler;
+import fr.esgi.fx.kanban.application.task.commands.RenameTaskCommandHandler;
 import fr.esgi.fx.kanban.application.task.queries.RetrieveBoardTasksQueryHandler;
 import fr.esgi.fx.kanban.application.task.queries.RetrieveTaskQueryHandler;
 import fr.esgi.fx.kanban.application.user.commands.UserChangePasswordCommandHandler;
@@ -97,6 +98,7 @@ public class AppContext implements ServletContextListener {
             addToContext(sce, List.of(
                     // Commands
                     new CreateTaskCommandHandler(taskWriteRepository, boardWriteRepository, boardWriteRepository),
+                    new RenameTaskCommandHandler(taskWriteRepository, boardWriteRepository),
                     // Queries
                     new RetrieveBoardTasksQueryHandler(taskQueryRepository),
                     new RetrieveTaskQueryHandler(taskQueryRepository)
