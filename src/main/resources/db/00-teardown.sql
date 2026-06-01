@@ -11,6 +11,7 @@ DROP VIEW IF EXISTS board_details;
 
 DROP TABLE IF EXISTS attachments;
 DROP TABLE IF EXISTS comments;
+DROP TABLE IF EXISTS task_column_transitions;
 DROP TABLE IF EXISTS tasks;
 DROP TABLE IF EXISTS boards_members;
 DROP TABLE IF EXISTS columns;

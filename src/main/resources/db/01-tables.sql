@@ -67,22 +67,33 @@ CREATE TABLE boards_members (
 CREATE TABLE tasks (
     id UUID PRIMARY KEY,
     title VARCHAR(50) NOT NULL,
-    content TEXT NOT NULL,
+    content TEXT,
     `priority` ENUM('LOW', 'MEDIUM', 'HIGH'),
-    position INTEGER NOT NULL,
+    position DOUBLE NOT NULL,
     board_id UUID NOT NULL,
     task_type_id UUID NOT NULL,
     column_id UUID NOT NULL,
     assignee_id UUID,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    last_modified_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    last_activity_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     UNIQUE(title, board_id),
     FOREIGN KEY (board_id) REFERENCES boards(id) ON DELETE RESTRICT,
     FOREIGN KEY (column_id) REFERENCES `columns`(id) ON DELETE RESTRICT,
     FOREIGN KEY (task_type_id) REFERENCES task_types(id) ON DELETE RESTRICT,
     FOREIGN KEY (assignee_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+CREATE TABLE task_column_transitions (
+    id UUID PRIMARY KEY,
+    task_id UUID NOT NULL,
+    from_column_id UUID,
+    to_column_id UUID NOT NULL,
+    actor_id UUID,
+    moved_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE,
+    FOREIGN KEY (from_column_id) REFERENCES `columns`(id) ON DELETE SET NULL,
+    FOREIGN KEY (to_column_id) REFERENCES `columns`(id) ON DELETE SET NULL,
+    FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL
 );
 
 CREATE TABLE comments (
@@ -91,7 +102,7 @@ CREATE TABLE comments (
     author_id UUID,
     task_id UUID,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    last_modified_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL,
     FOREIGN KEY (task_id) REFERENCES tasks(id)
 );
@@ -99,11 +110,10 @@ CREATE TABLE comments (
 CREATE TABLE attachments (
     id UUID PRIMARY KEY,
     filepath TEXT NOT NULL,
+    file_name VARCHAR(255) NOT NULL,
     uploaded_by_id UUID,
-    related_task_id UUID,
-    related_comment_id UUID,
+    related_task_id UUID NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (uploaded_by_id) REFERENCES users(id) ON DELETE SET NULL,
-    FOREIGN KEY (related_task_id) REFERENCES tasks(id) ON DELETE CASCADE,
-    FOREIGN KEY (related_comment_id) REFERENCES comments(id) ON DELETE CASCADE
+    FOREIGN KEY (related_task_id) REFERENCES tasks(id) ON DELETE CASCADE
 );

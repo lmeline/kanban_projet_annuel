@@ -77,8 +77,11 @@ CREATE VIEW list_tasks AS (
       t.title,
       t.priority,
       t.position,
-      t.last_activity_at,
-      t.last_modified_at,
+      GREATEST(
+          COALESCE((SELECT MAX(h.moved_at) FROM task_column_transitions h WHERE h.task_id = t.id), t.created_at),
+          COALESCE((SELECT MAX(c.created_at) FROM comments c WHERE c.task_id = t.id),            t.created_at),
+          t.created_at
+      ) AS last_activity_at,
       t.board_id,
       t.task_type_id,
       t.column_id,
@@ -99,13 +102,22 @@ SELECT
     t.priority,
     t.board_id,
     t.position,
-    t.last_activity_at,
-    t.last_modified_at,
     t.column_id,
     t.assignee_id,
     t.task_type_id,
+    GREATEST(
+        t.updated_at,
+        COALESCE((SELECT MAX(at.created_at) FROM attachments at WHERE at.related_task_id = t.id), t.updated_at)
+    ) AS last_modified_at,
     (
-        SELECT JSON_ARRAYAGG(tat.filepath)
+        SELECT JSON_ARRAYAGG(
+                       JSON_OBJECT(
+                           KEY 'id'           VALUE tat.id,
+                           KEY 'filepath'     VALUE tat.filepath,
+                           KEY 'fileName'     VALUE tat.file_name,
+                           KEY 'uploadedById' VALUE tat.uploaded_by_id
+            )
+               )
         FROM attachments tat
         WHERE tat.related_task_id = t.id
     ) as attachments,
@@ -118,13 +130,34 @@ SELECT
                            KEY 'authorId'       VALUE ca.id,
                            KEY 'authorUsername' VALUE ca.username,
                            KEY 'authorEmail'    VALUE ca.email,
-                           KEY 'lastModifiedAt' VALUE cm.last_modified_at
+                           KEY 'lastModifiedAt' VALUE cm.updated_at
             )
                )
         FROM comments cm
                  JOIN users ca ON cm.author_id = ca.id
         WHERE cm.task_id = t.id
-    ) as comments
+    ) as comments,
+    (
+        SELECT JSON_ARRAYAGG(
+                       JSON_OBJECT(
+                           KEY 'id'              VALUE h.id,
+                           KEY 'fromColumnId'    VALUE h.from_column_id,
+                           KEY 'fromColumnLabel' VALUE fc.label,
+                           KEY 'fromColumnColor' VALUE fc.color,
+                           KEY 'toColumnId'      VALUE h.to_column_id,
+                           KEY 'toColumnLabel'   VALUE tc.label,
+                           KEY 'toColumnColor'   VALUE tc.color,
+                           KEY 'actorId'         VALUE h.actor_id,
+                           KEY 'actorUsername'   VALUE ua.username,
+                           KEY 'movedAt'         VALUE h.moved_at
+            ) ORDER BY h.moved_at DESC
+               )
+        FROM task_column_transitions h
+                 LEFT JOIN `columns` fc ON h.from_column_id = fc.id
+                 LEFT JOIN `columns` tc ON h.to_column_id = tc.id
+                 LEFT JOIN users ua ON h.actor_id = ua.id
+        WHERE h.task_id = t.id
+    ) as column_transitions
 FROM tasks t;
 
 CREATE VIEW v_board_aggregate AS
@@ -160,14 +193,14 @@ SELECT
     t.column_id,
     t.task_type_id,
     t.priority,
-    t.last_modified_at,
-    t.last_activity_at,
     (
         SELECT JSON_ARRAYAGG(
                        JSON_OBJECT(
-                           KEY 'id' VALUE ta.id,
-                           KEY 'file_path' VALUE ta.filepath,
-                           KEY 'created_at' VALUE ta.created_at
+                           KEY 'id'             VALUE ta.id,
+                           KEY 'file_path'      VALUE ta.filepath,
+                           KEY 'file_name'      VALUE ta.file_name,
+                           KEY 'uploaded_by_id' VALUE ta.uploaded_by_id,
+                           KEY 'created_at'     VALUE ta.created_at
             )
                )
         FROM attachments ta
@@ -176,21 +209,10 @@ SELECT
     (
         SELECT JSON_ARRAYAGG(
                        JSON_OBJECT(
-                           KEY 'id' VALUE c.id,
-                           KEY 'content' VALUE c.content,
-                           KEY 'author_id' VALUE c.author_id,
-                           KEY 'last_modified_at' VALUE c.last_modified_at,
-                           KEY 'attachments' VALUE (
-                    SELECT JSON_ARRAYAGG(
-                        JSON_OBJECT(
-                            KEY 'id' VALUE ca.id,
-                            KEY 'file_path' VALUE ca.filepath,
-                            KEY 'created_at' VALUE ca.created_at
-                        )
-                    )
-                    FROM attachments ca
-                    WHERE ca.related_comment_id = c.id
-                )
+                           KEY 'id'               VALUE c.id,
+                           KEY 'content'          VALUE c.content,
+                           KEY 'author_id'        VALUE c.author_id,
+                           KEY 'last_modified_at' VALUE c.updated_at
             )
                )
         FROM comments c
