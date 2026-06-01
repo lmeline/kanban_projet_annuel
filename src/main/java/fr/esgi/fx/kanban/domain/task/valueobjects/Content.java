@@ -10,8 +10,11 @@ import fr.esgi.fx.kanban.domain.task.exceptions.ContentException;
  */
 public record Content(String value) {
 
+    private static final int LIMIT = 50_000;
+
     public Content {
         if (value == null || value.isBlank()) throw new ContentException.Empty();
+        if (value.length() > LIMIT) throw new ContentException.TooLong(LIMIT);
     }
 
     public static Content fromString(String value) { return new Content(value); }
