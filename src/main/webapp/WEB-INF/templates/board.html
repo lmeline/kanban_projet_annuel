@@ -2705,6 +2705,7 @@
   const csrfTokenForApi = document.querySelector('meta[name="csrf-token"]')?.content || '';
   let titleAtOpen = '';
   let taskTypeAtOpen = '';
+  let priorityAtOpen = '';
 
   // ── Options from rendered DOM ────────────────────────────
   function readColumns() {
@@ -2913,6 +2914,7 @@
     titleInput.value      = task.title || '';
     titleAtOpen           = titleInput.value;
     taskTypeAtOpen        = typeSelect.value;
+    priorityAtOpen        = prioSelect.value;
     commentsCount.textContent = `(${task.commentsCount ?? 0})`;
     activityOut.textContent   = formatRelative(task.lastActivityAt);
     modifiedOut.textContent   = formatRelative(task.lastModifiedAt);
@@ -2985,7 +2987,35 @@
     }
   }
   typeSelect.addEventListener('change', persistTaskTypeIfChanged);
-  prioSelect.addEventListener('change',   () => { if (activeTask) activeTask.priority   = prioSelect.value; });
+  async function persistPriorityIfChanged() {
+    if (!activeTask) return;
+    const newPriority = prioSelect.value;
+    if (newPriority === priorityAtOpen) return;
+
+    try {
+      const response = await fetch('/api/tasks/change-priority', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id, priority: newPriority })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        prioSelect.value = priorityAtOpen;
+        return;
+      }
+      priorityAtOpen = newPriority;
+      activeTask.priority = newPriority;
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Change priority failed', err);
+      prioSelect.value = priorityAtOpen;
+    }
+  }
+  prioSelect.addEventListener('change', persistPriorityIfChanged);
   memberSelect.addEventListener('change', () => { if (activeTask) activeTask.assigneeId = memberSelect.value || null; });
   async function persistTitleIfChanged() {
     if (!activeTask) return;
