@@ -2676,6 +2676,9 @@
   import { marked } from 'https://cdn.jsdelivr.net/npm/marked@12/+esm';
   import CodeBlockLowlight from 'https://esm.sh/@tiptap/extension-code-block-lowlight@2.4.0?bundle';
   import { createLowlight, common } from 'https://esm.sh/lowlight@3?bundle';
+  import TurndownService from 'https://cdn.jsdelivr.net/npm/turndown@7/+esm';
+
+  const turndown = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced' });
 
   const lowlight = createLowlight(common);
 
@@ -2814,10 +2817,38 @@
     editorStatus.textContent = 'Prêt';
     setEditMode(false);
   });
-  saveBtn.addEventListener('click', () => {
-    if (activeTask) activeTask.description = editor.getHTML();
-    editorStatus.textContent = 'Sauvegardé ✓ (local — pas encore d\'API)';
-    setEditMode(false);
+  saveBtn.addEventListener('click', async () => {
+    if (!activeTask) return;
+    const markdown = turndown.turndown(editor.getHTML()).trim();
+    const payloadContent = markdown.length === 0 ? null : markdown;
+
+    saveBtn.disabled = true;
+    editorStatus.textContent = 'Sauvegarde…';
+    try {
+      const response = await fetch('/api/tasks/edit-content', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id, content: payloadContent })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        editorStatus.textContent = 'Non sauvegardé';
+        return;
+      }
+      activeTask.description = markdown;
+      editorStatus.textContent = 'Sauvegardé ✓';
+      setEditMode(false);
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Edit content failed', err);
+      editorStatus.textContent = 'Erreur réseau';
+    } finally {
+      saveBtn.disabled = false;
+    }
   });
 
   // ── Panel open / close ───────────────────────────────────
