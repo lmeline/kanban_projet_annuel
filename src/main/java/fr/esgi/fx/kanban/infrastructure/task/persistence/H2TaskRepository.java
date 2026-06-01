@@ -108,7 +108,6 @@ public final class H2TaskRepository extends H2Repository implements TaskReposito
             } else if (afterPos == null && beforePos != null) {
                 afterPos = findSuccessor(columnId, beforePos);
             } else if (beforePos == null) {
-                // both null: filtered view is empty / column is empty → append at the end
                 beforePos = findLast(columnId);
             }
 

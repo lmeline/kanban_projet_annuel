@@ -4,6 +4,7 @@ package fr.esgi.fx.kanban.configuration;
 import fr.esgi.fx.kanban.application.board.commands.*;
 import fr.esgi.fx.kanban.application.board.queries.RetrieveBoardQueryHandler;
 import fr.esgi.fx.kanban.application.board.queries.RetrieveUserBoardsQueryHandler;
+import fr.esgi.fx.kanban.application.task.commands.CreateTaskCommandHandler;
 import fr.esgi.fx.kanban.application.task.queries.RetrieveBoardTasksQueryHandler;
 import fr.esgi.fx.kanban.application.task.queries.RetrieveTaskQueryHandler;
 import fr.esgi.fx.kanban.application.user.commands.UserChangePasswordCommandHandler;
@@ -22,6 +23,7 @@ import fr.esgi.fx.kanban.infrastructure.board.persistence.H2BoardRepository;
 import fr.esgi.fx.kanban.infrastructure.shared.config.H2DatabaseConfig;
 import fr.esgi.fx.kanban.infrastructure.shared.config.JdbcTemplate;
 import fr.esgi.fx.kanban.infrastructure.task.persistence.H2TaskQueryRepository;
+import fr.esgi.fx.kanban.infrastructure.task.persistence.H2TaskRepository;
 import fr.esgi.fx.kanban.infrastructure.user.adapters.BcryptPasswordHasher;
 import fr.esgi.fx.kanban.infrastructure.user.persistence.H2UserRepository;
 import fr.esgi.fx.kanban.infrastructure.user.persistence.H2UserQueryRepository;
@@ -46,6 +48,7 @@ public class AppContext implements ServletContextListener {
             System.out.println("✅ User Repos OK");
 
             H2TaskQueryRepository taskQueryRepository = new H2TaskQueryRepository(jdbcTemplate);
+            H2TaskRepository taskWriteRepository = new H2TaskRepository(jdbcTemplate);
             System.out.println("✅ Task Repos OK");
 
             H2BoardQueryRepository boardQueryRepository = new H2BoardQueryRepository(jdbcTemplate);
@@ -92,6 +95,8 @@ public class AppContext implements ServletContextListener {
             System.out.println("✅ Board Context OK");
 
             addToContext(sce, List.of(
+                    // Commands
+                    new CreateTaskCommandHandler(taskWriteRepository, boardWriteRepository, boardWriteRepository),
                     // Queries
                     new RetrieveBoardTasksQueryHandler(taskQueryRepository),
                     new RetrieveTaskQueryHandler(taskQueryRepository)
