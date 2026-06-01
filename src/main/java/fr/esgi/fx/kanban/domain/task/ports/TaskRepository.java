@@ -46,6 +46,14 @@ public interface TaskRepository {
     void save(Task task) throws TaskException.RepositoryFailure;
 
     /**
+     * Removes a Task aggregate from persistence. The cascade on the underlying
+     * foreign keys deletes the related comments, attachments and column transitions.
+     *
+     * @param taskId the task identity.
+     */
+    void delete(TaskId taskId) throws TaskException.RepositoryFailure;
+
+    /**
      * Computes a fractional {@link Position} strictly between two tasks of a given
      * column. Either bound may be {@code null} to represent "no neighbour on that side"
      * (the front asked to drop at the top, at the bottom, or in an empty filtered view).

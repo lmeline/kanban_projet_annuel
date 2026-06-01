@@ -8,8 +8,10 @@ import fr.esgi.fx.kanban.application.task.commands.AddCommentCommandHandler;
 import fr.esgi.fx.kanban.application.task.commands.ChangePriorityCommandHandler;
 import fr.esgi.fx.kanban.application.task.commands.ChangeTaskTypeCommandHandler;
 import fr.esgi.fx.kanban.application.task.commands.CreateTaskCommandHandler;
+import fr.esgi.fx.kanban.application.task.commands.DeleteTaskCommandHandler;
 import fr.esgi.fx.kanban.application.task.commands.EditCommentCommandHandler;
 import fr.esgi.fx.kanban.application.task.commands.EditContentCommandHandler;
+import fr.esgi.fx.kanban.application.task.commands.MoveTaskCommandHandler;
 import fr.esgi.fx.kanban.application.task.commands.RemoveCommentCommandHandler;
 import fr.esgi.fx.kanban.application.task.commands.RenameTaskCommandHandler;
 import fr.esgi.fx.kanban.application.task.queries.RetrieveBoardTasksQueryHandler;
@@ -29,6 +31,7 @@ import fr.esgi.fx.kanban.infrastructure.board.persistence.H2BoardQueryRepository
 import fr.esgi.fx.kanban.infrastructure.board.persistence.H2BoardRepository;
 import fr.esgi.fx.kanban.infrastructure.shared.config.H2DatabaseConfig;
 import fr.esgi.fx.kanban.infrastructure.shared.config.JdbcTemplate;
+import fr.esgi.fx.kanban.infrastructure.task.persistence.H2TaskMovementRecorder;
 import fr.esgi.fx.kanban.infrastructure.task.persistence.H2TaskQueryRepository;
 import fr.esgi.fx.kanban.infrastructure.task.persistence.H2TaskRepository;
 import fr.esgi.fx.kanban.infrastructure.user.adapters.BcryptPasswordHasher;
@@ -56,6 +59,7 @@ public class AppContext implements ServletContextListener {
 
             H2TaskQueryRepository taskQueryRepository = new H2TaskQueryRepository(jdbcTemplate);
             H2TaskRepository taskWriteRepository = new H2TaskRepository(jdbcTemplate);
+            H2TaskMovementRecorder taskMovementRecorder = new H2TaskMovementRecorder(jdbcTemplate);
             System.out.println("✅ Task Repos OK");
 
             H2BoardQueryRepository boardQueryRepository = new H2BoardQueryRepository(jdbcTemplate);
@@ -111,6 +115,8 @@ public class AppContext implements ServletContextListener {
                     new AddCommentCommandHandler(taskWriteRepository),
                     new EditCommentCommandHandler(taskWriteRepository),
                     new RemoveCommentCommandHandler(taskWriteRepository),
+                    new DeleteTaskCommandHandler(taskWriteRepository, boardWriteRepository),
+                    new MoveTaskCommandHandler(taskWriteRepository, boardWriteRepository, boardWriteRepository, taskMovementRecorder),
                     // Queries
                     new RetrieveBoardTasksQueryHandler(taskQueryRepository),
                     new RetrieveTaskQueryHandler(taskQueryRepository)
