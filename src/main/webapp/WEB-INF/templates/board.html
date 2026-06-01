@@ -641,6 +641,7 @@
       transition: all .2s;
     }
     .task-card:hover { border-color: #ccc; box-shadow: 0 4px 10px rgba(0,0,0,0.06); transform: translateY(-1px); }
+    .task-card-ghost { opacity: .4; border-color: #1a1a1a; }
 
     .task-type-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; display: inline-block; padding: 2px 6px; border-radius: 4px; }
     .task-title { font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 10px; line-height: 1.4; }
@@ -1093,6 +1094,41 @@
       float: left; pointer-events: none; height: 0;
     }
 
+    /* ====== Color picker (replaces native <input type="color">) ====== */
+    .color-picker { position: relative; display: inline-flex; vertical-align: middle; }
+    .color-picker > input[type="color"] { display: none; }
+    .color-picker-swatch {
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px #ddd;
+      cursor: pointer; padding: 0;
+      background: transparent;
+      transition: box-shadow .12s;
+    }
+    .color-picker-swatch:hover { box-shadow: 0 0 0 1px #1a1a1a; }
+
+    .color-picker-popover {
+      position: absolute;
+      top: calc(100% + 6px); left: 0;
+      display: none;
+      grid-template-columns: repeat(5, 22px);
+      gap: 6px;
+      padding: 8px;
+      background: #fff;
+      border: 1px solid #e0e0e0; border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(0,0,0,.1);
+      z-index: 200;
+    }
+    .color-picker-popover.open { display: grid; }
+    .color-picker-option {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer; padding: 0;
+      transition: transform .1s;
+    }
+    .color-picker-option:hover { transform: scale(1.12); }
+    .color-picker-option.selected { border-color: #1a1a1a; }
+
     /* ====== New Task inline form (in-column) ====== */
     .new-task-inline {
       display: flex; flex-direction: column; gap: 6px;
@@ -1454,6 +1490,78 @@
 </template>
 
 <script th:inline="javascript">
+  // ── Color picker: replaces native <input type="color"> with a 20-swatch palette ──
+  const COLOR_PALETTE = [
+    '#EF4444', '#F97316', '#F59E0B', '#EAB308', '#84CC16',
+    '#22C55E', '#10B981', '#14B8A6', '#06B6D4', '#0EA5E9',
+    '#3B82F6', '#6366F1', '#8B5CF6', '#A855F7', '#D946EF',
+    '#EC4899', '#92400E', '#6B7280', '#1F2937', '#9CA3AF'
+  ];
+
+  function initColorPicker(input) {
+    if (input.dataset.pickerized === '1') return;
+    input.dataset.pickerized = '1';
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'color-picker';
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+
+    const initial = (input.value || '#9CA3AF').toLowerCase();
+
+    const swatch = document.createElement('button');
+    swatch.type = 'button';
+    swatch.className = 'color-picker-swatch';
+    // Re-apply the input's original classes so existing sizing rules (e.g. width/height/border-radius) still match.
+    input.className.split(/\s+/).filter(c => c).forEach(c => swatch.classList.add(c));
+    swatch.style.background = initial;
+    wrapper.appendChild(swatch);
+
+    const popover = document.createElement('div');
+    popover.className = 'color-picker-popover';
+    for (const color of COLOR_PALETTE) {
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.className = 'color-picker-option';
+      option.dataset.color = color;
+      option.style.background = color;
+      if (color.toLowerCase() === initial) option.classList.add('selected');
+      popover.appendChild(option);
+    }
+    wrapper.appendChild(popover);
+
+    swatch.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.color-picker-popover.open').forEach(p => {
+        if (p !== popover) p.classList.remove('open');
+      });
+      popover.classList.toggle('open');
+    });
+
+    popover.addEventListener('click', (e) => {
+      const opt = e.target.closest('.color-picker-option');
+      if (!opt) return;
+      const color = opt.dataset.color;
+      input.value = color;
+      swatch.style.background = color;
+      popover.querySelectorAll('.selected').forEach(s => s.classList.remove('selected'));
+      opt.classList.add('selected');
+      popover.classList.remove('open');
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
+
+  window.initColorPicker = initColorPicker;
+
+  // Close any open picker on outside click.
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.color-picker-popover.open').forEach(p => p.classList.remove('open'));
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('input[type="color"]').forEach(initColorPicker);
+  });
+
   document.addEventListener('DOMContentLoaded', () => {
     const boardId = document.querySelector('.board-header')?.dataset.boardId;
     const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
@@ -1624,6 +1732,7 @@
       chip.querySelector('.type-label').textContent = label;
       chip.querySelector('.input-edit-type-color').value = color;
       chip.querySelector('.input-edit-type-label').value = label;
+      chip.querySelectorAll('input[type="color"]').forEach(window.initColorPicker);
       wireUpTypeChip(chip);
       wireUpFilterToggle(chip);
       return chip;
@@ -1809,6 +1918,7 @@
 
         const newCol = buildColumnDom(body.columnId, label, color);
         kanbanContainer.appendChild(newCol);
+        newCol.querySelectorAll('input[type="color"]').forEach(window.initColorPicker);
         wireUpColumnInlineEdit(newCol);
         closePopover();
       });
@@ -2477,7 +2587,9 @@
         }
 
         document.querySelectorAll('.column[data-column-id]').forEach(col => {
-          const list = byColumn.get(col.dataset.columnId) || [];
+          const list = (byColumn.get(col.dataset.columnId) || [])
+              .slice()
+              .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
           const body = col.querySelector('.column-body');
           body.innerHTML = '';
           if (list.length === 0) {
@@ -2697,6 +2809,68 @@
       // Exposed so the task panel module can refresh the grid after a mutation
       // (rename, type change, etc.) without diverging from the source of truth.
       window.refreshBoardTasks = loadTasks;
+
+      // ── Drag-and-drop tasks across / inside columns ────────
+      function previousTaskCard(el) {
+        let p = el.previousElementSibling;
+        while (p && !p.classList.contains('task-card')) p = p.previousElementSibling;
+        return p;
+      }
+      function nextTaskCard(el) {
+        let n = el.nextElementSibling;
+        while (n && !n.classList.contains('task-card')) n = n.nextElementSibling;
+        return n;
+      }
+
+      async function persistMove(event) {
+        const card = event.item;
+        if (!card?.dataset?.taskId) return;
+
+        const newColumn = event.to.closest('.column[data-column-id]');
+        if (!newColumn) return;
+
+        // Same column + same position → no-op
+        if (event.from === event.to && event.oldIndex === event.newIndex) return;
+
+        const beforeEl = previousTaskCard(card);
+        const afterEl  = nextTaskCard(card);
+
+        const payload = {
+          taskId:       card.dataset.taskId,
+          columnId:     newColumn.dataset.columnId,
+          beforeTaskId: beforeEl?.dataset.taskId || null,
+          afterTaskId:  afterEl?.dataset.taskId  || null,
+        };
+
+        try {
+          const response = await fetch('/api/tasks/move', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) {
+            alert(await extractErrorMessage(response));
+          }
+        } catch (err) {
+          console.error('Move task failed', err);
+        } finally {
+          // Always reload from the source of truth so the UI matches the back.
+          await loadTasks();
+        }
+      }
+
+      if (window.Sortable) {
+        document.querySelectorAll('.column-body').forEach(body => {
+          window.Sortable.create(body, {
+            group: 'kanban-tasks',
+            animation: 150,
+            filter: '.empty-state',
+            preventOnFilter: false,
+            ghostClass: 'task-card-ghost',
+            onEnd: persistMove,
+          });
+        });
+      }
 
       loadTasks();
     })();
@@ -3225,13 +3399,20 @@
     const li = document.createElement('li');
     li.className = 'task-history-item';
 
-    if (t.fromColumnLabel) {
+    // Source side. "fromColumnId" present + null label means the column was removed.
+    if (t.fromColumnId) {
       const from = document.createElement('span');
       from.className = 'task-history-col';
-      const fromColor = t.fromColumnColor || '#999';
-      from.style.background = hexWithAlpha(fromColor, 0.18);
-      from.style.color = fromColor;
-      from.textContent = t.fromColumnLabel;
+      if (t.fromColumnLabel) {
+        const fromColor = t.fromColumnColor || '#999';
+        from.style.background = hexWithAlpha(fromColor, 0.18);
+        from.style.color = fromColor;
+        from.textContent = t.fromColumnLabel;
+      } else {
+        from.style.background = '#eee';
+        from.style.color = '#999';
+        from.textContent = 'supprimée';
+      }
       li.appendChild(from);
 
       const arrow = document.createElement('span');
@@ -3245,12 +3426,19 @@
       li.appendChild(created);
     }
 
+    // Target side. If the column was removed (label null), show a muted "supprimée" badge.
     const to = document.createElement('span');
     to.className = 'task-history-col';
-    const toColor = t.toColumnColor || '#999';
-    to.style.background = hexWithAlpha(toColor, 0.18);
-    to.style.color = toColor;
-    to.textContent = t.toColumnLabel || '—';
+    if (t.toColumnLabel) {
+      const toColor = t.toColumnColor || '#999';
+      to.style.background = hexWithAlpha(toColor, 0.18);
+      to.style.color = toColor;
+      to.textContent = t.toColumnLabel;
+    } else {
+      to.style.background = '#eee';
+      to.style.color = '#999';
+      to.textContent = 'supprimée';
+    }
     li.appendChild(to);
 
     const meta = document.createElement('span');
