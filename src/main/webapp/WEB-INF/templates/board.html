@@ -986,6 +986,18 @@
       cursor: pointer; transition: background .12s;
     }
     .btn-primary:hover { background: #000; }
+    /* Comment editor reuses the description editor styles; collapsed by default, expands on focus. */
+    #comment-editor-zone { padding: 8px 12px; min-height: 36px; font-size: 13px; color: #1a1a1a; line-height: 1.55; cursor: text; }
+    #comment-editor-zone:focus { outline: none; }
+    #commentEditorWrapper.editing #comment-editor-zone { min-height: 96px; }
+
+    /* TipTap Placeholder extension renders an empty <p> with this class; we paint our placeholder over it. */
+    #comment-editor-zone .is-editor-empty:first-child::before {
+      content: attr(data-placeholder);
+      color: #aaa;
+      float: left; pointer-events: none; height: 0;
+    }
+
     /* ====== New Task inline form (in-column) ====== */
     .new-task-inline {
       display: flex; flex-direction: column; gap: 6px;
@@ -2659,6 +2671,36 @@
       <div class="task-comments-empty">Aucun commentaire.</div>
     </div>
 
+    <div class="editor-outer" style="margin-top: 14px;">
+      <div class="editor-wrapper" id="commentEditorWrapper">
+        <div class="editor-toolbar" id="commentEditorToolbar">
+          <button class="toolbar-btn" type="button" data-action="bold"        title="Gras"><b>B</b></button>
+          <button class="toolbar-btn" type="button" data-action="italic"      title="Italique"><i>I</i></button>
+          <button class="toolbar-btn" type="button" data-action="strike"      title="Barré"><s>S</s></button>
+          <div class="toolbar-divider"></div>
+          <button class="toolbar-btn" type="button" data-action="h1"          title="Titre 1">H1</button>
+          <button class="toolbar-btn" type="button" data-action="h2"          title="Titre 2">H2</button>
+          <div class="toolbar-divider"></div>
+          <button class="toolbar-btn" type="button" data-action="bulletList"  title="Liste à puces">≡</button>
+          <button class="toolbar-btn" type="button" data-action="orderedList" title="Liste ordonnée">≔</button>
+          <div class="toolbar-divider"></div>
+          <button class="toolbar-btn" type="button" data-action="blockquote"  title="Citation">"</button>
+          <button class="toolbar-btn" type="button" data-action="code"        title="Code inline">&lt;/&gt;</button>
+          <div class="toolbar-divider"></div>
+          <button class="toolbar-btn" type="button" data-action="undo"        title="Annuler">↩</button>
+          <button class="toolbar-btn" type="button" data-action="redo"        title="Refaire">↪</button>
+        </div>
+        <div id="comment-editor-zone"></div>
+        <div class="editor-actions" id="commentEditorActions">
+          <span id="commentEditorStatus" style="font-size:11px;color:#999;">Écrire un commentaire…</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-ghost"   id="commentEditorCancel" type="button">Effacer</button>
+            <button class="btn-primary" id="commentEditorSubmit" type="button">Commenter</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="task-panel-info">
       <div class="row"><span class="label">Dernière activité</span><span id="taskPanelActivity">—</span></div>
       <div class="row"><span class="label">Dernière modification</span><span id="taskPanelModified">—</span></div>
@@ -2671,11 +2713,12 @@
 </aside>
 
 <script type="module">
-  import { Editor } from 'https://esm.sh/@tiptap/core@2.4.0';
-  import StarterKit from 'https://esm.sh/@tiptap/starter-kit@2.4.0';
-  import { marked } from 'https://cdn.jsdelivr.net/npm/marked@12/+esm';
+  import { Editor } from 'https://esm.sh/@tiptap/core@2.4.0?bundle';
+  import StarterKit from 'https://esm.sh/@tiptap/starter-kit@2.4.0?bundle';
+  import Placeholder from 'https://esm.sh/@tiptap/extension-placeholder@2.4.0?bundle';
   import CodeBlockLowlight from 'https://esm.sh/@tiptap/extension-code-block-lowlight@2.4.0?bundle';
   import { createLowlight, common } from 'https://esm.sh/lowlight@3?bundle';
+  import { marked } from 'https://cdn.jsdelivr.net/npm/marked@12/+esm';
   import TurndownService from 'https://cdn.jsdelivr.net/npm/turndown@7/+esm';
 
   const turndown = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced' });
@@ -2704,6 +2747,11 @@
   const editorStatus = document.getElementById('editorStatus');
   const cancelBtn   = document.getElementById('editorCancel');
   const saveBtn     = document.getElementById('editorSave');
+  const commentEditorZone    = document.getElementById('comment-editor-zone');
+  const commentEditorToolbar = document.getElementById('commentEditorToolbar');
+  const commentEditorStatus  = document.getElementById('commentEditorStatus');
+  const commentEditorCancel  = document.getElementById('commentEditorCancel');
+  const commentEditorSubmit  = document.getElementById('commentEditorSubmit');
   const deleteBtn   = document.getElementById('taskPanelDelete');
   const csrfTokenForApi = document.querySelector('meta[name="csrf-token"]')?.content || '';
   let titleAtOpen = '';
@@ -2760,6 +2808,78 @@
     editable: false,
     onUpdate() { editorStatus.textContent = 'Non sauvegardé'; updateToolbarState(); },
     onSelectionUpdate: updateToolbarState,
+  });
+
+  // ── Comment editor (same UI as description editor) ───────
+  function updateCommentToolbarState() {
+    const states = {
+      bold:        commentEditor.isActive('bold'),
+      italic:      commentEditor.isActive('italic'),
+      strike:      commentEditor.isActive('strike'),
+      h1:          commentEditor.isActive('heading', { level: 1 }),
+      h2:          commentEditor.isActive('heading', { level: 2 }),
+      bulletList:  commentEditor.isActive('bulletList'),
+      orderedList: commentEditor.isActive('orderedList'),
+      blockquote:  commentEditor.isActive('blockquote'),
+      code:        commentEditor.isActive('code'),
+    };
+    commentEditorToolbar.querySelectorAll('[data-action]').forEach(btn => {
+      btn.classList.toggle('is-active', !!states[btn.dataset.action]);
+    });
+  }
+
+  const commentEditorWrapper = document.getElementById('commentEditorWrapper');
+
+  function expandCommentEditor() {
+    commentEditorWrapper.classList.add('editing');
+    commentEditorToolbar.classList.add('visible');
+    document.getElementById('commentEditorActions').classList.add('visible');
+  }
+  function collapseCommentEditor() {
+    commentEditorWrapper.classList.remove('editing');
+    commentEditorToolbar.classList.remove('visible');
+    document.getElementById('commentEditorActions').classList.remove('visible');
+  }
+
+  const commentEditor = new Editor({
+    element: commentEditorZone,
+    extensions: [
+      StarterKit.configure({ codeBlock: false }),
+      Placeholder.configure({ placeholder: 'Écrire un commentaire…' }),
+    ],
+    content: '<p></p>',
+    editable: true,
+    onFocus() {
+      expandCommentEditor();
+    },
+    onUpdate() {
+      const empty = commentEditor.isEmpty;
+      commentEditorSubmit.disabled = empty;
+      commentEditorStatus.textContent = empty ? '' : 'Brouillon';
+      updateCommentToolbarState();
+    },
+    onSelectionUpdate: updateCommentToolbarState,
+  });
+  commentEditorSubmit.disabled = true;
+
+  commentEditorToolbar.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const chain = commentEditor.chain().focus();
+    const map = {
+      bold:        () => chain.toggleBold().run(),
+      italic:      () => chain.toggleItalic().run(),
+      strike:      () => chain.toggleStrike().run(),
+      h1:          () => chain.toggleHeading({ level: 1 }).run(),
+      h2:          () => chain.toggleHeading({ level: 2 }).run(),
+      bulletList:  () => chain.toggleBulletList().run(),
+      orderedList: () => chain.toggleOrderedList().run(),
+      blockquote:  () => chain.toggleBlockquote().run(),
+      code:        () => chain.toggleCode().run(),
+      undo:        () => chain.undo().run(),
+      redo:        () => chain.redo().run(),
+    };
+    map[btn.dataset.action]?.();
   });
 
   function setEditMode(on) {
@@ -3094,6 +3214,59 @@
   });
 
   // ── Public API consumed by buildTaskCard ─────────────────
+  // ── Comment editor handlers ──────────────────────────────
+  commentEditorCancel.addEventListener('click', () => {
+    commentEditor.commands.clearContent(true);
+    commentEditor.commands.blur();
+    commentEditorStatus.textContent = '';
+    commentEditorSubmit.disabled = true;
+    collapseCommentEditor();
+  });
+
+  commentEditorSubmit.addEventListener('click', async () => {
+    if (!activeTask || commentEditor.isEmpty) return;
+    const markdown = turndown.turndown(commentEditor.getHTML()).trim();
+    if (!markdown) return;
+
+    commentEditorSubmit.disabled = true;
+    commentEditorStatus.textContent = 'Envoi…';
+    try {
+      const response = await fetch('/api/tasks/add-comment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id, content: markdown })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        commentEditorStatus.textContent = 'Non envoyé';
+        commentEditorSubmit.disabled = false;
+        return;
+      }
+
+      commentEditor.commands.clearContent(true);
+      commentEditor.commands.blur();
+      commentEditorStatus.textContent = '';
+      collapseCommentEditor();
+
+      // Refresh comments from the detail endpoint and re-render
+      const detail = await fetchTaskDetails(activeTask.id);
+      if (detail && activeTask?.id === detail.taskId) {
+        renderComments(detail.comments || []);
+        commentsCount.textContent = `(${(detail.comments || []).length})`;
+        renderColumnTransitions(detail.columnTransitions || []);
+      }
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Add comment failed', err);
+      commentEditorStatus.textContent = 'Erreur réseau';
+      commentEditorSubmit.disabled = false;
+    }
+  });
+
   window.openTaskPanel = openPanel;
 </script>
 
