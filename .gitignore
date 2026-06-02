@@ -10,6 +10,7 @@ target/
 .idea/compiler.xml
 .idea/libraries/
 .idea/jsLibraryMappings.xml
+.idea/webContexts.xml
 *.iws
 *.iml
 *.ipr
