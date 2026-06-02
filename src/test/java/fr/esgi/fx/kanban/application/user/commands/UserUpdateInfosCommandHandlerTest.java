@@ -1,12 +1,11 @@
 package fr.esgi.fx.kanban.application.user.commands;
 
 import fr.esgi.fx.kanban.application.user.InMemoryUserRepository;
-import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
+import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
 import fr.esgi.fx.kanban.domain.user.User;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
 import fr.esgi.fx.kanban.domain.user.valueobjects.HashedPassword;
-import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserName;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -25,30 +24,31 @@ class UserUpdateInfosCommandHandlerTest {
         repository = new InMemoryUserRepository();
         handler = new UserUpdateInfosCommandHandler(repository);
 
-        user = repository.add(User.create(
+        user = User.create(
                 UserName.fromString("johndoe"),
                 Email.fromString("john@doe.com"),
                 HashedPassword.fromString("hash")
-        ));
+        );
+        repository.add(user);
     }
 
     @Test
     @DisplayName("Should update info successfully")
     void shouldUpdateInfo() {
         UserUpdateInfosCommand command = new UserUpdateInfosCommand(
-                user.getId(),
+                user.id(),
                 UserName.fromString("janedoe"),
                 Email.fromString("jane@doe.com")
         );
 
-        UserSummary summary = handler.handle(command);
+        UserReadModel summary = handler.handle(command);;
 
         assertEquals("janedoe", summary.userName());
         assertEquals("jane@doe.com", summary.email());
 
-        User updatedUser = repository.findUserById(user.getId()).orElseThrow();
-        assertEquals("janedoe", updatedUser.getUserName().value());
-        assertEquals("jane@doe.com", updatedUser.getEmail().value());
+        User updatedUser = repository.findById(user.id()).orElseThrow();
+        assertEquals("janedoe", updatedUser.userName().value());
+        assertEquals("jane@doe.com", updatedUser.email().value());;
     }
 
     @Test
@@ -61,7 +61,7 @@ class UserUpdateInfosCommandHandlerTest {
         ));
 
         UserUpdateInfosCommand command = new UserUpdateInfosCommand(
-                user.getId(),
+                user.id(),
                 UserName.fromString("taken"),
                 Email.fromString("john@doe.com")
         );
@@ -73,7 +73,7 @@ class UserUpdateInfosCommandHandlerTest {
     @DisplayName("Should NOT throw when username is same as current user")
     void shouldNotThrowWhenUserNameIsSelf() {
         UserUpdateInfosCommand command = new UserUpdateInfosCommand(
-                user.getId(),
+                user.id(),
                 UserName.fromString("johndoe"), // same
                 Email.fromString("new@mail.com")
         );
@@ -91,7 +91,7 @@ class UserUpdateInfosCommandHandlerTest {
         ));
 
         UserUpdateInfosCommand command = new UserUpdateInfosCommand(
-                user.getId(),
+                user.id(),
                 UserName.fromString("johndoe"),
                 Email.fromString("taken@mail.com")
         );
