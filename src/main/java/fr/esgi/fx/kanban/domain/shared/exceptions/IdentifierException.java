@@ -9,7 +9,7 @@ public class IdentifierException extends RuntimeException {
         public NullValue() { super("Identifier cannot be null"); }
     }
 
-    public static class Invalid extends IdentifierException {
-        public Invalid(String value) { super("Identifiant invalide : " + value); }
+    public static class InvalidFormat extends IdentifierException {
+        public InvalidFormat(String value) { super("Identifiant invalide : " + value); }
     }
 }

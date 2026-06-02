@@ -78,7 +78,7 @@ class RemoveDependenciesTest {
     }
 
     @Test
-    @DisplayName("Should succeed to remove column if it has NO tasks")
+    @DisplayName("Should fail to remove column if it has NO tasks")
     void shouldSucceedRemoveColumnWithoutTasks() {
         board.addColumn(Label.fromString("Done"), Color.fromString("#0000FF"));
         
@@ -87,6 +87,26 @@ class RemoveDependenciesTest {
 
         assertDoesNotThrow(() -> removeColumnHandler.handle(command));
         assertEquals(1, board.columns().size());
+    }
+
+    @Test
+    @DisplayName("Should throw Unauthorized when author is MEMBER for column removal")
+    void shouldThrowUnauthorizedForMemberOnColumn() {
+        UserId memberId = UserId.generate();
+        board.addMember(memberId);
+        RemoveColumnCommand command = new RemoveColumnCommand(memberId, board.id(), columnId);
+
+        assertThrows(BoardException.Unauthorized.class, () -> removeColumnHandler.handle(command));
+    }
+
+    @Test
+    @DisplayName("Should throw Unauthorized when author is MEMBER for task type removal")
+    void shouldThrowUnauthorizedForMemberOnTaskType() {
+        UserId memberId = UserId.generate();
+        board.addMember(memberId);
+        RemoveTaskTypeCommand command = new RemoveTaskTypeCommand(memberId, board.id(), taskTypeId);
+
+        assertThrows(BoardException.Unauthorized.class, () -> removeTaskTypeHandler.handle(command));
     }
 
     private static class TaskDependenciesCheckerMock implements TaskDependenciesChecker {
