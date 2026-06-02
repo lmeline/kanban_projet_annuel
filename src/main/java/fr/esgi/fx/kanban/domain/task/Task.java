@@ -196,9 +196,13 @@ public final class Task {
 
     // Attachments
 
-    /** Adds an attachment on the task. */
-    public AttachmentId attach(String filepath, FileName fileName, UserId uploadedById) {
-        Attachment attachment = Attachment.create(filepath, fileName, uploadedById);
+    /**
+     * Adds an attachment on the task. The {@link AttachmentId} is provided by the
+     * caller so the upload service can derive a deterministic storage path from it
+     * before the binary is written.
+     */
+    public AttachmentId attach(AttachmentId id, String filepath, FileName fileName, UserId uploadedById) {
+        Attachment attachment = Attachment.create(id, filepath, fileName, uploadedById);
         attachments.add(attachment);
         return attachment.id();
     }
