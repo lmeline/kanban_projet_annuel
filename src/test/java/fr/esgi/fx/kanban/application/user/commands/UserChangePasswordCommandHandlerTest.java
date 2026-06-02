@@ -24,33 +24,34 @@ class UserChangePasswordCommandHandlerTest {
         passwordHasher = new FakePasswordHasher();
         handler = new UserChangePasswordCommandHandler(repository, passwordHasher);
 
-        user = repository.add(User.create(
+        user = User.create(
                 UserName.fromString("johndoe"),
                 Email.fromString("john@doe.com"),
                 passwordHasher.hash(RawPassword.fromString("OldPass1!"))
-        ));
+        );
+        repository.add(user);
     }
 
     @Test
     @DisplayName("Should change password successfully")
     void shouldChangePassword() {
         UserChangePasswordCommand command = new UserChangePasswordCommand(
-                user.getId(),
+                user.id(),
                 new PlainPassword("OldPass1!"),
                 RawPassword.fromString("NewPass1!")
         );
 
         handler.handle(command);
 
-        User updatedUser = repository.findUserById(user.getId()).orElseThrow();
-        assertTrue(passwordHasher.matches(RawPassword.fromString("NewPass1!"), updatedUser.getPassword()));
+        User updatedUser = repository.findById(user.id()).orElseThrow();
+        assertTrue(passwordHasher.matches(RawPassword.fromString("NewPass1!"), updatedUser.password()));
     }
 
     @Test
     @DisplayName("Should throw NotFound for non-existent user")
     void shouldThrowNotFound() {
         UserChangePasswordCommand command = new UserChangePasswordCommand(
-                UserId.fromLong(999L),
+                UserId.generate(),
                 new PlainPassword("any"),
                 RawPassword.fromString("NewPass1!")
         );
@@ -62,7 +63,7 @@ class UserChangePasswordCommandHandlerTest {
     @DisplayName("Should throw InvalidCredentials for wrong current password")
     void shouldThrowInvalidCredentials() {
         UserChangePasswordCommand command = new UserChangePasswordCommand(
-                user.getId(),
+                user.id(),
                 new PlainPassword("WrongPass"),
                 RawPassword.fromString("NewPass1!")
         );
@@ -74,7 +75,7 @@ class UserChangePasswordCommandHandlerTest {
     @DisplayName("Should throw IdenticalPassword for same password")
     void shouldThrowIdenticalPassword() {
         UserChangePasswordCommand command = new UserChangePasswordCommand(
-                user.getId(),
+                user.id(),
                 new PlainPassword("OldPass1!"),
                 RawPassword.fromString("OldPass1!")
         );

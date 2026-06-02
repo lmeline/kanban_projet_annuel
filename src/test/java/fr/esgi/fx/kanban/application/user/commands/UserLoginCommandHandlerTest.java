@@ -2,7 +2,7 @@ package fr.esgi.fx.kanban.application.user.commands;
 
 import fr.esgi.fx.kanban.application.user.FakePasswordHasher;
 import fr.esgi.fx.kanban.application.user.InMemoryUserRepository;
-import fr.esgi.fx.kanban.application.user.readmodels.UserSummary;
+import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
 import fr.esgi.fx.kanban.domain.user.User;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.domain.user.valueobjects.*;
@@ -35,7 +35,7 @@ class UserLoginCommandHandlerTest {
 
         UserLoginCommand command = new UserLoginCommand(userName, new PlainPassword("Abcdef1!"));
 
-        UserSummary summary = handler.handle(command);
+        UserReadModel summary = handler.handle(command);
 
         assertNotNull(summary);
         assertEquals("johndoe", summary.userName());

@@ -39,10 +39,10 @@ class UserRegisterCommandHandlerTest {
 
         handler.handle(command);
 
-        Optional<User> savedUser = repository.findUserByUsername(userName);
+        Optional<User> savedUser = repository.findByUsername(userName);
         assertTrue(savedUser.isPresent());
-        assertEquals(email, savedUser.get().getEmail());
-        assertEquals(HashedPassword.fromString("hashed:Abcdef1!"), savedUser.get().getPassword());
+        assertEquals(email, savedUser.get().email());
+        assertEquals(HashedPassword.fromString("hashed:Abcdef1!"), savedUser.get().password());
     }
 
     @Test

@@ -24,27 +24,28 @@ class UserDeleteAccountCommandHandlerTest {
         repository = new InMemoryUserRepository();
         handler = new UserDeleteAccountCommandHandler(repository);
 
-        user = repository.add(User.create(
+        user = User.create(
                 UserName.fromString("johndoe"),
                 Email.fromString("john@doe.com"),
                 HashedPassword.fromString("hash")
-        ));
+        );
+        repository.add(user);
     }
 
     @Test
     @DisplayName("Should delete account successfully")
     void shouldDeleteAccount() {
-        UserDeleteAccountCommand command = new UserDeleteAccountCommand(user.getId());
+        UserDeleteAccountCommand command = new UserDeleteAccountCommand(user.id());
 
         handler.handle(command);
 
-        assertTrue(repository.findUserById(user.getId()).isEmpty());
+        assertTrue(repository.findById(user.id()).isEmpty());
     }
 
     @Test
     @DisplayName("Should throw NotFound for non-existent user")
     void shouldThrowNotFound() {
-        UserDeleteAccountCommand command = new UserDeleteAccountCommand(UserId.fromLong(999L));
+        UserDeleteAccountCommand command = new UserDeleteAccountCommand(UserId.generate());
 
         assertThrows(UserException.NotFound.class, () -> handler.handle(command));
     }

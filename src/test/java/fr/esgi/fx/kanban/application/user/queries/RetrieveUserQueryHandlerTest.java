@@ -24,9 +24,8 @@ class RetrieveUserQueryHandlerTest {
     @Test
     @DisplayName("Should return UserReadModel when user exists")
     void shouldRetrieveUser() {
-        UserId id = UserId.fromLong(1L);
+        UserId id = UserId.generate()  ;
         repository.add(id, "john@doe.com", "johndoe");
-
         UserReadModel model = handler.handle(new RetrieveUserQuery(id));
 
         assertNotNull(model);
@@ -37,7 +36,7 @@ class RetrieveUserQueryHandlerTest {
     @Test
     @DisplayName("Should throw NotFound when user does not exist")
     void shouldThrowNotFound() {
-        UserId id = UserId.fromLong(999L);
+        UserId id = UserId.generate();
         assertThrows(UserException.NotFound.class, () -> handler.handle(new RetrieveUserQuery(id)));
     }
 }
