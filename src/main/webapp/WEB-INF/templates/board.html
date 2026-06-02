@@ -964,6 +964,7 @@
       background: #fff;
       overflow: hidden;
       cursor: pointer;
+      text-decoration: none; color: inherit;
       transition: border-color .12s, transform .12s, box-shadow .12s;
     }
     .task-attachment-card:hover {
@@ -3161,10 +3162,14 @@
     }
 
     for (const a of list) {
-      const card = document.createElement('div');
+      const card = document.createElement('a');
       card.className = 'task-attachment-card';
       card.title = a.fileName || '';
       card.dataset.attachmentId = a.id;
+      card.href = '/uploads/' + encodeURIComponent(a.filepath || '');
+      if (a.fileName) card.setAttribute('download', a.fileName);
+      card.target = '_blank';
+      card.rel = 'noopener';
 
       const info = getFileTypeInfo(a.fileName);
       const preview = document.createElement('div');
