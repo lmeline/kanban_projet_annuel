@@ -959,6 +959,7 @@
       border: 1px dashed #e8e8e8; border-radius: 10px; background: #fafafa;
     }
     .task-attachment-card {
+      position: relative;
       display: flex; flex-direction: column;
       border: 1px solid #e8e8e8; border-radius: 10px;
       background: #fff;
@@ -967,6 +968,18 @@
       text-decoration: none; color: inherit;
       transition: border-color .12s, transform .12s, box-shadow .12s;
     }
+    .task-attachment-delete-btn {
+      position: absolute; top: 4px; right: 4px;
+      width: 18px; height: 18px;
+      display: flex; align-items: center; justify-content: center;
+      border: none; border-radius: 4px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #666; font-size: 11px; line-height: 1;
+      cursor: pointer; padding: 0;
+      opacity: 0; transition: opacity .12s, color .12s, background .12s;
+    }
+    .task-attachment-card:hover .task-attachment-delete-btn { opacity: 1; }
+    .task-attachment-delete-btn:hover { background: #c0392b; color: #fff; }
     .task-attachment-card:hover {
       border-color: #ccc;
       transform: translateY(-1px);
@@ -3183,7 +3196,51 @@
       name.textContent = a.fileName || '—';
       card.appendChild(name);
 
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'task-attachment-delete-btn';
+      removeBtn.title = 'Supprimer';
+      removeBtn.textContent = '✕';
+      removeBtn.addEventListener('click', (e) => {
+        e.preventDefault();   // prevent the <a> from triggering a download
+        e.stopPropagation();
+        removeAttachment(a);
+      });
+      card.appendChild(removeBtn);
+
       attachmentsList.appendChild(card);
+    }
+  }
+
+  async function removeAttachment(attachment) {
+    if (!activeTask) return;
+    if (!confirm(`Supprimer la pièce jointe "${attachment.fileName || ''}" ?`)) return;
+
+    attachmentsStatus.textContent = 'Suppression…';
+    try {
+      const response = await fetch('/api/tasks/remove-attachment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id, attachmentId: attachment.id })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        attachmentsStatus.textContent = 'Échec';
+        return;
+      }
+      attachmentsStatus.textContent = 'Supprimé ✓';
+      const detail = await fetchTaskDetails(activeTask.id);
+      if (detail && activeTask?.id === detail.taskId) {
+        renderAttachments(detail.attachments || []);
+      }
+      setTimeout(() => { attachmentsStatus.textContent = ''; }, 2000);
+    } catch (err) {
+      console.error('Remove attachment failed', err);
+      attachmentsStatus.textContent = 'Erreur réseau';
     }
   }
 
