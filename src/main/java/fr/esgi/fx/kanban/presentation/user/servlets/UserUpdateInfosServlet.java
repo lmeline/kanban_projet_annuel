@@ -43,17 +43,16 @@ public class UserUpdateInfosServlet extends BaseApiServlet {
     @Override
     protected void handleException(HttpServletResponse resp, Exception e) {
         e.printStackTrace();
-        switch (e) {
-            case RequestValidationException ex
-                    -> super.handleException(resp, ex);
-            case UserException.NotFound ex
-                    -> sendError(resp, 404, ex.getMessage());
-            case UserException.UserNameAlreadyTaken ex
-                    -> sendError(resp, 409, ex.getMessage());
-            case UserException.EmailAlreadyTaken ex
-                    -> sendError(resp, 409, ex.getMessage());
-            default
-                    -> super.handleException(resp, e);
+        if (e instanceof RequestValidationException) {
+            super.handleException(resp, e);
+        } else if (e instanceof UserException.NotFound) {
+            sendError(resp, 404, e.getMessage());
+        } else if (e instanceof UserException.UserNameAlreadyTaken) {
+            sendError(resp, 409, e.getMessage());
+        } else if (e instanceof UserException.EmailAlreadyTaken) {
+            sendError(resp, 409, e.getMessage());
+        } else {
+            super.handleException(resp, e);
         }
     }
 }
