@@ -2,6 +2,7 @@ package fr.esgi.fx.kanban.application.task.services;
 
 import fr.esgi.fx.kanban.application.task.ports.AttachmentStorage;
 import fr.esgi.fx.kanban.application.task.ports.BoardMembershipChecker;
+import fr.esgi.fx.kanban.domain.task.Attachment;
 import fr.esgi.fx.kanban.domain.task.Task;
 import fr.esgi.fx.kanban.domain.task.exceptions.TaskException;
 import fr.esgi.fx.kanban.domain.task.ports.TaskRepository;
@@ -78,5 +79,40 @@ public final class AttachmentService {
             storage.delete(storagePath);
             throw e;
         }
+    }
+
+    /**
+     * Removes an attachment from a task and best-effort deletes the underlying file.
+     *
+     * <p>Order of operations:
+     * <ol>
+     *     <li>load the task; if missing → {@link TaskException.NotFound}</li>
+     *     <li>verify the author is a member of the board; if not → {@link TaskException.Unauthorized}</li>
+     *     <li>resolve the attachment's storage path inside the aggregate;
+     *         if missing → {@link TaskException.AttachmentNotFound}</li>
+     *     <li>remove it from the aggregate and persist the change</li>
+     *     <li>best-effort delete the binary on disk</li>
+     * </ol>
+     * Persistence happens <em>before</em> the storage delete so a failed file
+     * delete leaves at worst an orphan file (cleanable later by a cron),
+     * never a row pointing to a missing file.</p>
+     */
+    public void remove(UserId authorId, TaskId taskId, AttachmentId attachmentId) {
+        Task task = taskRepository.findById(taskId)
+                .orElseThrow(() -> new TaskException.NotFound(taskId));
+
+        if (!membershipChecker.isMember(authorId, task.boardId())) {
+            throw new TaskException.Unauthorized();
+        }
+
+        String storagePath = task.attachments().stream()
+                .filter(a -> a.id().equals(attachmentId))
+                .findFirst()
+                .map(Attachment::filepath)
+                .orElseThrow(() -> new TaskException.AttachmentNotFound(attachmentId));
+
+        task.removeAttachment(attachmentId);
+        taskRepository.save(task);
+        storage.delete(storagePath);
     }
 }
