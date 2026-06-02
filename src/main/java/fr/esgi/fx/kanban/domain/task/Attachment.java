@@ -7,7 +7,7 @@ import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import java.util.Objects;
 
 /**
- * Attachment entity belonging to a {@link Task} or to one of its {@link Comment}s.
+ * Attachment entity belonging to a {@link Task}.
  * Carries the storage path produced by the upload service, the original file name
  * (kept for display), and the identity of the uploader. Immutable after creation —
  * attachments are not edited, only added and removed.
@@ -26,9 +26,13 @@ public final class Attachment {
         this.uploadedById = Objects.requireNonNull(uploadedById, "uploadedById");
     }
 
-    /** Builds a brand new attachment with its identity assigned upfront. */
-    public static Attachment create(String filepath, FileName fileName, UserId uploadedById) {
-        return new Attachment(AttachmentId.generate(), filepath, fileName, uploadedById);
+    /**
+     * Builds a brand new attachment. The identity is provided by the caller —
+     * typically the application service that needs to know it upfront so the
+     * storage adapter can derive a deterministic storage path from it.
+     */
+    public static Attachment create(AttachmentId id, String filepath, FileName fileName, UserId uploadedById) {
+        return new Attachment(id, filepath, fileName, uploadedById);
     }
 
     /** Rehydrates a persisted attachment. */
