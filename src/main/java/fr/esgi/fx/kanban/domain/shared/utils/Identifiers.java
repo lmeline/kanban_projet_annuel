@@ -28,7 +28,7 @@ public final class Identifiers {
      * Parses the canonical 36-char UUID string.
      *
      * @throws IdentifierException.NullValue if {@code value} is null or blank.
-     * @throws IdentifierException.Invalid   if {@code value} is not a valid UUID.
+     * @throws IdentifierException.InvalidFormat if {@code value} is not a valid UUID.
      */
     public static UUID parseString(String value) {
         if (value == null || value.isBlank()) {
@@ -37,7 +37,7 @@ public final class Identifiers {
         try {
             return UUID.fromString(value);
         } catch (IllegalArgumentException e) {
-            throw new IdentifierException.Invalid(value);
+            throw new IdentifierException.InvalidFormat(value);
         }
     }
 }
