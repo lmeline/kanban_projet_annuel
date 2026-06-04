@@ -44,9 +44,9 @@ class TaskTypeIdTest {
     }
 
     @Test
-    @DisplayName("Should throw InvalidFormat for invalid UUID string")
-    void shouldThrowInvalidFormatForInvalidString() {
-        assertThrows(IdentifierException.InvalidFormat.class, () -> TaskTypeId.fromString("not-a-uuid"));
+    @DisplayName("Should throw Invalid for invalid UUID string")
+    void shouldThrowInvalidForInvalidString() {
+        assertThrows(IdentifierException.Invalid.class, () -> TaskTypeId.fromString("not-a-uuid"));
     }
 
     @Test

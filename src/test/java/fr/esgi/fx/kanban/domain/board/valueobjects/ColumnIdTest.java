@@ -44,9 +44,9 @@ class ColumnIdTest {
     }
 
     @Test
-    @DisplayName("Should throw InvalidFormat for invalid UUID string")
-    void shouldThrowInvalidFormatForInvalidString() {
-        assertThrows(IdentifierException.InvalidFormat.class, () -> ColumnId.fromString("invalid-uuid"));
+    @DisplayName("Should throw Invalid for invalid UUID string")
+    void shouldThrowInvalidForInvalidString() {
+        assertThrows(IdentifierException.Invalid.class, () -> ColumnId.fromString("invalid-uuid"));
     }
 
     @Test
