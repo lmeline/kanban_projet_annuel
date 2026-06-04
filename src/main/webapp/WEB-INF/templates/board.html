@@ -930,6 +930,80 @@
     .ProseMirror p { margin: .3rem 0; }
     .ProseMirror:focus { outline: none; }
 
+    /* Attachments grid */
+    .task-attachments-section { margin-top: 22px; }
+    .task-attachments-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .task-attachments-add-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      font: inherit; font-size: 11px;
+      padding: 5px 10px;
+      background: #fff; border: 1px solid #e0e0e0; border-radius: 8px;
+      color: #1a1a1a; cursor: pointer;
+      transition: background .12s, border-color .12s;
+    }
+    .task-attachments-add-btn:hover { background: #fafafa; border-color: #1a1a1a; }
+    .task-attachments-add-btn:disabled { color: #999; cursor: not-allowed; background: #f5f5f3; }
+
+    .task-attachments-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 8px;
+    }
+    .task-attachments-empty {
+      grid-column: 1 / -1;
+      font-size: 12px; color: #999;
+      padding: 14px; text-align: center;
+      border: 1px dashed #e8e8e8; border-radius: 10px; background: #fafafa;
+    }
+    .task-attachment-card {
+      position: relative;
+      display: flex; flex-direction: column;
+      border: 1px solid #e8e8e8; border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+      cursor: pointer;
+      text-decoration: none; color: inherit;
+      transition: border-color .12s, transform .12s, box-shadow .12s;
+    }
+    .task-attachment-delete-btn {
+      position: absolute; top: 4px; right: 4px;
+      width: 18px; height: 18px;
+      display: flex; align-items: center; justify-content: center;
+      border: none; border-radius: 4px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #666; font-size: 11px; line-height: 1;
+      cursor: pointer; padding: 0;
+      opacity: 0; transition: opacity .12s, color .12s, background .12s;
+    }
+    .task-attachment-card:hover .task-attachment-delete-btn { opacity: 1; }
+    .task-attachment-delete-btn:hover { background: #c0392b; color: #fff; }
+    .task-attachment-card:hover {
+      border-color: #ccc;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    }
+    .task-attachment-preview {
+      height: 60px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #fff;
+      background: #9CA3AF;
+    }
+    .task-attachment-name {
+      padding: 7px 9px;
+      font-size: 11px; color: #1a1a1a; font-weight: 500;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .task-attachments-status {
+      margin-top: 6px;
+      font-size: 11px; color: #999;
+      min-height: 14px;
+    }
+
     /* Column transitions history */
     .task-history-section { margin-top: 22px; }
     .task-history-header {
@@ -2933,6 +3007,23 @@
       </button>
     </div>
 
+    <div class="task-attachments-section">
+      <div class="task-attachments-header">
+        <span class="task-panel-section-label" style="margin: 0;">
+          Pièces jointes <span id="taskPanelAttachmentsCount" style="color:#1a1a1a;font-weight:600;">(0)</span>
+        </span>
+        <button type="button" class="task-attachments-add-btn" id="taskAttachmentsAddBtn">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Joindre un fichier
+        </button>
+      </div>
+      <div class="task-attachments-grid" id="taskPanelAttachmentsList">
+        <div class="task-attachments-empty">Aucune pièce jointe.</div>
+      </div>
+      <input type="file" id="taskAttachmentsFileInput" style="display:none">
+      <div id="taskAttachmentsStatus" class="task-attachments-status"></div>
+    </div>
+
     <div class="task-history-section">
       <div class="task-history-header">
         <span class="task-panel-section-label" style="margin: 0;">Historique</span>
@@ -3017,6 +3108,189 @@
   const HISTORY_PREVIEW = 2;
   let historyExpanded = false;
   let historyData = [];
+
+  const attachmentsList    = document.getElementById('taskPanelAttachmentsList');
+  const attachmentsCount   = document.getElementById('taskPanelAttachmentsCount');
+  const attachmentsAddBtn  = document.getElementById('taskAttachmentsAddBtn');
+  const attachmentsFileIn  = document.getElementById('taskAttachmentsFileInput');
+  const attachmentsStatus  = document.getElementById('taskAttachmentsStatus');
+
+  const FILE_TYPE_MAP = {
+    pdf:  { color: '#EF4444', label: 'PDF'  },
+    doc:  { color: '#3B82F6', label: 'DOC'  },
+    docx: { color: '#3B82F6', label: 'DOC'  },
+    xls:  { color: '#10B981', label: 'XLS'  },
+    xlsx: { color: '#10B981', label: 'XLS'  },
+    csv:  { color: '#10B981', label: 'CSV'  },
+    ppt:  { color: '#F97316', label: 'PPT'  },
+    pptx: { color: '#F97316', label: 'PPT'  },
+    jpg:  { color: '#A855F7', label: 'JPG'  },
+    jpeg: { color: '#A855F7', label: 'JPG'  },
+    png:  { color: '#A855F7', label: 'PNG'  },
+    gif:  { color: '#A855F7', label: 'GIF'  },
+    svg:  { color: '#A855F7', label: 'SVG'  },
+    webp: { color: '#A855F7', label: 'WEBP' },
+    mp4:  { color: '#F97316', label: 'MP4'  },
+    mov:  { color: '#F97316', label: 'MOV'  },
+    avi:  { color: '#F97316', label: 'AVI'  },
+    mp3:  { color: '#EC4899', label: 'MP3'  },
+    wav:  { color: '#EC4899', label: 'WAV'  },
+    ogg:  { color: '#EC4899', label: 'OGG'  },
+    zip:  { color: '#F59E0B', label: 'ZIP'  },
+    rar:  { color: '#F59E0B', label: 'RAR'  },
+    '7z': { color: '#F59E0B', label: '7Z'   },
+    tar:  { color: '#F59E0B', label: 'TAR'  },
+    gz:   { color: '#F59E0B', label: 'GZ'   },
+    txt:  { color: '#6B7280', label: 'TXT'  },
+    md:   { color: '#6B7280', label: 'MD'   },
+    json: { color: '#6366F1', label: 'JSON' },
+    xml:  { color: '#6366F1', label: 'XML'  },
+    js:   { color: '#6366F1', label: 'JS'   },
+    ts:   { color: '#6366F1', label: 'TS'   },
+    java: { color: '#6366F1', label: 'JAVA' },
+    py:   { color: '#6366F1', label: 'PY'   },
+    html: { color: '#6366F1', label: 'HTML' },
+    css:  { color: '#6366F1', label: 'CSS'  },
+  };
+
+  function getFileTypeInfo(fileName) {
+    if (!fileName) return { color: '#9CA3AF', label: 'FILE' };
+    const dot = fileName.lastIndexOf('.');
+    if (dot < 0 || dot === fileName.length - 1) return { color: '#9CA3AF', label: 'FILE' };
+    const ext = fileName.slice(dot + 1).toLowerCase();
+    return FILE_TYPE_MAP[ext] || { color: '#9CA3AF', label: ext.slice(0, 4).toUpperCase() || 'FILE' };
+  }
+
+  function renderAttachments(attachments) {
+    attachmentsList.innerHTML = '';
+    const list = Array.isArray(attachments) ? attachments : [];
+    attachmentsCount.textContent = `(${list.length})`;
+
+    if (list.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'task-attachments-empty';
+      empty.textContent = 'Aucune pièce jointe.';
+      attachmentsList.appendChild(empty);
+      return;
+    }
+
+    for (const a of list) {
+      const card = document.createElement('a');
+      card.className = 'task-attachment-card';
+      card.title = a.fileName || '';
+      card.dataset.attachmentId = a.id;
+      card.href = '/uploads/' + encodeURIComponent(a.filepath || '');
+      if (a.fileName) card.setAttribute('download', a.fileName);
+      card.target = '_blank';
+      card.rel = 'noopener';
+
+      const info = getFileTypeInfo(a.fileName);
+      const preview = document.createElement('div');
+      preview.className = 'task-attachment-preview';
+      preview.style.background = info.color;
+      preview.textContent = info.label;
+      card.appendChild(preview);
+
+      const name = document.createElement('div');
+      name.className = 'task-attachment-name';
+      name.textContent = a.fileName || '—';
+      card.appendChild(name);
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'task-attachment-delete-btn';
+      removeBtn.title = 'Supprimer';
+      removeBtn.textContent = '✕';
+      removeBtn.addEventListener('click', (e) => {
+        e.preventDefault();   // prevent the <a> from triggering a download
+        e.stopPropagation();
+        removeAttachment(a);
+      });
+      card.appendChild(removeBtn);
+
+      attachmentsList.appendChild(card);
+    }
+  }
+
+  async function removeAttachment(attachment) {
+    if (!activeTask) return;
+    if (!confirm(`Supprimer la pièce jointe "${attachment.fileName || ''}" ?`)) return;
+
+    attachmentsStatus.textContent = 'Suppression…';
+    try {
+      const response = await fetch('/api/tasks/remove-attachment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id, attachmentId: attachment.id })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        attachmentsStatus.textContent = 'Échec';
+        return;
+      }
+      attachmentsStatus.textContent = 'Supprimé ✓';
+      const detail = await fetchTaskDetails(activeTask.id);
+      if (detail && activeTask?.id === detail.taskId) {
+        renderAttachments(detail.attachments || []);
+      }
+      setTimeout(() => { attachmentsStatus.textContent = ''; }, 2000);
+    } catch (err) {
+      console.error('Remove attachment failed', err);
+      attachmentsStatus.textContent = 'Erreur réseau';
+    }
+  }
+
+  attachmentsAddBtn.addEventListener('click', () => {
+    if (!activeTask) return;
+    attachmentsFileIn.value = '';
+    attachmentsFileIn.click();
+  });
+
+  attachmentsFileIn.addEventListener('change', async () => {
+    if (!activeTask) return;
+    const file = attachmentsFileIn.files?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('taskId', activeTask.id);
+    formData.append('file', file);
+
+    attachmentsAddBtn.disabled = true;
+    attachmentsStatus.textContent = 'Envoi…';
+    try {
+      const response = await fetch('/api/tasks/add-attachment', {
+        method: 'POST',
+        headers: { 'X-CSRF-TOKEN': csrfTokenForApi }, // no Content-Type: fetch sets the multipart boundary
+        body: formData
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        attachmentsStatus.textContent = 'Échec';
+        return;
+      }
+
+      attachmentsStatus.textContent = 'Ajouté ✓';
+      const detail = await fetchTaskDetails(activeTask.id);
+      if (detail && activeTask?.id === detail.taskId) {
+        renderAttachments(detail.attachments || []);
+      }
+      setTimeout(() => { attachmentsStatus.textContent = ''; }, 2000);
+    } catch (err) {
+      console.error('Upload attachment failed', err);
+      attachmentsStatus.textContent = 'Erreur réseau';
+    } finally {
+      attachmentsAddBtn.disabled = false;
+      attachmentsFileIn.value = '';
+    }
+  });
   const activityOut   = document.getElementById('taskPanelActivity');
   const modifiedOut   = document.getElementById('taskPanelModified');
   const toolbar     = document.getElementById('editorToolbar');
@@ -3671,12 +3945,14 @@
     activityOut.textContent   = formatRelative(task.lastActivityAt);
     modifiedOut.textContent   = formatRelative(task.lastModifiedAt);
 
-    // Content + comments come from the detail endpoint (lazy)
+    // Content + comments + attachments come from the detail endpoint (lazy)
     editor.commands.setContent('<p><em style="color:#999">Chargement…</em></p>');
     commentsList.innerHTML = '<div class="task-comments-loading">Chargement…</div>';
     historyExpanded = false;
     historyData = [];
     paintHistory();
+    renderAttachments([]);
+    attachmentsStatus.textContent = '';
     editorStatus.textContent = 'Prêt';
     setEditMode(false);
 
@@ -3692,6 +3968,7 @@
       renderComments(detail.comments || []);
       commentsCount.textContent = `(${(detail.comments || []).length})`;
       renderColumnTransitions(detail.columnTransitions || []);
+      renderAttachments(detail.attachments || []);
     }).catch(() => {
       editor.commands.setContent('<p></p>');
       commentsList.innerHTML = '<div class="task-comments-empty">Impossible de charger les détails.</div>';

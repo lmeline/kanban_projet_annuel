@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Context>
+    <!--
+        Mount the external attachments directory under /uploads/* so the default
+        Tomcat servlet can serve files directly with sendfile() (zero-copy).
+        The directory lives outside the webapp so uploaded files survive a redeploy.
+
+        Base path mirrors what FilesystemAttachmentStorage uses
+        (~/kanban-uploads in AppContext).
+    -->
+    <Resources>
+        <PreResources className="org.apache.catalina.webresources.DirResourceSet"
+                      base="${user.home}/kanban-uploads"
+                      webAppMount="/uploads" />
+    </Resources>
+</Context>
