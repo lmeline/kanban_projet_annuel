@@ -47,8 +47,10 @@ public final class TaskRowMapper extends RowMapper {
     }
 
     private static List<Attachment> toAttachments(ResultSet rs) throws SQLException {
+        String json = rs.getString("attachments");
+        if (json == null) return List.of();
         try {
-            JsonNode array = OBJECT_MAPPER.readTree(rs.getString("attachments"));
+            JsonNode array = OBJECT_MAPPER.readTree(json);
             List<Attachment> attachments = new ArrayList<>();
             if (array == null || array.isNull()) return attachments;
             for (JsonNode node : array) {
@@ -66,8 +68,10 @@ public final class TaskRowMapper extends RowMapper {
     }
 
     private static List<Comment> toComments(ResultSet rs) throws SQLException {
+        String json = rs.getString("comments");
+        if (json == null) return List.of();
         try {
-            JsonNode array = OBJECT_MAPPER.readTree(rs.getString("comments"));
+            JsonNode array = OBJECT_MAPPER.readTree(json);
             List<Comment> comments = new ArrayList<>();
             if (array == null || array.isNull()) return comments;
             for (JsonNode node : array) {
