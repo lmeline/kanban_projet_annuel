@@ -87,7 +87,7 @@ CREATE TABLE task_column_transitions (
     id UUID PRIMARY KEY,
     task_id UUID NOT NULL,
     from_column_id UUID,
-    to_column_id UUID NOT NULL,
+    to_column_id UUID,
     actor_id UUID,
     moved_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE,
@@ -104,7 +104,7 @@ CREATE TABLE comments (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL,
-    FOREIGN KEY (task_id) REFERENCES tasks(id)
+    FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE
 );
 
 CREATE TABLE attachments (
