@@ -2587,6 +2587,10 @@
         openInlineForm(column);
       });
 
+      // Exposed so the task panel module can refresh the grid after a mutation
+      // (rename, type change, etc.) without diverging from the source of truth.
+      window.refreshBoardTasks = loadTasks;
+
       loadTasks();
     })();
   });
@@ -2663,7 +2667,6 @@
 
   <footer class="task-panel-footer">
     <button class="btn-ghost danger" id="taskPanelDelete" type="button">Supprimer</button>
-    <button class="btn-primary"      id="taskPanelSave"   type="button">Enregistrer</button>
   </footer>
 </aside>
 
@@ -2673,6 +2676,9 @@
   import { marked } from 'https://cdn.jsdelivr.net/npm/marked@12/+esm';
   import CodeBlockLowlight from 'https://esm.sh/@tiptap/extension-code-block-lowlight@2.4.0?bundle';
   import { createLowlight, common } from 'https://esm.sh/lowlight@3?bundle';
+  import TurndownService from 'https://cdn.jsdelivr.net/npm/turndown@7/+esm';
+
+  const turndown = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced' });
 
   const lowlight = createLowlight(common);
 
@@ -2699,7 +2705,10 @@
   const cancelBtn   = document.getElementById('editorCancel');
   const saveBtn     = document.getElementById('editorSave');
   const deleteBtn   = document.getElementById('taskPanelDelete');
-  const persistBtn  = document.getElementById('taskPanelSave');
+  const csrfTokenForApi = document.querySelector('meta[name="csrf-token"]')?.content || '';
+  let titleAtOpen = '';
+  let taskTypeAtOpen = '';
+  let priorityAtOpen = '';
 
   // ── Options from rendered DOM ────────────────────────────
   function readColumns() {
@@ -2808,10 +2817,38 @@
     editorStatus.textContent = 'Prêt';
     setEditMode(false);
   });
-  saveBtn.addEventListener('click', () => {
-    if (activeTask) activeTask.description = editor.getHTML();
-    editorStatus.textContent = 'Sauvegardé ✓ (local — pas encore d\'API)';
-    setEditMode(false);
+  saveBtn.addEventListener('click', async () => {
+    if (!activeTask) return;
+    const markdown = turndown.turndown(editor.getHTML()).trim();
+    const payloadContent = markdown.length === 0 ? null : markdown;
+
+    saveBtn.disabled = true;
+    editorStatus.textContent = 'Sauvegarde…';
+    try {
+      const response = await fetch('/api/tasks/edit-content', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id, content: payloadContent })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        editorStatus.textContent = 'Non sauvegardé';
+        return;
+      }
+      activeTask.description = markdown;
+      editorStatus.textContent = 'Sauvegardé ✓';
+      setEditMode(false);
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Edit content failed', err);
+      editorStatus.textContent = 'Erreur réseau';
+    } finally {
+      saveBtn.disabled = false;
+    }
   });
 
   // ── Panel open / close ───────────────────────────────────
@@ -2906,6 +2943,9 @@
 
     colLabel.textContent  = columns.find(c => c.id === task.columnId)?.label || '—';
     titleInput.value      = task.title || '';
+    titleAtOpen           = titleInput.value;
+    taskTypeAtOpen        = typeSelect.value;
+    priorityAtOpen        = prioSelect.value;
     commentsCount.textContent = `(${task.commentsCount ?? 0})`;
     activityOut.textContent   = formatRelative(task.lastActivityAt);
     modifiedOut.textContent   = formatRelative(task.lastModifiedAt);
@@ -2949,15 +2989,104 @@
     if (activeTask) activeTask.columnId = colSelect.value;
     colLabel.textContent = readColumns().find(c => c.id === colSelect.value)?.label || '—';
   });
-  typeSelect.addEventListener('change',   () => { if (activeTask) activeTask.taskTypeId = typeSelect.value; });
-  prioSelect.addEventListener('change',   () => { if (activeTask) activeTask.priority   = prioSelect.value; });
-  memberSelect.addEventListener('change', () => { if (activeTask) activeTask.assigneeId = memberSelect.value || null; });
-  titleInput.addEventListener('input',    () => { if (activeTask) activeTask.title      = titleInput.value; });
+  async function persistTaskTypeIfChanged() {
+    if (!activeTask) return;
+    const newTypeId = typeSelect.value;
+    if (newTypeId === taskTypeAtOpen) return;
 
-  persistBtn.addEventListener('click', () => {
-    // TODO: brancher sur PATCH /api/tasks/{id} quand l'endpoint existera
-    alert('Endpoint update task pas encore disponible — modifs gardées en mémoire seulement.');
+    try {
+      const response = await fetch('/api/tasks/change-task-type', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id, taskTypeId: newTypeId })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        typeSelect.value = taskTypeAtOpen;
+        return;
+      }
+      taskTypeAtOpen = newTypeId;
+      activeTask.taskTypeId = newTypeId;
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Change task type failed', err);
+      typeSelect.value = taskTypeAtOpen;
+    }
+  }
+  typeSelect.addEventListener('change', persistTaskTypeIfChanged);
+  async function persistPriorityIfChanged() {
+    if (!activeTask) return;
+    const newPriority = prioSelect.value;
+    if (newPriority === priorityAtOpen) return;
+
+    try {
+      const response = await fetch('/api/tasks/change-priority', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id, priority: newPriority })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        prioSelect.value = priorityAtOpen;
+        return;
+      }
+      priorityAtOpen = newPriority;
+      activeTask.priority = newPriority;
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Change priority failed', err);
+      prioSelect.value = priorityAtOpen;
+    }
+  }
+  prioSelect.addEventListener('change', persistPriorityIfChanged);
+  memberSelect.addEventListener('change', () => { if (activeTask) activeTask.assigneeId = memberSelect.value || null; });
+  async function persistTitleIfChanged() {
+    if (!activeTask) return;
+    const newTitle = titleInput.value.trim();
+    if (newTitle === titleAtOpen) return;
+    if (!newTitle) {
+      titleInput.value = titleAtOpen;
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/tasks/rename', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id, title: newTitle })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        titleInput.value = titleAtOpen;
+        return;
+      }
+      titleAtOpen = newTitle;
+      activeTask.title = newTitle;
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Rename task failed', err);
+      titleInput.value = titleAtOpen;
+    }
+  }
+
+  titleInput.addEventListener('blur', persistTitleIfChanged);
+  titleInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); titleInput.blur(); }
+    if (e.key === 'Escape') { titleInput.value = titleAtOpen; titleInput.blur(); }
   });
+
   deleteBtn.addEventListener('click', () => {
     // TODO: brancher sur DELETE /api/tasks/{id} quand l'endpoint existera
     if (!confirm('Supprimer cette tâche ?')) return;
