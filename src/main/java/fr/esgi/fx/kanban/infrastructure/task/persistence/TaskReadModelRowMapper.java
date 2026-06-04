@@ -2,7 +2,9 @@ package fr.esgi.fx.kanban.infrastructure.task.persistence;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
+import fr.esgi.fx.kanban.application.task.readmodels.AttachmentReadModel;
 import fr.esgi.fx.kanban.application.task.readmodels.CommentReadModel;
+import fr.esgi.fx.kanban.application.task.readmodels.TaskColumnTransitionReadModel;
 import fr.esgi.fx.kanban.application.task.readmodels.TaskReadModel;
 import fr.esgi.fx.kanban.application.task.readmodels.TaskSummary;
 import fr.esgi.fx.kanban.infrastructure.shared.persistence.RowMapper;
@@ -25,7 +27,6 @@ public final class TaskReadModelRowMapper extends RowMapper {
                 rs.getObject("column_id", UUID.class).toString(),
                 rs.getInt("comments_count"),
                 assignee != null ? assignee.toString() : null,
-                rs.getTimestamp("last_modified_at").toLocalDateTime().toString(),
                 rs.getTimestamp("last_activity_at").toLocalDateTime().toString()
         );
     }
@@ -41,15 +42,15 @@ public final class TaskReadModelRowMapper extends RowMapper {
                 assignee != null ? assignee.toString() : null,
                 rs.getObject("column_id", UUID.class).toString(),
                 rs.getString("content"),
-                toAttachmentStrings(rs),
+                toAttachmentReadModels(rs),
                 toCommentReadModels(rs),
+                toColumnTransitionReadModels(rs),
                 rs.getObject("board_id", UUID.class).toString(),
-                rs.getTimestamp("last_modified_at").toLocalDateTime().toString(),
-                rs.getTimestamp("last_activity_at").toLocalDateTime().toString()
+                rs.getTimestamp("last_modified_at").toLocalDateTime().toString()
         );
     }
 
-    private static List<String> toAttachmentStrings(ResultSet rs) throws SQLException {
+    private static List<AttachmentReadModel> toAttachmentReadModels(ResultSet rs) throws SQLException {
         String json = rs.getString("attachments");
         if (json == null) return List.of();
         try {
@@ -66,6 +67,16 @@ public final class TaskReadModelRowMapper extends RowMapper {
             return OBJECT_MAPPER.readValue(json, new TypeReference<>() {});
         } catch (JsonProcessingException e) {
             throw new SQLException("Failed to deserialize comments", e);
+        }
+    }
+
+    private static List<TaskColumnTransitionReadModel> toColumnTransitionReadModels(ResultSet rs) throws SQLException {
+        String json = rs.getString("column_transitions");
+        if (json == null) return List.of();
+        try {
+            return OBJECT_MAPPER.readValue(json, new TypeReference<>() {});
+        } catch (JsonProcessingException e) {
+            throw new SQLException("Failed to deserialize column transitions", e);
         }
     }
 }

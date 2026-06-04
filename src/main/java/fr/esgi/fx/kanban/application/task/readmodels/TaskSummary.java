@@ -15,6 +15,5 @@ public record TaskSummary(
         String columnId,
         Integer commentsCount,
         String assigneeId,
-        String lastModifiedAt,
         String lastActivityAt
 ) {}
