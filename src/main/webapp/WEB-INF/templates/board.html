@@ -641,6 +641,7 @@
       transition: all .2s;
     }
     .task-card:hover { border-color: #ccc; box-shadow: 0 4px 10px rgba(0,0,0,0.06); transform: translateY(-1px); }
+    .task-card-ghost { opacity: .4; border-color: #1a1a1a; }
 
     .task-type-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; display: inline-block; padding: 2px 6px; border-radius: 4px; }
     .task-title { font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 10px; line-height: 1.4; }
@@ -929,6 +930,42 @@
     .ProseMirror p { margin: .3rem 0; }
     .ProseMirror:focus { outline: none; }
 
+    /* Column transitions history */
+    .task-history-section { margin-top: 22px; }
+    .task-history-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .task-history-toggle {
+      border: none; background: transparent; padding: 0;
+      font: inherit; font-size: 11px; color: #666;
+      cursor: pointer; text-decoration: underline;
+    }
+    .task-history-toggle:hover { color: #1a1a1a; }
+    .task-history-list {
+      list-style: none; padding: 0; margin: 0;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .task-history-empty {
+      font-size: 12px; color: #999;
+      padding: 8px 0;
+    }
+    .task-history-item {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: #1a1a1a;
+      padding: 6px 8px;
+      background: #fafafa; border: 1px solid #f0f0f0; border-radius: 6px;
+    }
+    .task-history-col {
+      font-weight: 600; padding: 1px 6px; border-radius: 3px;
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .task-history-arrow { color: #999; font-size: 11px; }
+    .task-history-meta {
+      margin-left: auto; color: #999; font-size: 11px; white-space: nowrap;
+    }
+
     .task-panel-info {
       display: flex; flex-direction: column; gap: 6px;
       font-size: 12px; color: #666; margin-top: 18px;
@@ -1056,6 +1093,41 @@
       color: #aaa;
       float: left; pointer-events: none; height: 0;
     }
+
+    /* ====== Color picker (replaces native <input type="color">) ====== */
+    .color-picker { position: relative; display: inline-flex; vertical-align: middle; }
+    .color-picker > input[type="color"] { display: none; }
+    .color-picker-swatch {
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px #ddd;
+      cursor: pointer; padding: 0;
+      background: transparent;
+      transition: box-shadow .12s;
+    }
+    .color-picker-swatch:hover { box-shadow: 0 0 0 1px #1a1a1a; }
+
+    .color-picker-popover {
+      position: absolute;
+      top: calc(100% + 6px); left: 0;
+      display: none;
+      grid-template-columns: repeat(5, 22px);
+      gap: 6px;
+      padding: 8px;
+      background: #fff;
+      border: 1px solid #e0e0e0; border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(0,0,0,.1);
+      z-index: 200;
+    }
+    .color-picker-popover.open { display: grid; }
+    .color-picker-option {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer; padding: 0;
+      transition: transform .1s;
+    }
+    .color-picker-option:hover { transform: scale(1.12); }
+    .color-picker-option.selected { border-color: #1a1a1a; }
 
     /* ====== New Task inline form (in-column) ====== */
     .new-task-inline {
@@ -1418,6 +1490,78 @@
 </template>
 
 <script th:inline="javascript">
+  // ── Color picker: replaces native <input type="color"> with a 20-swatch palette ──
+  const COLOR_PALETTE = [
+    '#EF4444', '#F97316', '#F59E0B', '#EAB308', '#84CC16',
+    '#22C55E', '#10B981', '#14B8A6', '#06B6D4', '#0EA5E9',
+    '#3B82F6', '#6366F1', '#8B5CF6', '#A855F7', '#D946EF',
+    '#EC4899', '#92400E', '#6B7280', '#1F2937', '#9CA3AF'
+  ];
+
+  function initColorPicker(input) {
+    if (input.dataset.pickerized === '1') return;
+    input.dataset.pickerized = '1';
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'color-picker';
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+
+    const initial = (input.value || '#9CA3AF').toLowerCase();
+
+    const swatch = document.createElement('button');
+    swatch.type = 'button';
+    swatch.className = 'color-picker-swatch';
+    // Re-apply the input's original classes so existing sizing rules (e.g. width/height/border-radius) still match.
+    input.className.split(/\s+/).filter(c => c).forEach(c => swatch.classList.add(c));
+    swatch.style.background = initial;
+    wrapper.appendChild(swatch);
+
+    const popover = document.createElement('div');
+    popover.className = 'color-picker-popover';
+    for (const color of COLOR_PALETTE) {
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.className = 'color-picker-option';
+      option.dataset.color = color;
+      option.style.background = color;
+      if (color.toLowerCase() === initial) option.classList.add('selected');
+      popover.appendChild(option);
+    }
+    wrapper.appendChild(popover);
+
+    swatch.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.color-picker-popover.open').forEach(p => {
+        if (p !== popover) p.classList.remove('open');
+      });
+      popover.classList.toggle('open');
+    });
+
+    popover.addEventListener('click', (e) => {
+      const opt = e.target.closest('.color-picker-option');
+      if (!opt) return;
+      const color = opt.dataset.color;
+      input.value = color;
+      swatch.style.background = color;
+      popover.querySelectorAll('.selected').forEach(s => s.classList.remove('selected'));
+      opt.classList.add('selected');
+      popover.classList.remove('open');
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
+
+  window.initColorPicker = initColorPicker;
+
+  // Close any open picker on outside click.
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.color-picker-popover.open').forEach(p => p.classList.remove('open'));
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('input[type="color"]').forEach(initColorPicker);
+  });
+
   document.addEventListener('DOMContentLoaded', () => {
     const boardId = document.querySelector('.board-header')?.dataset.boardId;
     const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
@@ -1588,6 +1732,7 @@
       chip.querySelector('.type-label').textContent = label;
       chip.querySelector('.input-edit-type-color').value = color;
       chip.querySelector('.input-edit-type-label').value = label;
+      chip.querySelectorAll('input[type="color"]').forEach(window.initColorPicker);
       wireUpTypeChip(chip);
       wireUpFilterToggle(chip);
       return chip;
@@ -1773,6 +1918,7 @@
 
         const newCol = buildColumnDom(body.columnId, label, color);
         kanbanContainer.appendChild(newCol);
+        newCol.querySelectorAll('input[type="color"]').forEach(window.initColorPicker);
         wireUpColumnInlineEdit(newCol);
         closePopover();
       });
@@ -2441,7 +2587,9 @@
         }
 
         document.querySelectorAll('.column[data-column-id]').forEach(col => {
-          const list = byColumn.get(col.dataset.columnId) || [];
+          const list = (byColumn.get(col.dataset.columnId) || [])
+              .slice()
+              .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
           const body = col.querySelector('.column-body');
           body.innerHTML = '';
           if (list.length === 0) {
@@ -2662,6 +2810,68 @@
       // (rename, type change, etc.) without diverging from the source of truth.
       window.refreshBoardTasks = loadTasks;
 
+      // ── Drag-and-drop tasks across / inside columns ────────
+      function previousTaskCard(el) {
+        let p = el.previousElementSibling;
+        while (p && !p.classList.contains('task-card')) p = p.previousElementSibling;
+        return p;
+      }
+      function nextTaskCard(el) {
+        let n = el.nextElementSibling;
+        while (n && !n.classList.contains('task-card')) n = n.nextElementSibling;
+        return n;
+      }
+
+      async function persistMove(event) {
+        const card = event.item;
+        if (!card?.dataset?.taskId) return;
+
+        const newColumn = event.to.closest('.column[data-column-id]');
+        if (!newColumn) return;
+
+        // Same column + same position → no-op
+        if (event.from === event.to && event.oldIndex === event.newIndex) return;
+
+        const beforeEl = previousTaskCard(card);
+        const afterEl  = nextTaskCard(card);
+
+        const payload = {
+          taskId:       card.dataset.taskId,
+          columnId:     newColumn.dataset.columnId,
+          beforeTaskId: beforeEl?.dataset.taskId || null,
+          afterTaskId:  afterEl?.dataset.taskId  || null,
+        };
+
+        try {
+          const response = await fetch('/api/tasks/move', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) {
+            alert(await extractErrorMessage(response));
+          }
+        } catch (err) {
+          console.error('Move task failed', err);
+        } finally {
+          // Always reload from the source of truth so the UI matches the back.
+          await loadTasks();
+        }
+      }
+
+      if (window.Sortable) {
+        document.querySelectorAll('.column-body').forEach(body => {
+          window.Sortable.create(body, {
+            group: 'kanban-tasks',
+            animation: 150,
+            filter: '.empty-state',
+            preventOnFilter: false,
+            ghostClass: 'task-card-ghost',
+            onEnd: persistMove,
+          });
+        });
+      }
+
       loadTasks();
     })();
   });
@@ -2721,6 +2931,16 @@
           <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
         </svg>
       </button>
+    </div>
+
+    <div class="task-history-section">
+      <div class="task-history-header">
+        <span class="task-panel-section-label" style="margin: 0;">Historique</span>
+        <button type="button" class="task-history-toggle" id="taskHistoryToggle" hidden>Voir tout</button>
+      </div>
+      <ol class="task-history-list" id="taskHistoryList">
+        <li class="task-history-empty">Aucun mouvement.</li>
+      </ol>
     </div>
 
     <p class="task-panel-section-label" style="margin-top: 22px;">
@@ -2792,6 +3012,11 @@
   const memberSelect = document.getElementById('taskPanelAssignee');
   const commentsCount = document.getElementById('taskPanelCommentsCount');
   const commentsList  = document.getElementById('taskPanelCommentsList');
+  const historyList   = document.getElementById('taskHistoryList');
+  const historyToggle = document.getElementById('taskHistoryToggle');
+  const HISTORY_PREVIEW = 2;
+  let historyExpanded = false;
+  let historyData = [];
   const activityOut   = document.getElementById('taskPanelActivity');
   const modifiedOut   = document.getElementById('taskPanelModified');
   const toolbar     = document.getElementById('editorToolbar');
@@ -2813,6 +3038,7 @@
   let titleAtOpen = '';
   let taskTypeAtOpen = '';
   let priorityAtOpen = '';
+  let assigneeAtOpen = '';
 
   // ── Options from rendered DOM ────────────────────────────
   function readColumns() {
@@ -3134,6 +3360,103 @@
     <button class="toolbar-btn" type="button" data-action="redo"        title="Refaire">↪</button>
   `;
 
+  function hexWithAlpha(hex, alpha) {
+    const a = Math.round(alpha * 255).toString(16).padStart(2, '0');
+    return hex + a;
+  }
+
+  function renderColumnTransitions(transitions) {
+    historyData = Array.isArray(transitions) ? transitions : [];
+    paintHistory();
+  }
+
+  function paintHistory() {
+    historyList.innerHTML = '';
+    if (historyData.length === 0) {
+      const empty = document.createElement('li');
+      empty.className = 'task-history-empty';
+      empty.textContent = 'Aucun mouvement.';
+      historyList.appendChild(empty);
+      historyToggle.hidden = true;
+      return;
+    }
+
+    const slice = historyExpanded ? historyData : historyData.slice(0, HISTORY_PREVIEW);
+    for (const t of slice) {
+      historyList.appendChild(buildHistoryItem(t));
+    }
+
+    if (historyData.length > HISTORY_PREVIEW) {
+      historyToggle.hidden = false;
+      historyToggle.textContent = historyExpanded
+        ? 'Réduire'
+        : `Voir tout (${historyData.length})`;
+    } else {
+      historyToggle.hidden = true;
+    }
+  }
+
+  function buildHistoryItem(t) {
+    const li = document.createElement('li');
+    li.className = 'task-history-item';
+
+    // Source side. "fromColumnId" present + null label means the column was removed.
+    if (t.fromColumnId) {
+      const from = document.createElement('span');
+      from.className = 'task-history-col';
+      if (t.fromColumnLabel) {
+        const fromColor = t.fromColumnColor || '#999';
+        from.style.background = hexWithAlpha(fromColor, 0.18);
+        from.style.color = fromColor;
+        from.textContent = t.fromColumnLabel;
+      } else {
+        from.style.background = '#eee';
+        from.style.color = '#999';
+        from.textContent = 'supprimée';
+      }
+      li.appendChild(from);
+
+      const arrow = document.createElement('span');
+      arrow.className = 'task-history-arrow';
+      arrow.textContent = '→';
+      li.appendChild(arrow);
+    } else {
+      const created = document.createElement('span');
+      created.className = 'task-history-arrow';
+      created.textContent = 'Créée dans';
+      li.appendChild(created);
+    }
+
+    // Target side. If the column was removed (label null), show a muted "supprimée" badge.
+    const to = document.createElement('span');
+    to.className = 'task-history-col';
+    if (t.toColumnLabel) {
+      const toColor = t.toColumnColor || '#999';
+      to.style.background = hexWithAlpha(toColor, 0.18);
+      to.style.color = toColor;
+      to.textContent = t.toColumnLabel;
+    } else {
+      to.style.background = '#eee';
+      to.style.color = '#999';
+      to.textContent = 'supprimée';
+    }
+    li.appendChild(to);
+
+    const meta = document.createElement('span');
+    meta.className = 'task-history-meta';
+    const actor = t.actorUsername ? `par ${t.actorUsername} · ` : '';
+    meta.textContent = `${actor}${formatRelative(t.movedAt)}`;
+    meta.title = t.movedAt || '';
+    li.appendChild(meta);
+
+    return li;
+  }
+
+  historyToggle.addEventListener('click', () => {
+    historyExpanded = !historyExpanded;
+    paintHistory();
+  });
+
   function bindToolbarToEditor(toolbarEl, instance) {
     function updateState() {
       const states = {
@@ -3343,6 +3666,7 @@
     titleAtOpen           = titleInput.value;
     taskTypeAtOpen        = typeSelect.value;
     priorityAtOpen        = prioSelect.value;
+    assigneeAtOpen        = memberSelect.value;
     commentsCount.textContent = `(${task.commentsCount ?? 0})`;
     activityOut.textContent   = formatRelative(task.lastActivityAt);
     modifiedOut.textContent   = formatRelative(task.lastModifiedAt);
@@ -3350,6 +3674,9 @@
     // Content + comments come from the detail endpoint (lazy)
     editor.commands.setContent('<p><em style="color:#999">Chargement…</em></p>');
     commentsList.innerHTML = '<div class="task-comments-loading">Chargement…</div>';
+    historyExpanded = false;
+    historyData = [];
+    paintHistory();
     editorStatus.textContent = 'Prêt';
     setEditMode(false);
 
@@ -3359,10 +3686,12 @@
 
     fetchTaskDetails(task.id).then(detail => {
       if (!detail || activeTask?.id !== task.id) return; // panel may have been closed/changed
+      console.log('[task-panel] detail received', detail);
       activeTask.description = detail.content || '';
       editor.commands.setContent(activeTask.description || '<p></p>');
       renderComments(detail.comments || []);
       commentsCount.textContent = `(${(detail.comments || []).length})`;
+      renderColumnTransitions(detail.columnTransitions || []);
     }).catch(() => {
       editor.commands.setContent('<p></p>');
       commentsList.innerHTML = '<div class="task-comments-empty">Impossible de charger les détails.</div>';
@@ -3444,7 +3773,35 @@
     }
   }
   prioSelect.addEventListener('change', persistPriorityIfChanged);
-  memberSelect.addEventListener('change', () => { if (activeTask) activeTask.assigneeId = memberSelect.value || null; });
+  async function persistAssigneeIfChanged() {
+    if (!activeTask) return;
+    const newAssigneeId = memberSelect.value || '';
+    if (newAssigneeId === assigneeAtOpen) return;
+
+    try {
+      const response = await fetch('/api/tasks/change-assignment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id, assigneeId: newAssigneeId || null })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        memberSelect.value = assigneeAtOpen;
+        return;
+      }
+      assigneeAtOpen = newAssigneeId;
+      activeTask.assigneeId = newAssigneeId || null;
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Change assignment failed', err);
+      memberSelect.value = assigneeAtOpen;
+    }
+  }
+  memberSelect.addEventListener('change', persistAssigneeIfChanged);
   async function persistTitleIfChanged() {
     if (!activeTask) return;
     const newTitle = titleInput.value.trim();
@@ -3484,10 +3841,32 @@
     if (e.key === 'Escape') { titleInput.value = titleAtOpen; titleInput.blur(); }
   });
 
-  deleteBtn.addEventListener('click', () => {
-    // TODO: brancher sur DELETE /api/tasks/{id} quand l'endpoint existera
+  deleteBtn.addEventListener('click', async () => {
+    if (!activeTask) return;
     if (!confirm('Supprimer cette tâche ?')) return;
-    alert('Endpoint delete task pas encore disponible.');
+
+    deleteBtn.disabled = true;
+    try {
+      const response = await fetch('/api/tasks/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        return;
+      }
+      closePanel();
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Delete task failed', err);
+    } finally {
+      deleteBtn.disabled = false;
+    }
   });
 
   // ── Public API consumed by buildTaskCard ─────────────────
