@@ -1,163 +1,117 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="csrf-token" th:content="${csrf}">
-  <title>Dashboard — Kanban</title>
+    <meta charset="UTF-8">
+    <meta name="csrf-token" th:content="${csrf}">
+    <title>Dashboard — Kanban</title>
 
-  <script th:src="@{/static/js/app.js}" defer></script>
-  <link rel="stylesheet" th:href="@{/static/css/main.css}" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-          href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700&family=Zain:wght@300;400;700&display=swap"
-          rel="stylesheet"
-  />
+    <script th:src="@{/static/js/app.js}" defer></script>
+    <link rel="stylesheet" th:href="@{/static/css/main.css}"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link
+            href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700&family=Zain:wght@300;400;700&display=swap"
+            rel="stylesheet"
+    />
 
 </head>
 <body
-        class="bg-zen-light-bg text-zen-light-text dark:bg-zen-dark-bg dark:text-zen-dark-text font-sans min-h-screen flex transition-colors duration-300"
+        class="bg-zen-light-bg text-zen-light-text dark:bg-zen-dark-bg dark:text-zen-dark-text font-sans flex transition-colors duration-300"
 >
 
-<main class="flex-1 flex flex-col min-w-0">
-  <header
-          class="w-full h-20 bg-zen-light-card dark:bg-zen-dark-card border-b border-[#e6e1d6] dark:border-[#544c44] flex items-center justify-between px-12 shadow-sm transition-colors duration-300"
-  >
-    <div class="flex-1 text-center">
-          <span
-                  class="text-sm uppercase tracking-[0.4em] font-bold text-zen-light-text dark:text-white"
-          >Okinaflow</span
-          >
-    </div>
-    <a
-            href="./user-info.html"
-            class="bg-zen-light-btn hover:bg-[#8c7e6d] dark:bg-zen-dark-btn dark:hover:bg-[#7d7267] text-[#faf8f5] text-xs font-bold py-2 px-6 rounded-lg transition-all shadow-md active:scale-95"
-    >
-      user Info
-    </a>
-  </header>
-
-  <div class="p-8 md:p-12 overflow-y-auto space-y-16 flex-1">
-    <section>
-      <div class="flex justify-between items-center mb-8">
-        <h2
-                class="text-2xl md:text-3xl font-light tracking-tight text-zen-light-text dark:text-white"
-        >
-          My boards
-        </h2>
-        <button
-                class="bg-zen-light-btn hover:bg-[#8c7e6d] dark:bg-zen-dark-btn dark:hover:bg-[#7d7267] text-white text-xs font-semibold py-2.5 px-5 rounded-xl shadow-md transition-all"
-        >
-          Create new board
-        </button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div
-                class="bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-[#e6e1d6] dark:border-[#544c44] hover:shadow-md dark:hover:border-zen-dark-btn transition-all cursor-pointer flex flex-col justify-between min-h-[140px]"
-        >
-          <h3
-                  class="text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-[#white]"
-          >
-            Kpm du mois prochain
-          </h3>
-          <div
-                  class="flex flex-wrap items-center gap-3 text-[#8c7e6d] dark:text-[#a39485] text-[10px] mt-4"
-          >
-                <span class="flex items-center space-x-1"
-                ><i class="fa-regular fa-eye"></i> <span>20</span></span
+<main class="flex-1 flex flex-col min-w-0 h-full">
+    <div th:replace="fragments/header :: header"></div>
+    <div class="p-8 md:p-12 space-y-16 flex-1">
+        <section>
+            <div class="flex justify-between items-center mb-8">
+                <h2
+                        class="text-2xl md:text-3xl font-light tracking-tight text-zen-light-text dark:text-white"
                 >
-            <span class="flex items-center space-x-1"
-            ><i class="fa-regular fa-comment"></i> <span>2</span></span
-            >
-            <span class="flex items-center space-x-1"
-            ><i class="fa-regular fa-clock"></i>
-                  <span>Modifié il y a 5min</span></span
-            >
-          </div>
-        </div>
-        <div
-                class="bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-[#e6e1d6] dark:border-[#544c44] hover:shadow-md transition cursor-pointer flex flex-col justify-between min-h-[140px]"
-        >
-          <h3
-                  class="text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-white"
-          >
-            Sprint de Design Front
-          </h3>
-          <div
-                  class="flex flex-wrap items-center gap-3 text-[#8c7e6d] dark:text-[#a39485] text-[10px] mt-4"
-          >
-                <span class="flex items-center space-x-1"
-                ><i class="fa-regular fa-eye"></i> <span>12</span></span
+                    My boards
+                </h2>
+                <button
+                        class="bg-zen-light-btn hover:bg-[#8c7e6d] dark:bg-zen-dark-btn dark:hover:bg-[#7d7267] text-white text-xs font-semibold py-2.5 px-5 rounded-xl shadow-md transition-all"
                 >
-            <span class="flex items-center space-x-1"
-            ><i class="fa-regular fa-comment"></i> <span>5</span></span
-            >
-            <span class="flex items-center space-x-1"
-            ><i class="fa-regular fa-clock"></i>
-                  <span>Modifié hier</span></span
-            >
-          </div>
-        </div>
-      </div>
+                    Create new board
+                </button>
+            </div>
+            <div id="boardsLoading"
+                 class="bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-[#e6e1d6] dark:border-[#544c44] hover:shadow-md dark:hover:border-zen-dark-btn transition-all cursor-pointer flex flex-col justify-between min-h-[140px]">
+                <p>Chargement…</p>
+            </div>
 
-      <div class="w-full text-center mt-6">
-        <button
-                class="text-[10px] uppercase tracking-widest text-[#8c7e6d] dark:text-[#a39485] hover:text-zen-light-text dark:hover:text-white transition font-bold"
-        >
-          Edit
-        </button>
-      </div>
-    </section>
+            <div id="boardsEmpty"
+                 class="bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-[#e6e1d6] dark:border-[#544c44] hover:shadow-md dark:hover:border-zen-dark-btn transition-all cursor-pointer flex flex-col justify-between min-h-[140px]"
+                 style="display:none">
+                <p>Aucun tableau pour l'instant.</p>
+            </div>
 
-    <section>
-      <div class="flex justify-between items-center mb-8">
-        <h2
-                class="text-2xl md:text-3xl font-light tracking-tight text-zen-light-text dark:text-white"
-        >
-          My tasks
-        </h2>
-      </div>
+            <div id="boardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" style="display:none">
+                <a href=""
+                   class="card-new bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-[#e6e1d6] dark:border-[#544c44] hover:shadow-md dark:hover:border-zen-dark-btn transition-all cursor-pointer flex flex-col justify-between min-h-[140px]">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    <span class="text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-zen-dark-text">Nouveau tableau</span>
+                </a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div
-                class="bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-[#e6e1d6] dark:border-[#544c44] hover:shadow-md transition cursor-pointer flex flex-col justify-between min-h-[140px]"
-        >
-          <h3
-                  class="text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-white"
-          >
-            Corriger l'erreur de build npm
-          </h3>
-          <div
-                  class="flex flex-wrap items-center gap-3 text-[#8c7e6d] dark:text-[#a39485] text-[10px] mt-4"
-          >
+            </div>
+
+            <div id="boardsMore" class="w-full text-center mt-6">
+                <button
+                        class="text-[10px] uppercase tracking-widest text-[#8c7e6d] dark:text-[#a39485] hover:text-zen-light-text dark:hover:text-white transition font-bold"
+                >
+                    Edit
+                </button>
+            </div>
+        </section>
+
+        <section>
+            <div class="flex justify-between items-center mb-8">
+                <h2
+                        class="text-2xl md:text-3xl font-light tracking-tight text-zen-light-text dark:text-white"
+                >
+                    My tasks
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div
+                        class="bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-[#e6e1d6] dark:border-[#544c44] hover:shadow-md transition cursor-pointer flex flex-col justify-between min-h-[140px]"
+                >
+                    <h3
+                            class="text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-white"
+                    >
+                        Corriger l'erreur de build npm
+                    </h3>
+                    <div
+                            class="flex flex-wrap items-center gap-3 text-[#8c7e6d] dark:text-[#a39485] text-[10px] mt-4"
+                    >
                 <span class="flex items-center space-x-1"
                 ><i class="fa-regular fa-comment"></i> <span>1</span></span
                 >
-            <span class="flex items-center space-x-1"
-            ><i class="fa-regular fa-clock"></i>
+                        <span class="flex items-center space-x-1"
+                        ><i class="fa-regular fa-clock"></i>
                   <span>Aujourd'hui</span></span
-            >
-          </div>
-        </div>
-      </div>
+                        >
+                    </div>
+                </div>
+            </div>
 
-      <div class="w-full text-center mt-6">
-        <button
-                class="text-[10px] uppercase tracking-widest text-[#8c7e6d] dark:text-[#a39485] hover:text-zen-light-text dark:hover:text-white transition font-bold"
-        >
-          Edit
-        </button>
-      </div>
-    </section>
-  </div>
+            <div class="w-full text-center mt-6">
+                <button
+                        class="text-[10px] uppercase tracking-widest text-[#8c7e6d] dark:text-[#a39485] hover:text-zen-light-text dark:hover:text-white transition font-bold"
+                >
+                    Edit
+                </button>
+            </div>
+        </section>
+    </div>
+    <div th:replace="fragments/footer :: footer"></div>
 </main>
-
-<button
-        onclick="document.documentElement.classList.toggle('dark')"
-        class="fixed bottom-6 right-6 bg-zen-light-card dark:bg-zen-dark-card text-zen-light-text dark:text-white text-xs font-bold py-3 px-4 rounded-full shadow-2xl border border-[#e6e1d6] dark:border-[#544c44] hover:scale-105 active:scale-95 transition-all"
->
-  🌓 Switch Mode
-</button>
 </body>
 <!--<body>-->
 
@@ -256,7 +210,6 @@
 <!--    }-->
 <!--  });-->
 <!--</script>-->
-
 
 
 <!--</body>-->
