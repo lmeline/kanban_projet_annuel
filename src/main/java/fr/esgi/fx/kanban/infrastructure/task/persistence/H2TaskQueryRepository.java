@@ -4,6 +4,7 @@ import fr.esgi.fx.kanban.application.task.ports.TaskQueryRepository;
 import fr.esgi.fx.kanban.application.task.readmodels.TaskReadModel;
 import fr.esgi.fx.kanban.application.task.readmodels.TaskSummary;
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
+import fr.esgi.fx.kanban.domain.task.exceptions.TaskException;
 import fr.esgi.fx.kanban.domain.task.valueobjects.TaskId;
 import fr.esgi.fx.kanban.infrastructure.shared.config.JdbcTemplate;
 import fr.esgi.fx.kanban.infrastructure.shared.exceptions.DatabaseException;
@@ -26,7 +27,7 @@ public final class H2TaskQueryRepository extends H2Repository implements TaskQue
                     boardId.value()
             );
         } catch (DatabaseException e) {
-            throw new TaskQueryRepository.Failed(e);
+            throw new TaskException.RepositoryFailure(e);
         }
     }
 
@@ -39,7 +40,7 @@ public final class H2TaskQueryRepository extends H2Repository implements TaskQue
                     taskId.value()
             );
         } catch (DatabaseException e) {
-            throw new TaskQueryRepository.Failed(e);
+            throw new TaskException.RepositoryFailure(e);
         }
     }
 }

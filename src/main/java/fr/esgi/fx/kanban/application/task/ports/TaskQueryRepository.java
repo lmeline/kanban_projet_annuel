@@ -31,12 +31,4 @@ public interface TaskQueryRepository {
      * @return the task read model if found, empty otherwise.
      */
     Optional<TaskReadModel> retrieveTask(TaskId taskId);
-
-    /**
-     * Thrown when the read-side query against the persistence store fails.
-     * Wraps the underlying {@link Throwable} cause so it can be inspected upstream.
-     */
-    final class Failed extends RuntimeException {
-        public Failed(Throwable cause) { super("Une erreur est survenue lors de la récupération des données : ", cause); }
-    }
 }
