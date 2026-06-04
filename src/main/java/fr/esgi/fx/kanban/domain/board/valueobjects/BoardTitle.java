@@ -11,9 +11,6 @@ public record BoardTitle(String value) {
     private static final int LIMIT = 40;
 
     public BoardTitle {
-        if (value != null) {
-            value = value.trim();
-        }
         if (value == null || value.isBlank()) throw new BoardTitleException.Empty();
         if (value.length() > LIMIT) throw new BoardTitleException.TooLong(LIMIT);
     }

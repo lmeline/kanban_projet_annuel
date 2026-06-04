@@ -44,9 +44,9 @@ class BoardIdTest {
     }
 
     @Test
-    @DisplayName("Should throw InvalidFormat for invalid UUID string")
-    void shouldThrowInvalidFormatForInvalidString() {
-        assertThrows(IdentifierException.InvalidFormat.class, () -> BoardId.fromString("not-a-uuid"));
+    @DisplayName("Should throw Invalid for invalid UUID string")
+    void shouldThrowInvalidForInvalidString() {
+        assertThrows(IdentifierException.Invalid.class, () -> BoardId.fromString("not-a-uuid"));
     }
 
     @Test

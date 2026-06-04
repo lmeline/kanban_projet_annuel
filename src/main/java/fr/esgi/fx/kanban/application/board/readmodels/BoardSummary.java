@@ -13,8 +13,4 @@ public record BoardSummary(
         String lastActivityAt,
         int tasksCount,
         List<BoardMemberReadModel> members
-) {
-    public BoardSummary(String id, String title, String color) {
-        this(id, title, color, null, 0, List.of());
-    }
-}
+) { }

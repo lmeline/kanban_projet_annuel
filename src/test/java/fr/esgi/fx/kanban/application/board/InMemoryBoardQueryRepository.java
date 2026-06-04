@@ -34,7 +34,7 @@ public class InMemoryBoardQueryRepository implements BoardQueryRepository {
         List<BoardSummary> boards = boardIds.stream()
                 .map(boardStore::get)
                 .filter(Objects::nonNull)
-                .map(b -> new BoardSummary(b.id(), b.title(), b.color()))
+                .map(b -> new BoardSummary(b.id(), b.title(), b.color(), null, 0, List.of()))
                 .collect(Collectors.toList());
 
         int start = (query.pagination().page() - 1) * query.pagination().size();

@@ -34,8 +34,8 @@ class RetrieveUserBoardsQueryHandlerTest {
             @Override
             public Paginator<BoardSummary> retrieveUserBoards(RetrieveUserBoardsQuery query) {
                 List<BoardSummary> boards = new ArrayList<>();
-                boards.add(new BoardSummary("board-1", "Board 1", "#FFFFFF"));
-                boards.add(new BoardSummary("board-2", "Board 2", "#000000"));
+                boards.add(new BoardSummary("board-1", "Board 1", "#FFFFFF", null, 0, List.of()));
+                boards.add(new BoardSummary("board-2", "Board 2", "#000000", null, 0, List.of()));
                 return new Paginator<>(boards, false);
             }
         };

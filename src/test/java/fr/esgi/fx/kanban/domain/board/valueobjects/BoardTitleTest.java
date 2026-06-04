@@ -47,13 +47,6 @@ class BoardTitleTest {
     }
 
     @Test
-    @DisplayName("Should strip whitespace from title")
-    void shouldStripWhitespace() {
-        BoardTitle title = BoardTitle.fromString("  My Board  ");
-        assertEquals("My Board", title.value());
-    }
-
-    @Test
     @DisplayName("Should accept special characters in title")
     void shouldAcceptSpecialCharacters() {
         BoardTitle title = BoardTitle.fromString("Project 2024 - V1.0!");
