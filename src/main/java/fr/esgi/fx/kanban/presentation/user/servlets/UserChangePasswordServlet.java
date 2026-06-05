@@ -10,6 +10,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.Response.Status;
 
 import java.io.IOException;
 
@@ -38,22 +39,17 @@ public class UserChangePasswordServlet extends BaseApiServlet {
 
             handler.handle(request.toCommand(user.id()));
 
-            resp.setStatus(204);
+            sendSuccess(resp, Status.NO_CONTENT);
     }
 
     @Override
     protected void handleException(HttpServletResponse resp, Exception e) {
         e.printStackTrace();
-        if (e instanceof RequestValidationException) {
-            super.handleException(resp, e);
-        } else if (e instanceof UserException.InvalidCredentials) {
-            sendError(resp, 401, e.getMessage());
-        } else if (e instanceof UserException.IdenticalPassword) {
-            sendError(resp, 400, e.getMessage());
-        } else if (e instanceof UserException.NotFound) {
-            sendError(resp, 404, e.getMessage());
-        } else {
-            super.handleException(resp, e);
+        switch (e) {
+            case UserException.InvalidCredentials ex  -> sendError(resp, Status.UNAUTHORIZED, ex.getMessage());
+            case UserException.IdenticalPassword ex   -> sendError(resp, Status.BAD_REQUEST, ex.getMessage());
+            case UserException.NotFound ex            -> sendError(resp, Status.NOT_FOUND, ex.getMessage());
+            default -> super.handleException(resp, e);
         }
     }
 }
