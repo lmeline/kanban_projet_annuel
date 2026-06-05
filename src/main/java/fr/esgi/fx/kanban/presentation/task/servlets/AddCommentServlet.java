@@ -11,6 +11,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.Response.Status;
 
 import java.util.Map;
 
@@ -34,17 +35,14 @@ public class AddCommentServlet extends BaseApiServlet {
 
         CommentId createdCommentId = handler.handle(request.toCommand(getConnectedUser(req).id()));
 
-        resp.setStatus(201);
-        sendJson(resp, Map.of(
-                "commentId", createdCommentId.toString()
-        ));
+        sendSuccess(resp, Status.CREATED, Map.of("commentId", createdCommentId.toString()));
     }
 
     @Override
     protected void handleException(HttpServletResponse resp, Exception e) {
         e.printStackTrace();
         switch (e) {
-            case TaskException.NotFound ex -> sendError(resp, 404, ex.getMessage());
+            case TaskException.NotFound ex -> sendError(resp, Status.NOT_FOUND, ex.getMessage());
             default -> super.handleException(resp, e);
         }
     }

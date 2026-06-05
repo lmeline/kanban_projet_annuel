@@ -10,6 +10,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.Response.Status;
 
 @WebServlet(name = "DeleteTaskServlet", value = "/api/tasks/delete")
 public class DeleteTaskServlet extends BaseApiServlet {
@@ -31,15 +32,15 @@ public class DeleteTaskServlet extends BaseApiServlet {
 
         handler.handle(request.toCommand(getConnectedUser(req).id()));
 
-        resp.setStatus(204);
+        sendSuccess(resp, Status.NO_CONTENT);
     }
 
     @Override
     protected void handleException(HttpServletResponse resp, Exception e) {
         e.printStackTrace();
         switch (e) {
-            case TaskException.NotFound ex     -> sendError(resp, 404, ex.getMessage());
-            case TaskException.Unauthorized ex -> sendError(resp, 403, ex.getMessage());
+            case TaskException.NotFound ex     -> sendError(resp, Status.NOT_FOUND, ex.getMessage());
+            case TaskException.Unauthorized ex -> sendError(resp, Status.FORBIDDEN, ex.getMessage());
             default -> super.handleException(resp, e);
         }
     }

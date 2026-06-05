@@ -17,6 +17,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Part;
+import jakarta.ws.rs.core.Response.Status;
 
 import java.io.InputStream;
 import java.util.HashMap;
@@ -59,19 +60,18 @@ public class AddAttachmentServlet extends BaseApiServlet {
             attachmentId = service.add(authorId, taskId, is, originalName);
         }
 
-        resp.setStatus(201);
-        sendJson(resp, Map.of("attachmentId", attachmentId.toString()));
+        sendSuccess(resp, Status.CREATED, Map.of("attachmentId", attachmentId.toString()));
     }
 
     @Override
     protected void handleException(HttpServletResponse resp, Exception e) {
         e.printStackTrace();
         switch (e) {
-            case TaskException.NotFound ex     -> sendError(resp, 404, ex.getMessage());
-            case TaskException.Unauthorized ex -> sendError(resp, 403, ex.getMessage());
-            case FileNameException ex          -> sendError(resp, 422, ex.getMessage());
-            case IdentifierException ex        -> sendError(resp, 400, ex.getMessage());
-            case AttachmentStorage.Failure ex  -> sendError(resp, 500, "Erreur de stockage du fichier");
+            case TaskException.NotFound ex     -> sendError(resp, Status.NOT_FOUND, ex.getMessage());
+            case TaskException.Unauthorized ex -> sendError(resp, Status.FORBIDDEN, ex.getMessage());
+            case FileNameException ex          -> sendError(resp, UNPROCESSABLE_ENTITY, ex.getMessage());
+            case IdentifierException ex        -> sendError(resp, Status.BAD_REQUEST, ex.getMessage());
+            case AttachmentStorage.Failure ex  -> sendError(resp, Status.INTERNAL_SERVER_ERROR, "Erreur de stockage du fichier");
             default -> super.handleException(resp, e);
         }
     }
