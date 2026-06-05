@@ -26,4 +26,12 @@ public class FakeAttachmentStorage implements AttachmentStorage {
     public boolean contains(String filepath) {
         return storedPaths.contains(filepath);
     }
+
+    public boolean isEmpty() {
+        return storedPaths.isEmpty();
+    }
+
+    public int count() {
+        return storedPaths.size();
+    }
 }

@@ -8,6 +8,8 @@ import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class TaskTest {
@@ -200,6 +202,23 @@ class TaskTest {
         assertEquals(1, task.attachments().size());
         assertEquals(attachmentId, task.attachments().get(0).id());
         assertEquals(filepath, task.attachments().get(0).filepath());
+    }
+
+    @Test
+    void it_should_add_multiple_attachments() {
+        Task task = Task.create(boardId, title, priority, taskTypeId, columnId, position);
+        task.attach(AttachmentId.generate(), "p1", FileName.fromString("f1"), UserId.generate());
+        task.attach(AttachmentId.generate(), "p2", FileName.fromString("f2"), UserId.generate());
+
+        assertEquals(2, task.attachments().size());
+    }
+
+    @Test
+    void it_should_return_unmodifiable_list_of_attachments() {
+        Task task = Task.create(boardId, title, priority, taskTypeId, columnId, position);
+        List<Attachment> attachments = task.attachments();
+
+        assertThrows(UnsupportedOperationException.class, () -> attachments.add(Attachment.create(AttachmentId.generate(), "p", FileName.fromString("f"), UserId.generate())));
     }
 
     @Test
