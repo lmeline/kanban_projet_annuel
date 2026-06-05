@@ -39,7 +39,8 @@ public class RetrieveTaskServlet extends BaseApiServlet {
     protected void handleException(HttpServletResponse resp, Exception e) {
         e.printStackTrace();
         switch (e) {
-            case TaskException.NotFound ex -> sendError(resp, Status.NOT_FOUND, ex.getMessage());
+            case IdentifierException ignored -> sendError(resp, Status.NOT_FOUND);
+            case TaskException.NotFound ignored -> sendError(resp, Status.NOT_FOUND);
             default -> super.handleException(resp, e);
         }
     }
