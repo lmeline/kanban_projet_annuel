@@ -5,6 +5,8 @@ import fr.esgi.fx.kanban.application.board.queries.RetrieveBoardQueryHandler;
 import fr.esgi.fx.kanban.application.board.readmodels.BoardReadModel;
 import fr.esgi.fx.kanban.domain.board.exceptions.BoardException;
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
+import fr.esgi.fx.kanban.domain.shared.exceptions.IdentifierException;
+import fr.esgi.fx.kanban.domain.shared.exceptions.IdentifierException;
 import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationException;
 import fr.esgi.fx.kanban.presentation.shared.servlets.BaseHtmlServlet;
 import jakarta.servlet.ServletConfig;
@@ -46,6 +48,7 @@ public class RetrieveBoardServlet extends BaseHtmlServlet {
     protected void handleException(HttpServletRequest req, HttpServletResponse resp, Exception e) {
         switch (e) {
             case RequestValidationException ignored -> sendError(resp, Status.NOT_FOUND);
+            case IdentifierException ignored        -> sendError(resp, Status.NOT_FOUND);
             case BoardException.NotFound ignored    -> sendError(resp, Status.NOT_FOUND);
             default -> super.handleException(req, resp, e);
         }
