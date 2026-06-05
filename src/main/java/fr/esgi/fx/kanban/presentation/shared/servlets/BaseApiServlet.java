@@ -24,6 +24,9 @@ public abstract class BaseApiServlet extends BaseServlet {
      */
     protected static final ObjectMapper objectMapper = new ObjectMapper();
 
+    /** 422 status code, missing from JAX-RS {@link Status} enum. */
+    protected static final Status UNPROCESSABLE_ENTITY = Status.fromStatusCode(422);
+
     @Override
     protected final void doGet(HttpServletRequest req, HttpServletResponse resp) {
         try {

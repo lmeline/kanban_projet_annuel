@@ -12,6 +12,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.Response.Status;
 
 import java.util.Map;
 
@@ -44,8 +45,8 @@ public class RetrieveBoardServlet extends BaseHtmlServlet {
     @Override
     protected void handleException(HttpServletRequest req, HttpServletResponse resp, Exception e) {
         switch (e) {
-            case RequestValidationException ignored -> sendError(resp, 404, null);
-            case BoardException.NotFound ignored -> sendError(resp, 404, null);
+            case RequestValidationException ignored -> sendError(resp, Status.NOT_FOUND);
+            case BoardException.NotFound ignored    -> sendError(resp, Status.NOT_FOUND);
             default -> super.handleException(req, resp, e);
         }
     }
