@@ -6,6 +6,7 @@ import fr.esgi.fx.kanban.presentation.shared.services.SessionStore;
 import fr.esgi.fx.kanban.presentation.shared.services.impl.HttpSessionStore;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.ws.rs.core.Response.Status;
 
 /**
  * Base Servlet providing common utilities for session management, security, and navigation.
@@ -16,6 +17,9 @@ public abstract class BaseServlet extends HttpServlet {
      * Key used to store the user summary in the Request scope (after authentication filter).
      */
     public static final String CONNECTED_USER_ATTR = "connectedUser";
+
+    /** 422 status code, missing from JAX-RS {@link Status} enum. */
+    protected static final Status UNPROCESSABLE_ENTITY = Status.fromStatusCode(422);
 
     /**
      * Returns a session store instance for the current request.
