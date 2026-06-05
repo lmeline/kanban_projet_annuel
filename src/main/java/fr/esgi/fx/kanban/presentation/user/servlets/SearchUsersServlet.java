@@ -9,6 +9,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.Response.Status;
 
 import java.util.List;
 import java.util.Map;
@@ -33,7 +34,6 @@ public class SearchUsersServlet extends BaseApiServlet {
         if (!errors.isEmpty()) throw new RequestValidationException(errors);
 
         List<UserReadModel> users = handler.handle(request.toQuery());
-        resp.setStatus(200);
-        sendJson(resp, Map.of("users", users));
+        sendSuccess(resp, Status.OK, Map.of("users", users));
     }
 }

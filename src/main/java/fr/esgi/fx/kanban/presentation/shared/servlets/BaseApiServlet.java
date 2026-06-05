@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.Response.Status;
 
 import java.io.IOException;
 import java.util.Map;
@@ -69,20 +70,20 @@ public abstract class BaseApiServlet extends BaseServlet {
     }
 
     protected void handleGet(HttpServletRequest req, HttpServletResponse resp) throws Exception {
-        sendError(resp, 405, "Méthode non supportée");
+        sendError(resp, Status.METHOD_NOT_ALLOWED, "Méthode non supportée");
     }
     protected void handlePost(HttpServletRequest req, HttpServletResponse resp) throws Exception {
-        sendError(resp, 405, "Méthode non supportée");
+        sendError(resp, Status.METHOD_NOT_ALLOWED, "Méthode non supportée");
     }
 
     protected void handlePut(HttpServletRequest req, HttpServletResponse resp) throws Exception {
-        sendError(resp, 405, "Méthode non supportée");
+        sendError(resp, Status.METHOD_NOT_ALLOWED, "Méthode non supportée");
     }
     protected void handlePatch(HttpServletRequest req, HttpServletResponse resp) throws Exception {
-        sendError(resp, 405, "Méthode non supportée");
+        sendError(resp, Status.METHOD_NOT_ALLOWED, "Méthode non supportée");
     }
     protected void handleDelete(HttpServletRequest req, HttpServletResponse resp) throws Exception {
-        sendError(resp, 405, "Méthode non supportée");
+        sendError(resp, Status.METHOD_NOT_ALLOWED, "Méthode non supportée");
     }
 
     /**
@@ -102,37 +103,44 @@ public abstract class BaseApiServlet extends BaseServlet {
     }
 
     /**
-     * Sends a simple JSON error message.
-     * 
-     * @param resp    Current response.
-     * @param status  HTTP status code.
-     * @param message Error description.
+     * Sets a success HTTP status without a body.
      */
-    protected void sendError(HttpServletResponse resp, int status, String message) {
-        resp.setStatus(status);
+    protected void sendSuccess(HttpServletResponse resp, Status status) {
+        resp.setStatus(status.getStatusCode());
+    }
+
+    /**
+     * Sets a success HTTP status and writes a JSON body.
+     */
+    protected void sendSuccess(HttpServletResponse resp, Status status, Object payload) {
+        resp.setStatus(status.getStatusCode());
+        sendJson(resp, payload);
+    }
+
+    /**
+     * Sets an error HTTP status without a body.
+     */
+    protected void sendError(HttpServletResponse resp, Status status) {
+        resp.setStatus(status.getStatusCode());
+    }
+
+    /**
+     * Sends a simple JSON error envelope {@code {"error": message}}.
+     */
+    protected void sendError(HttpServletResponse resp, Status status, String message) {
+        resp.setStatus(status.getStatusCode());
         sendJson(resp, Map.of("error", message != null ? message : "Erreur interne"));
     }
 
     /**
-     * Sends a JSON response containing multiple field-level validation errors.
-     * 
-     * @param resp   Current response.
-     * @param status HTTP status code (usually 400).
-     * @param errors Map of field names to error messages.
+     * Sends a JSON validation envelope {@code {"error": "...", "errors": {field: msg}}}.
      */
-    protected void sendErrors(HttpServletResponse resp, int status, Map<String, String> errors) {
-        resp.setStatus(status);
+    protected void sendError(HttpServletResponse resp, Status status, Map<String, String> errors) {
+        resp.setStatus(status.getStatusCode());
         sendJson(resp, Map.of(
                 "error", "Erreur de validation",
                 "errors", errors
         ));
-    }
-
-    /**
-     * Sets a success HTTP status code without a body.
-     */
-    protected void sendSuccess(HttpServletResponse resp, int status) {
-        resp.setStatus(status);
     }
 
     /**
@@ -174,14 +182,14 @@ public abstract class BaseApiServlet extends BaseServlet {
     protected void handleException(HttpServletResponse resp, Exception e) {
         if (e instanceof RequestValidationException ex) {
             if (ex.hasFieldErrors()) {
-                sendErrors(resp, 400, ex.getErrors());
+                sendError(resp, Status.BAD_REQUEST, ex.getErrors());
             } else {
-                sendError(resp, 400, ex.getMessage());
+                sendError(resp, Status.BAD_REQUEST, ex.getMessage());
             }
         } else if (Objects.requireNonNull(e) instanceof JsonProcessingException ex) {
-            sendError(resp, 400, ex.getOriginalMessage());
+            sendError(resp, Status.BAD_REQUEST, ex.getOriginalMessage());
         } else {
-            sendError(resp, 500, "Erreur interne");
+            sendError(resp, Status.INTERNAL_SERVER_ERROR, "Erreur interne");
         }
     }
 }

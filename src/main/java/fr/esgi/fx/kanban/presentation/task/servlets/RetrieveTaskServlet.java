@@ -3,6 +3,7 @@ package fr.esgi.fx.kanban.presentation.task.servlets;
 import fr.esgi.fx.kanban.application.task.queries.RetrieveTaskQuery;
 import fr.esgi.fx.kanban.application.task.queries.RetrieveTaskQueryHandler;
 import fr.esgi.fx.kanban.application.task.readmodels.TaskReadModel;
+import fr.esgi.fx.kanban.domain.shared.exceptions.IdentifierException;
 import fr.esgi.fx.kanban.domain.task.exceptions.TaskException;
 import fr.esgi.fx.kanban.domain.task.valueobjects.TaskId;
 import fr.esgi.fx.kanban.presentation.shared.servlets.BaseApiServlet;
@@ -11,6 +12,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.Response.Status;
 
 import java.util.Map;
 
@@ -31,17 +33,16 @@ public class RetrieveTaskServlet extends BaseApiServlet {
                 TaskId.fromString(pathString(req, 0))
         ));
 
-        resp.setStatus(200);
-        sendJson(resp, Map.of("task", task));
+        sendSuccess(resp, Status.OK, Map.of("task", task));
     }
 
     @Override
     protected void handleException(HttpServletResponse resp, Exception e) {
         e.printStackTrace();
-        if (e instanceof TaskException.NotFound ex) {
-            sendError(resp, 404, ex.getMessage());
-        } else {
-            super.handleException(resp, e);
+        switch (e) {
+            case IdentifierException ignored -> sendError(resp, Status.NOT_FOUND);
+            case TaskException.NotFound ignored -> sendError(resp, Status.NOT_FOUND);
+            default -> super.handleException(resp, e);
         }
     }
 }

@@ -11,6 +11,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.Response.Status;
 
 import java.util.Map;
 
@@ -34,19 +35,16 @@ public class CreateTaskServlet extends BaseApiServlet {
 
         TaskId createdTaskId = handler.handle(request.toCommand(getConnectedUser(req).id()));
 
-        resp.setStatus(201);
-        sendJson(resp, Map.of(
-                "taskId", createdTaskId.toString()
-        ));
+        sendSuccess(resp, Status.CREATED, Map.of("taskId", createdTaskId.toString()));
     }
 
     @Override
     protected void handleException(HttpServletResponse resp, Exception e) {
         e.printStackTrace();
         switch (e) {
-            case TaskException.Unauthorized ex        -> sendError(resp, 403, ex.getMessage());
-            case TaskException.IntegrityViolation ex  -> sendError(resp, 422, ex.getMessage());
-            case TaskException.InvalidUser ex         -> sendError(resp, 422, ex.getMessage());
+            case TaskException.Unauthorized ex        -> sendError(resp, Status.FORBIDDEN, ex.getMessage());
+            case TaskException.IntegrityViolation ex  -> sendError(resp, UNPROCESSABLE_ENTITY, ex.getMessage());
+            case TaskException.InvalidUser ex         -> sendError(resp, UNPROCESSABLE_ENTITY, ex.getMessage());
             default -> super.handleException(resp, e);
         }
     }
