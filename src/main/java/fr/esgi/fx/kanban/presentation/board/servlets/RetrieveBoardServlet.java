@@ -6,7 +6,6 @@ import fr.esgi.fx.kanban.application.board.readmodels.BoardReadModel;
 import fr.esgi.fx.kanban.domain.board.exceptions.BoardException;
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
 import fr.esgi.fx.kanban.domain.shared.exceptions.IdentifierException;
-import fr.esgi.fx.kanban.domain.shared.exceptions.IdentifierException;
 import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationException;
 import fr.esgi.fx.kanban.presentation.shared.servlets.BaseHtmlServlet;
 import jakarta.servlet.ServletConfig;

@@ -3,6 +3,7 @@ package fr.esgi.fx.kanban.presentation.task.servlets;
 import fr.esgi.fx.kanban.application.task.queries.RetrieveTaskQuery;
 import fr.esgi.fx.kanban.application.task.queries.RetrieveTaskQueryHandler;
 import fr.esgi.fx.kanban.application.task.readmodels.TaskReadModel;
+import fr.esgi.fx.kanban.domain.shared.exceptions.IdentifierException;
 import fr.esgi.fx.kanban.domain.task.exceptions.TaskException;
 import fr.esgi.fx.kanban.domain.task.valueobjects.TaskId;
 import fr.esgi.fx.kanban.presentation.shared.servlets.BaseApiServlet;
