@@ -31,8 +31,15 @@ import fr.esgi.fx.kanban.application.user.queries.SearchUsersQueryHandler;
 import fr.esgi.fx.kanban.domain.user.ports.PasswordHasher;
 import fr.esgi.fx.kanban.infrastructure.board.persistence.H2BoardQueryRepository;
 import fr.esgi.fx.kanban.infrastructure.board.persistence.H2BoardRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import fr.esgi.fx.kanban.application.shared.ports.EmailSender;
+import fr.esgi.fx.kanban.application.task.listeners.TaskAssignedListener;
+import fr.esgi.fx.kanban.infrastructure.shared.adapters.LoggingEmailSender;
 import fr.esgi.fx.kanban.infrastructure.shared.config.H2DatabaseConfig;
 import fr.esgi.fx.kanban.infrastructure.shared.config.JdbcTemplate;
+import fr.esgi.fx.kanban.infrastructure.shared.events.OutboxDispatcher;
+import fr.esgi.fx.kanban.infrastructure.shared.events.OutboxWorker;
+import fr.esgi.fx.kanban.infrastructure.shared.events.OutboxWriter;
 import fr.esgi.fx.kanban.infrastructure.task.persistence.H2TaskQueryRepository;
 import fr.esgi.fx.kanban.infrastructure.task.persistence.H2TaskRepository;
 import fr.esgi.fx.kanban.infrastructure.user.adapters.BcryptPasswordHasher;
@@ -48,6 +55,9 @@ import java.util.List;
 
 @WebListener
 public class AppContext implements ServletContextListener {
+
+    private OutboxWorker outboxWorker;
+
     @Override
     public void contextInitialized(ServletContextEvent sce) {
         try {
@@ -55,13 +65,22 @@ public class AppContext implements ServletContextListener {
             JdbcTemplate jdbcTemplate = new JdbcTemplate(pool);
             System.out.println("✅ Pool OK");
 
+            ObjectMapper objectMapper = new ObjectMapper();
+            OutboxWriter outboxWriter = new OutboxWriter(jdbcTemplate, objectMapper);
+
             H2UserRepository userWriteRepository = new H2UserRepository(jdbcTemplate);
             H2UserQueryRepository userQueryRepository = new H2UserQueryRepository(jdbcTemplate);
             System.out.println("✅ User Repos OK");
 
             H2TaskQueryRepository taskQueryRepository = new H2TaskQueryRepository(jdbcTemplate);
-            H2TaskRepository taskWriteRepository = new H2TaskRepository(jdbcTemplate);
+            H2TaskRepository taskWriteRepository = new H2TaskRepository(jdbcTemplate, outboxWriter);
             System.out.println("✅ Task Repos OK");
+
+            EmailSender emailSender = new LoggingEmailSender();
+            TaskAssignedListener taskAssignedListener = new TaskAssignedListener(userQueryRepository, taskQueryRepository, emailSender);
+            OutboxDispatcher outboxDispatcher = new OutboxDispatcher(objectMapper, taskAssignedListener);
+            outboxWorker = new OutboxWorker(jdbcTemplate, outboxDispatcher);
+            outboxWorker.start();
 
             H2BoardQueryRepository boardQueryRepository = new H2BoardQueryRepository(jdbcTemplate);
             H2BoardRepository boardWriteRepository = new H2BoardRepository(jdbcTemplate);
@@ -141,6 +160,7 @@ public class AppContext implements ServletContextListener {
 
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
+        if (outboxWorker != null) outboxWorker.stop();
         H2DatabaseConfig.close();
         ServletContextListener.super.contextDestroyed(sce);
     }
