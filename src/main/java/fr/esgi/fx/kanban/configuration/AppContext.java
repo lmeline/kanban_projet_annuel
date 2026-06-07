@@ -29,13 +29,10 @@ import fr.esgi.fx.kanban.application.user.commands.UserUpdateInfosCommandHandler
 import fr.esgi.fx.kanban.application.user.queries.RetrieveUserQueryHandler;
 import fr.esgi.fx.kanban.application.user.queries.SearchUsersQueryHandler;
 import fr.esgi.fx.kanban.domain.user.ports.PasswordHasher;
-import fr.esgi.fx.kanban.infrastructure.board.adapters.H2MemberAssignmentCleaner;
-import fr.esgi.fx.kanban.infrastructure.board.adapters.H2TaskDependenciesChecker;
 import fr.esgi.fx.kanban.infrastructure.board.persistence.H2BoardQueryRepository;
 import fr.esgi.fx.kanban.infrastructure.board.persistence.H2BoardRepository;
 import fr.esgi.fx.kanban.infrastructure.shared.config.H2DatabaseConfig;
 import fr.esgi.fx.kanban.infrastructure.shared.config.JdbcTemplate;
-import fr.esgi.fx.kanban.infrastructure.task.persistence.H2TaskMovementRecorder;
 import fr.esgi.fx.kanban.infrastructure.task.persistence.H2TaskQueryRepository;
 import fr.esgi.fx.kanban.infrastructure.task.persistence.H2TaskRepository;
 import fr.esgi.fx.kanban.infrastructure.user.adapters.BcryptPasswordHasher;
@@ -64,13 +61,10 @@ public class AppContext implements ServletContextListener {
 
             H2TaskQueryRepository taskQueryRepository = new H2TaskQueryRepository(jdbcTemplate);
             H2TaskRepository taskWriteRepository = new H2TaskRepository(jdbcTemplate);
-            H2TaskMovementRecorder taskMovementRecorder = new H2TaskMovementRecorder(jdbcTemplate);
             System.out.println("✅ Task Repos OK");
 
             H2BoardQueryRepository boardQueryRepository = new H2BoardQueryRepository(jdbcTemplate);
             H2BoardRepository boardWriteRepository = new H2BoardRepository(jdbcTemplate);
-            H2TaskDependenciesChecker taskTypeDependenciesChecker = new H2TaskDependenciesChecker(jdbcTemplate);
-            H2MemberAssignmentCleaner memberAssignmentCleaner = new H2MemberAssignmentCleaner(jdbcTemplate);
 
             Path uploadsDir = Path.of(System.getProperty("user.home"), "kanban-uploads");
             FilesystemAttachmentStorage attachmentStorage = new FilesystemAttachmentStorage(uploadsDir);
@@ -100,16 +94,16 @@ public class AppContext implements ServletContextListener {
             addToContext(sce, List.of(
                     // Commands
                     new AddTaskTypeCommandHandler(boardWriteRepository),
-                    new RemoveTaskTypeCommandHandler(boardWriteRepository, taskTypeDependenciesChecker),
+                    new RemoveTaskTypeCommandHandler(boardWriteRepository, taskWriteRepository),
                     new UpdateBoardInfosCommandHandler(boardWriteRepository),
                     new UpdateTaskTypeInfosCommandHandler(boardWriteRepository),
                     new UpdateColumnInfosCommandHandler(boardWriteRepository),
                     new AddColumnCommandHandler(boardWriteRepository),
-                    new RemoveColumnCommandHandler(boardWriteRepository, taskTypeDependenciesChecker),
+                    new RemoveColumnCommandHandler(boardWriteRepository, taskWriteRepository),
                     new RearrangeColumnsCommandHandler(boardWriteRepository),
                     new AddMemberCommandHandler(boardWriteRepository, userWriteRepository),
                     new ChangeMemberRoleCommandHandler(boardWriteRepository),
-                    new RemoveMemberCommandHandler(boardWriteRepository, memberAssignmentCleaner),
+                    new RemoveMemberCommandHandler(boardWriteRepository, taskWriteRepository),
                     // Queries
                     new RetrieveUserBoardsQueryHandler(boardQueryRepository),
                     new RetrieveBoardQueryHandler(boardQueryRepository)
@@ -127,7 +121,7 @@ public class AppContext implements ServletContextListener {
                     new EditCommentCommandHandler(taskWriteRepository),
                     new RemoveCommentCommandHandler(taskWriteRepository),
                     new DeleteTaskCommandHandler(taskWriteRepository, boardWriteRepository),
-                    new MoveTaskCommandHandler(taskWriteRepository, boardWriteRepository, boardWriteRepository, taskMovementRecorder),
+                    new MoveTaskCommandHandler(taskWriteRepository, boardWriteRepository, boardWriteRepository, taskWriteRepository),
                     new ChangeAssignmentCommandHandler(taskWriteRepository, boardWriteRepository),
                     // Services
                     attachmentService,
