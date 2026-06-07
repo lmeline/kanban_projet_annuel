@@ -37,9 +37,10 @@ import fr.esgi.fx.kanban.application.task.listeners.TaskAssignedListener;
 import fr.esgi.fx.kanban.infrastructure.shared.adapters.LoggingEmailSender;
 import fr.esgi.fx.kanban.infrastructure.shared.config.H2DatabaseConfig;
 import fr.esgi.fx.kanban.infrastructure.shared.config.JdbcTemplate;
-import fr.esgi.fx.kanban.infrastructure.shared.events.OutboxDispatcher;
-import fr.esgi.fx.kanban.infrastructure.shared.events.OutboxWorker;
-import fr.esgi.fx.kanban.infrastructure.shared.events.OutboxWriter;
+import fr.esgi.fx.kanban.infrastructure.shared.outbox.OutboxDispatcher;
+import fr.esgi.fx.kanban.infrastructure.shared.outbox.OutboxWriter;
+import fr.esgi.fx.kanban.infrastructure.shared.outbox.ScheduledOutboxCleaner;
+import fr.esgi.fx.kanban.infrastructure.shared.outbox.ScheduledOutboxWorker;
 import fr.esgi.fx.kanban.infrastructure.task.persistence.H2TaskQueryRepository;
 import fr.esgi.fx.kanban.infrastructure.task.persistence.H2TaskRepository;
 import fr.esgi.fx.kanban.infrastructure.user.adapters.BcryptPasswordHasher;
@@ -56,7 +57,8 @@ import java.util.List;
 @WebListener
 public class AppContext implements ServletContextListener {
 
-    private OutboxWorker outboxWorker;
+    private ScheduledOutboxWorker outboxWorker;
+    private ScheduledOutboxCleaner outboxCleaner;
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {
@@ -79,8 +81,10 @@ public class AppContext implements ServletContextListener {
             EmailSender emailSender = new LoggingEmailSender();
             TaskAssignedListener taskAssignedListener = new TaskAssignedListener(userQueryRepository, taskQueryRepository, emailSender);
             OutboxDispatcher outboxDispatcher = new OutboxDispatcher(objectMapper, taskAssignedListener);
-            outboxWorker = new OutboxWorker(jdbcTemplate, outboxDispatcher);
+            outboxWorker = new ScheduledOutboxWorker(jdbcTemplate, outboxDispatcher);
             outboxWorker.start();
+            outboxCleaner = new ScheduledOutboxCleaner(jdbcTemplate);
+            outboxCleaner.start();
 
             H2BoardQueryRepository boardQueryRepository = new H2BoardQueryRepository(jdbcTemplate);
             H2BoardRepository boardWriteRepository = new H2BoardRepository(jdbcTemplate);
@@ -161,6 +165,7 @@ public class AppContext implements ServletContextListener {
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
         if (outboxWorker != null) outboxWorker.stop();
+        if (outboxCleaner != null) outboxCleaner.stop();
         H2DatabaseConfig.close();
         ServletContextListener.super.contextDestroyed(sce);
     }

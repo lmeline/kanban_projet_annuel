@@ -1,4 +1,4 @@
-package fr.esgi.fx.kanban.infrastructure.shared.events;
+package fr.esgi.fx.kanban.infrastructure.shared.outbox;
 
 import java.util.UUID;
 
