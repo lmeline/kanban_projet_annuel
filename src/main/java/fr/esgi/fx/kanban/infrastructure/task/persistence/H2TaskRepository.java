@@ -1,6 +1,12 @@
 package fr.esgi.fx.kanban.infrastructure.task.persistence;
 
+import fr.esgi.fx.kanban.application.task.ports.TaskMovementRecorder;
+import fr.esgi.fx.kanban.domain.board.ports.MemberAssignmentCleaner;
+import fr.esgi.fx.kanban.domain.board.ports.TaskDependenciesChecker;
+import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
 import fr.esgi.fx.kanban.domain.board.valueobjects.ColumnId;
+import fr.esgi.fx.kanban.domain.board.valueobjects.TaskTypeId;
+import fr.esgi.fx.kanban.domain.shared.utils.Identifiers;
 import fr.esgi.fx.kanban.domain.task.Attachment;
 import fr.esgi.fx.kanban.domain.task.Comment;
 import fr.esgi.fx.kanban.domain.task.Task;
@@ -9,6 +15,7 @@ import fr.esgi.fx.kanban.domain.task.ports.TaskRepository;
 import fr.esgi.fx.kanban.domain.task.valueobjects.Content;
 import fr.esgi.fx.kanban.domain.task.valueobjects.Position;
 import fr.esgi.fx.kanban.domain.task.valueobjects.TaskId;
+import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import fr.esgi.fx.kanban.infrastructure.shared.config.JdbcTemplate;
 import fr.esgi.fx.kanban.infrastructure.shared.exceptions.DatabaseException;
 import fr.esgi.fx.kanban.infrastructure.shared.persistence.H2Repository;
@@ -20,7 +27,8 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-public final class H2TaskRepository extends H2Repository implements TaskRepository {
+public final class H2TaskRepository extends H2Repository
+        implements TaskRepository, TaskDependenciesChecker, MemberAssignmentCleaner, TaskMovementRecorder {
 
     public H2TaskRepository(JdbcTemplate database) {
         super(database);
@@ -217,4 +225,72 @@ public final class H2TaskRepository extends H2Repository implements TaskReposito
                 }
         );
     }
+
+    /*----------------------------------------
+        TaskDependenciesChecker
+     ---------------------------------------*/
+
+    @Override
+    public boolean taskTypeHasDependencies(TaskTypeId taskTypeId) {
+        try {
+            return database.queryOne(
+                    "SELECT EXISTS(SELECT 1 FROM tasks WHERE task_type_id = ?)",
+                    rs -> rs.getBoolean(1),
+                    taskTypeId.value()
+            ).orElse(false);
+        } catch (DatabaseException e) {
+            throw new TaskDependenciesChecker.Failed(e);
+        }
+    }
+
+    @Override
+    public boolean columnHasDependencies(ColumnId columnId) {
+        try {
+            return database.queryOne(
+                    "SELECT EXISTS(SELECT 1 FROM tasks WHERE column_id = ?)",
+                    rs -> rs.getBoolean(1),
+                    columnId.value()
+            ).orElse(false);
+        } catch (DatabaseException e) {
+            throw new TaskDependenciesChecker.Failed(e);
+        }
+    }
+
+    /*----------------------------------------
+        MemberAssignmentCleaner
+     ---------------------------------------*/
+
+    @Override
+    public void unassignRelatedTasks(BoardId boardId, UserId memberId) {
+        try {
+            database.update(
+                    "UPDATE tasks SET assignee_id = NULL WHERE board_id = ? AND assignee_id = ?",
+                    boardId.value(),
+                    memberId.value()
+            );
+        } catch (DatabaseException e) {
+            throw new MemberAssignmentCleaner.Failed(e);
+        }
+    }
+
+    /*----------------------------------------
+        TaskMovementRecorder
+     ---------------------------------------*/
+
+    @Override
+    public void record(TaskId taskId, ColumnId fromColumnId, ColumnId toColumnId, UserId actorId) {
+        try {
+            database.update(
+                    "INSERT INTO task_column_transitions (id, task_id, from_column_id, to_column_id, actor_id) VALUES (?, ?, ?, ?, ?)",
+                    Identifiers.generate(),
+                    taskId.value(),
+                    fromColumnId != null ? fromColumnId.value() : null,
+                    toColumnId.value(),
+                    actorId.value()
+            );
+        } catch (DatabaseException e) {
+            throw new TaskMovementRecorder.Failure(e);
+        }
+    }
+
 }
