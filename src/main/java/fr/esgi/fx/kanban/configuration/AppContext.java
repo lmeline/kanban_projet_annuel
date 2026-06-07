@@ -19,6 +19,7 @@ import fr.esgi.fx.kanban.application.task.services.AttachmentService;
 import fr.esgi.fx.kanban.infrastructure.task.adapters.FilesystemAttachmentStorage;
 import fr.esgi.fx.kanban.application.task.queries.RetrieveBoardTasksQueryHandler;
 import fr.esgi.fx.kanban.application.task.queries.RetrieveTaskQueryHandler;
+import fr.esgi.fx.kanban.application.task.queries.RetrieveUserTasksQueryHandler;
 import fr.esgi.fx.kanban.application.user.commands.UserChangePasswordCommandHandler;
 import fr.esgi.fx.kanban.application.user.commands.UserDeleteAccountCommandHandler;
 import fr.esgi.fx.kanban.application.user.commands.UserLoginCommandHandler;
@@ -132,7 +133,8 @@ public class AppContext implements ServletContextListener {
                     attachmentService,
                     // Queries
                     new RetrieveBoardTasksQueryHandler(taskQueryRepository),
-                    new RetrieveTaskQueryHandler(taskQueryRepository)
+                    new RetrieveTaskQueryHandler(taskQueryRepository),
+                    new RetrieveUserTasksQueryHandler(taskQueryRepository)
             ));
             System.out.println("✅ Task Context OK");
 
