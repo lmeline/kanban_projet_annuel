@@ -17,7 +17,7 @@ import fr.esgi.fx.kanban.domain.task.valueobjects.Position;
 import fr.esgi.fx.kanban.domain.task.valueobjects.TaskId;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import fr.esgi.fx.kanban.infrastructure.shared.config.JdbcTemplate;
-import fr.esgi.fx.kanban.infrastructure.shared.events.OutboxWriter;
+import fr.esgi.fx.kanban.infrastructure.shared.outbox.OutboxWriter;
 import fr.esgi.fx.kanban.infrastructure.shared.exceptions.DatabaseException;
 import fr.esgi.fx.kanban.infrastructure.shared.persistence.H2Repository;
 
