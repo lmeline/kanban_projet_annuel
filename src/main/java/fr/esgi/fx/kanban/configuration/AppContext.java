@@ -4,6 +4,7 @@ package fr.esgi.fx.kanban.configuration;
 import fr.esgi.fx.kanban.application.board.commands.*;
 import fr.esgi.fx.kanban.application.board.queries.RetrieveBoardQueryHandler;
 import fr.esgi.fx.kanban.application.board.queries.RetrieveUserBoardsQueryHandler;
+import fr.esgi.fx.kanban.application.search.queries.GlobalSearchQueryHandler;
 import fr.esgi.fx.kanban.application.task.commands.AddCommentCommandHandler;
 import fr.esgi.fx.kanban.application.task.commands.ChangeAssignmentCommandHandler;
 import fr.esgi.fx.kanban.application.task.commands.ChangePriorityCommandHandler;
@@ -16,6 +17,7 @@ import fr.esgi.fx.kanban.application.task.commands.MoveTaskCommandHandler;
 import fr.esgi.fx.kanban.application.task.commands.RemoveCommentCommandHandler;
 import fr.esgi.fx.kanban.application.task.commands.RenameTaskCommandHandler;
 import fr.esgi.fx.kanban.application.task.services.AttachmentService;
+import fr.esgi.fx.kanban.infrastructure.search.persistence.H2SearchQueryRepository;
 import fr.esgi.fx.kanban.infrastructure.task.adapters.FilesystemAttachmentStorage;
 import fr.esgi.fx.kanban.application.task.queries.RetrieveBoardTasksQueryHandler;
 import fr.esgi.fx.kanban.application.task.queries.RetrieveTaskQueryHandler;
@@ -66,6 +68,8 @@ public class AppContext implements ServletContextListener {
             H2BoardQueryRepository boardQueryRepository = new H2BoardQueryRepository(jdbcTemplate);
             H2BoardRepository boardWriteRepository = new H2BoardRepository(jdbcTemplate);
 
+            H2SearchQueryRepository searchQueryRepository = new H2SearchQueryRepository(jdbcTemplate);
+
             Path uploadsDir = Path.of(System.getProperty("user.home"), "kanban-uploads");
             FilesystemAttachmentStorage attachmentStorage = new FilesystemAttachmentStorage(uploadsDir);
             AttachmentService attachmentService = new AttachmentService(
@@ -106,9 +110,10 @@ public class AppContext implements ServletContextListener {
                     new RemoveMemberCommandHandler(boardWriteRepository, taskWriteRepository),
                     // Queries
                     new RetrieveUserBoardsQueryHandler(boardQueryRepository),
-                    new RetrieveBoardQueryHandler(boardQueryRepository)
+                    new RetrieveBoardQueryHandler(boardQueryRepository),
+                    new GlobalSearchQueryHandler(searchQueryRepository)
             ));
-            System.out.println("✅ Board Context OK");
+            System.out.println("? Board Context OK");
 
             addToContext(sce, List.of(
                     // Commands
