@@ -5,13 +5,14 @@
          version="6.0">
 
     <!-- ============================================================ -->
-    <!-- Static Assets                                                -->
-    <!-- Allows the container's default servlet to serve files from   -->
-    <!-- the /static directory, bypassing the RootServlet.            -->
+    <!-- Pièces jointes des tâches : sert les fichiers montés depuis  -->
+    <!-- ~/kanban-uploads via PreResources (META-INF/context.xml)     -->
+    <!-- par le DefaultServlet de Tomcat. Sans ce mapping, RootServlet-->
+    <!-- ("/") capture les requêtes et renvoie 404 → page d'erreur.   -->
     <!-- ============================================================ -->
     <servlet-mapping>
         <servlet-name>default</servlet-name>
-        <url-pattern>/static/*</url-pattern>
+        <url-pattern>/uploads/*</url-pattern>
     </servlet-mapping>
 
     <!-- ============================================================ -->

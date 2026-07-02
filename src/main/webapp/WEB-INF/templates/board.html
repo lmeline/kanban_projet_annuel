@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="csrf-token" th:content="${csrf}">
+  <meta name="connected-user-id" th:content="${connectedUser.id()}">
   <title th:text="${board.title()} + ' — Kanban'">Tableau — Kanban</title>
   
   <!-- Tailwind CSS -->
@@ -646,6 +647,7 @@
       transition: all .2s;
     }
     .task-card:hover { border-color: #ccc; box-shadow: 0 4px 10px rgba(0,0,0,0.06); transform: translateY(-1px); }
+    .task-card-ghost { opacity: .4; border-color: #1a1a1a; }
 
     .task-type-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; display: inline-block; padding: 2px 6px; border-radius: 4px; }
     .task-title { font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 10px; line-height: 1.4; }
@@ -934,6 +936,116 @@
     .ProseMirror p { margin: .3rem 0; }
     .ProseMirror:focus { outline: none; }
 
+    /* Attachments grid */
+    .task-attachments-section { margin-top: 22px; }
+    .task-attachments-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .task-attachments-add-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      font: inherit; font-size: 11px;
+      padding: 5px 10px;
+      background: #fff; border: 1px solid #e0e0e0; border-radius: 8px;
+      color: #1a1a1a; cursor: pointer;
+      transition: background .12s, border-color .12s;
+    }
+    .task-attachments-add-btn:hover { background: #fafafa; border-color: #1a1a1a; }
+    .task-attachments-add-btn:disabled { color: #999; cursor: not-allowed; background: #f5f5f3; }
+
+    .task-attachments-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 8px;
+    }
+    .task-attachments-empty {
+      grid-column: 1 / -1;
+      font-size: 12px; color: #999;
+      padding: 14px; text-align: center;
+      border: 1px dashed #e8e8e8; border-radius: 10px; background: #fafafa;
+    }
+    .task-attachment-card {
+      position: relative;
+      display: flex; flex-direction: column;
+      border: 1px solid #e8e8e8; border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+      cursor: pointer;
+      text-decoration: none; color: inherit;
+      transition: border-color .12s, transform .12s, box-shadow .12s;
+    }
+    .task-attachment-delete-btn {
+      position: absolute; top: 4px; right: 4px;
+      width: 18px; height: 18px;
+      display: flex; align-items: center; justify-content: center;
+      border: none; border-radius: 4px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #666; font-size: 11px; line-height: 1;
+      cursor: pointer; padding: 0;
+      opacity: 0; transition: opacity .12s, color .12s, background .12s;
+    }
+    .task-attachment-card:hover .task-attachment-delete-btn { opacity: 1; }
+    .task-attachment-delete-btn:hover { background: #c0392b; color: #fff; }
+    .task-attachment-card:hover {
+      border-color: #ccc;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    }
+    .task-attachment-preview {
+      height: 60px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #fff;
+      background: #9CA3AF;
+    }
+    .task-attachment-name {
+      padding: 7px 9px;
+      font-size: 11px; color: #1a1a1a; font-weight: 500;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .task-attachments-status {
+      margin-top: 6px;
+      font-size: 11px; color: #999;
+      min-height: 14px;
+    }
+
+    /* Column transitions history */
+    .task-history-section { margin-top: 22px; }
+    .task-history-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .task-history-toggle {
+      border: none; background: transparent; padding: 0;
+      font: inherit; font-size: 11px; color: #666;
+      cursor: pointer; text-decoration: underline;
+    }
+    .task-history-toggle:hover { color: #1a1a1a; }
+    .task-history-list {
+      list-style: none; padding: 0; margin: 0;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .task-history-empty {
+      font-size: 12px; color: #999;
+      padding: 8px 0;
+    }
+    .task-history-item {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: #1a1a1a;
+      padding: 6px 8px;
+      background: #fafafa; border: 1px solid #f0f0f0; border-radius: 6px;
+    }
+    .task-history-col {
+      font-weight: 600; padding: 1px 6px; border-radius: 3px;
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .task-history-arrow { color: #999; font-size: 11px; }
+    .task-history-meta {
+      margin-left: auto; color: #999; font-size: 11px; white-space: nowrap;
+    }
+
     .task-panel-info {
       display: flex; flex-direction: column; gap: 6px;
       font-size: 12px; color: #666; margin-top: 18px;
@@ -969,8 +1081,30 @@
     .task-comment-meta .author { color: #1a1a1a; font-weight: 600; font-size: 12px; }
     .task-comment-content {
       font-size: 13px; color: #1a1a1a; line-height: 1.5;
-      white-space: pre-wrap; word-wrap: break-word;
+      word-wrap: break-word;
     }
+    .task-comment-content > *:first-child { margin-top: 0; }
+    .task-comment-content > *:last-child { margin-bottom: 0; }
+    .task-comment-content h1 { font-size: 1.05rem; font-weight: 600; margin: .5rem 0 .3rem; }
+    .task-comment-content h2 { font-size: 1rem;    font-weight: 600; margin: .5rem 0 .3rem; }
+    .task-comment-content p  { margin: .25rem 0; }
+    .task-comment-content ul { list-style: disc;    padding-left: 1.1rem; margin: .3rem 0; }
+    .task-comment-content ol { list-style: decimal; padding-left: 1.1rem; margin: .3rem 0; }
+    .task-comment-content li { margin: .1rem 0; }
+    .task-comment-content blockquote {
+      border-left: 3px solid #e0e0e0; padding-left: .7rem;
+      color: #666; margin: .3rem 0;
+    }
+    .task-comment-content code {
+      background: #f0f0f0; padding: .05rem .3rem;
+      border-radius: 3px; font-size: .8rem; font-family: monospace;
+    }
+    .task-comment-content pre {
+      background: #1a1a1a; color: #fafafa;
+      padding: .7rem; border-radius: 6px;
+      font-size: .8rem; margin: .4rem 0; overflow-x: auto;
+    }
+    .task-comment-content pre code { background: none; padding: 0; color: inherit; }
 
     .task-panel-footer {
       padding: 14px 22px; border-top: 1px solid #f0f0f0;
@@ -992,6 +1126,133 @@
       cursor: pointer; transition: background .12s;
     }
     .btn-primary:hover { background: #000; }
+    /* Inline edit / delete of an existing comment */
+    .task-comment { position: relative; }
+    .task-comment-actions {
+      position: absolute; top: 6px; right: 8px;
+      display: flex; gap: 2px;
+      opacity: 0; transition: opacity .12s;
+    }
+    .task-comment:hover .task-comment-actions { opacity: 1; }
+    .task-comment-edit-btn,
+    .task-comment-delete-btn {
+      border: none; background: transparent;
+      color: #999; cursor: pointer;
+      font-size: 12px; padding: 2px 4px;
+      transition: color .12s;
+    }
+    .task-comment-edit-btn:hover { color: #1a1a1a; }
+    .task-comment-delete-btn:hover { color: #c0392b; }
+
+    /* In edit mode the surrounding comment shell is muted so the editor takes over visually */
+    .task-comment.editing {
+      background: transparent;
+      border: none;
+      padding: 0;
+      gap: 0;
+    }
+    .task-comment.editing .task-comment-avatar,
+    .task-comment.editing .task-comment-meta,
+    .task-comment.editing .task-comment-actions { display: none; }
+    .task-comment.editing .task-comment-body { flex: 1; }
+
+    .comment-edit-zone {
+      padding: 10px 14px; min-height: 80px;
+      font-size: 13px; color: #1a1a1a; line-height: 1.55;
+    }
+    .comment-edit-zone:focus { outline: none; }
+
+    /* Comment editor reuses the description editor styles; collapsed by default, expands on focus. */
+    #comment-editor-zone { padding: 8px 12px; min-height: 36px; font-size: 13px; color: #1a1a1a; line-height: 1.55; cursor: text; }
+    #comment-editor-zone:focus { outline: none; }
+    #commentEditorWrapper.editing #comment-editor-zone { min-height: 96px; }
+
+    /* TipTap Placeholder extension renders an empty <p> with this class; we paint our placeholder over it. */
+    #comment-editor-zone .is-editor-empty:first-child::before {
+      content: attr(data-placeholder);
+      color: #aaa;
+      float: left; pointer-events: none; height: 0;
+    }
+
+    /* ====== Color picker (replaces native <input type="color">) ====== */
+    .color-picker { position: relative; display: inline-flex; vertical-align: middle; }
+    .color-picker > input[type="color"] { display: none; }
+    .color-picker-swatch {
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px #ddd;
+      cursor: pointer; padding: 0;
+      background: transparent;
+      transition: box-shadow .12s;
+    }
+    .color-picker-swatch:hover { box-shadow: 0 0 0 1px #1a1a1a; }
+
+    .color-picker-popover {
+      position: absolute;
+      top: calc(100% + 6px); left: 0;
+      display: none;
+      grid-template-columns: repeat(5, 22px);
+      gap: 6px;
+      padding: 8px;
+      background: #fff;
+      border: 1px solid #e0e0e0; border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(0,0,0,.1);
+      z-index: 200;
+    }
+    .color-picker-popover.open { display: grid; }
+    .color-picker-option {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer; padding: 0;
+      transition: transform .1s;
+    }
+    .color-picker-option:hover { transform: scale(1.12); }
+    .color-picker-option.selected { border-color: #1a1a1a; }
+
+    /* ====== New Task inline form (in-column) ====== */
+    .new-task-inline {
+      display: flex; flex-direction: column; gap: 6px;
+      margin: 8px;
+      padding: 10px;
+      background: #fff;
+      border: 1px solid #1a1a1a;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,.06);
+    }
+    .new-task-inline input[type="text"],
+    .new-task-inline select {
+      font-family: inherit; font-size: 13px;
+      padding: 6px 8px;
+      border: 1px solid #e0e0e0; border-radius: 6px;
+      outline: none; background: #fff; color: #1a1a1a;
+      transition: border-color .15s;
+      width: 100%;
+    }
+    .new-task-inline input[type="text"]:focus,
+    .new-task-inline select:focus { border-color: #1a1a1a; }
+
+    .new-task-inline .row { display: flex; gap: 6px; }
+    .new-task-inline .row select { flex: 1; min-width: 0; }
+
+    .new-task-inline-actions {
+      display: flex; justify-content: flex-end; gap: 6px;
+      margin-top: 2px;
+    }
+    .new-task-inline-cancel,
+    .new-task-inline-submit {
+      font: inherit; font-size: 12px;
+      padding: 5px 10px; border-radius: 6px;
+      cursor: pointer;
+    }
+    .new-task-inline-cancel {
+      background: #fff; border: 1px solid #e0e0e0; color: #666;
+    }
+    .new-task-inline-cancel:hover { background: #fafafa; color: #1a1a1a; }
+    .new-task-inline-submit {
+      background: #1a1a1a; border: none; color: #fff; font-weight: 600;
+    }
+    .new-task-inline-submit:hover { background: #000; }
+    .new-task-inline-submit:disabled { background: #999; cursor: not-allowed; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
 </head>
@@ -1309,6 +1570,78 @@
 </template>
 
 <script th:inline="javascript">
+  // ── Color picker: replaces native <input type="color"> with a 20-swatch palette ──
+  const COLOR_PALETTE = [
+    '#EF4444', '#F97316', '#F59E0B', '#EAB308', '#84CC16',
+    '#22C55E', '#10B981', '#14B8A6', '#06B6D4', '#0EA5E9',
+    '#3B82F6', '#6366F1', '#8B5CF6', '#A855F7', '#D946EF',
+    '#EC4899', '#92400E', '#6B7280', '#1F2937', '#9CA3AF'
+  ];
+
+  function initColorPicker(input) {
+    if (input.dataset.pickerized === '1') return;
+    input.dataset.pickerized = '1';
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'color-picker';
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+
+    const initial = (input.value || '#9CA3AF').toLowerCase();
+
+    const swatch = document.createElement('button');
+    swatch.type = 'button';
+    swatch.className = 'color-picker-swatch';
+    // Re-apply the input's original classes so existing sizing rules (e.g. width/height/border-radius) still match.
+    input.className.split(/\s+/).filter(c => c).forEach(c => swatch.classList.add(c));
+    swatch.style.background = initial;
+    wrapper.appendChild(swatch);
+
+    const popover = document.createElement('div');
+    popover.className = 'color-picker-popover';
+    for (const color of COLOR_PALETTE) {
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.className = 'color-picker-option';
+      option.dataset.color = color;
+      option.style.background = color;
+      if (color.toLowerCase() === initial) option.classList.add('selected');
+      popover.appendChild(option);
+    }
+    wrapper.appendChild(popover);
+
+    swatch.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.color-picker-popover.open').forEach(p => {
+        if (p !== popover) p.classList.remove('open');
+      });
+      popover.classList.toggle('open');
+    });
+
+    popover.addEventListener('click', (e) => {
+      const opt = e.target.closest('.color-picker-option');
+      if (!opt) return;
+      const color = opt.dataset.color;
+      input.value = color;
+      swatch.style.background = color;
+      popover.querySelectorAll('.selected').forEach(s => s.classList.remove('selected'));
+      opt.classList.add('selected');
+      popover.classList.remove('open');
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
+
+  window.initColorPicker = initColorPicker;
+
+  // Close any open picker on outside click.
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.color-picker-popover.open').forEach(p => p.classList.remove('open'));
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('input[type="color"]').forEach(initColorPicker);
+  });
+
   document.addEventListener('DOMContentLoaded', () => {
     const boardId = document.querySelector('.board-header')?.dataset.boardId;
     const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
@@ -1479,6 +1812,7 @@
       chip.querySelector('.type-label').textContent = label;
       chip.querySelector('.input-edit-type-color').value = color;
       chip.querySelector('.input-edit-type-label').value = label;
+      chip.querySelectorAll('input[type="color"]').forEach(window.initColorPicker);
       wireUpTypeChip(chip);
       wireUpFilterToggle(chip);
       return chip;
@@ -1664,6 +1998,7 @@
 
         const newCol = buildColumnDom(body.columnId, label, color);
         kanbanContainer.appendChild(newCol);
+        newCol.querySelectorAll('input[type="color"]').forEach(window.initColorPicker);
         wireUpColumnInlineEdit(newCol);
         closePopover();
       });
@@ -2332,7 +2667,9 @@
         }
 
         document.querySelectorAll('.column[data-column-id]').forEach(col => {
-          const list = byColumn.get(col.dataset.columnId) || [];
+          const list = (byColumn.get(col.dataset.columnId) || [])
+              .slice()
+              .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
           const body = col.querySelector('.column-body');
           body.innerHTML = '';
           if (list.length === 0) {
@@ -2408,6 +2745,213 @@
         applyFilters();
       }
 
+      // Resolve the assignee from the active member filter:
+      // exactly one member-avatar.active → that user becomes the assignee,
+      // otherwise (0 or 2+ active filters) → no assignee.
+      function resolveAssigneeFromFilter() {
+        const active = [...document.querySelectorAll('.member-avatar.active[data-user-id]')];
+        if (active.length !== 1) return { userId: null, label: null };
+        const el = active[0];
+        return { userId: el.dataset.userId, label: el.title || el.dataset.userId };
+      }
+
+      // ── New Task inline form ───────────────────────────────
+      // Only one inline form open at a time across the whole board.
+      // Opening another column closes the previous one.
+      let activeInlineForm = null;
+
+      function closeInlineForm() {
+        if (!activeInlineForm) return;
+        const { form, addBtn, column } = activeInlineForm;
+        form.remove();
+        column.appendChild(addBtn);
+        activeInlineForm = null;
+      }
+
+      function openInlineForm(column) {
+        if (taskTypesById.size === 0) {
+          alert('Aucun type de tâche disponible sur ce board.');
+          return;
+        }
+        closeInlineForm();
+
+        const columnId = column.dataset.columnId;
+        const addBtn = column.querySelector('.add-task-btn');
+        if (!addBtn) return;
+        addBtn.remove();
+
+        const form = document.createElement('form');
+        form.className = 'new-task-inline';
+        form.autocomplete = 'off';
+
+        const titleInput = document.createElement('input');
+        titleInput.type = 'text';
+        titleInput.required = true;
+        titleInput.maxLength = 50;
+        titleInput.placeholder = 'Titre de la tâche…';
+        form.appendChild(titleInput);
+
+        const row = document.createElement('div');
+        row.className = 'row';
+
+        const typeSelect = document.createElement('select');
+        typeSelect.required = true;
+        for (const [id, info] of taskTypesById.entries()) {
+          const opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = info.label || '—';
+          typeSelect.appendChild(opt);
+        }
+
+        const prioritySelect = document.createElement('select');
+        prioritySelect.required = true;
+        [ ['LOW', 'Basse'], ['MEDIUM', 'Moyenne'], ['HIGH', 'Haute'] ].forEach(([v, l]) => {
+          const opt = document.createElement('option');
+          opt.value = v; opt.textContent = l;
+          if (v === 'MEDIUM') opt.selected = true;
+          prioritySelect.appendChild(opt);
+        });
+
+        row.append(typeSelect, prioritySelect);
+        form.appendChild(row);
+
+        const actions = document.createElement('div');
+        actions.className = 'new-task-inline-actions';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'new-task-inline-cancel';
+        cancelBtn.textContent = 'Annuler';
+
+        const submitBtn = document.createElement('button');
+        submitBtn.type = 'submit';
+        submitBtn.className = 'new-task-inline-submit';
+        submitBtn.textContent = 'Créer';
+
+        actions.append(cancelBtn, submitBtn);
+        form.appendChild(actions);
+
+        column.appendChild(form);
+        activeInlineForm = { form, addBtn, column };
+
+        cancelBtn.addEventListener('click', closeInlineForm);
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const title = titleInput.value.trim();
+          if (!title) return;
+
+          submitBtn.disabled = true;
+          try {
+            const response = await fetch('/api/tasks/create', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+              body: JSON.stringify({
+                boardId,
+                title,
+                columnId,
+                taskTypeId: typeSelect.value,
+                priority: prioritySelect.value,
+                assigneeId: resolveAssigneeFromFilter().userId
+              })
+            });
+            if (!response.ok) {
+              alert(await extractErrorMessage(response));
+              submitBtn.disabled = false;
+              return;
+            }
+            closeInlineForm();
+            await loadTasks();
+          } catch (err) {
+            console.error('Create task failed', err);
+            submitBtn.disabled = false;
+          }
+        });
+
+        titleInput.focus();
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && activeInlineForm) closeInlineForm();
+      });
+
+      // Delegation: a single listener on the kanban container catches
+      // every "+ Ajouter" click, whichever column was the target.
+      const kanbanContainer = document.querySelector('.kanban-container');
+      kanbanContainer?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.add-task-btn');
+        if (!btn) return;
+        const column = btn.closest('.column[data-column-id]');
+        if (!column) return;
+        openInlineForm(column);
+      });
+
+      // Exposed so the task panel module can refresh the grid after a mutation
+      // (rename, type change, etc.) without diverging from the source of truth.
+      window.refreshBoardTasks = loadTasks;
+
+      // ── Drag-and-drop tasks across / inside columns ────────
+      function previousTaskCard(el) {
+        let p = el.previousElementSibling;
+        while (p && !p.classList.contains('task-card')) p = p.previousElementSibling;
+        return p;
+      }
+      function nextTaskCard(el) {
+        let n = el.nextElementSibling;
+        while (n && !n.classList.contains('task-card')) n = n.nextElementSibling;
+        return n;
+      }
+
+      async function persistMove(event) {
+        const card = event.item;
+        if (!card?.dataset?.taskId) return;
+
+        const newColumn = event.to.closest('.column[data-column-id]');
+        if (!newColumn) return;
+
+        // Same column + same position → no-op
+        if (event.from === event.to && event.oldIndex === event.newIndex) return;
+
+        const beforeEl = previousTaskCard(card);
+        const afterEl  = nextTaskCard(card);
+
+        const payload = {
+          taskId:       card.dataset.taskId,
+          columnId:     newColumn.dataset.columnId,
+          beforeTaskId: beforeEl?.dataset.taskId || null,
+          afterTaskId:  afterEl?.dataset.taskId  || null,
+        };
+
+        try {
+          const response = await fetch('/api/tasks/move', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) {
+            alert(await extractErrorMessage(response));
+          }
+        } catch (err) {
+          console.error('Move task failed', err);
+        } finally {
+          // Always reload from the source of truth so the UI matches the back.
+          await loadTasks();
+        }
+      }
+
+      if (window.Sortable) {
+        document.querySelectorAll('.column-body').forEach(body => {
+          window.Sortable.create(body, {
+            group: 'kanban-tasks',
+            animation: 150,
+            filter: '.empty-state',
+            preventOnFilter: false,
+            ghostClass: 'task-card-ghost',
+            onEnd: persistMove,
+          });
+        });
+      }
+
       loadTasks();
     })();
   });
@@ -2469,11 +3013,68 @@
       </button>
     </div>
 
+    <div class="task-attachments-section">
+      <div class="task-attachments-header">
+        <span class="task-panel-section-label" style="margin: 0;">
+          Pièces jointes <span id="taskPanelAttachmentsCount" style="color:#1a1a1a;font-weight:600;">(0)</span>
+        </span>
+        <button type="button" class="task-attachments-add-btn" id="taskAttachmentsAddBtn">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Joindre un fichier
+        </button>
+      </div>
+      <div class="task-attachments-grid" id="taskPanelAttachmentsList">
+        <div class="task-attachments-empty">Aucune pièce jointe.</div>
+      </div>
+      <input type="file" id="taskAttachmentsFileInput" style="display:none">
+      <div id="taskAttachmentsStatus" class="task-attachments-status"></div>
+    </div>
+
+    <div class="task-history-section">
+      <div class="task-history-header">
+        <span class="task-panel-section-label" style="margin: 0;">Historique</span>
+        <button type="button" class="task-history-toggle" id="taskHistoryToggle" hidden>Voir tout</button>
+      </div>
+      <ol class="task-history-list" id="taskHistoryList">
+        <li class="task-history-empty">Aucun mouvement.</li>
+      </ol>
+    </div>
+
     <p class="task-panel-section-label" style="margin-top: 22px;">
       Commentaires <span id="taskPanelCommentsCount" style="color:#1a1a1a;font-weight:600;">(0)</span>
     </p>
     <div class="task-comments-list" id="taskPanelCommentsList">
       <div class="task-comments-empty">Aucun commentaire.</div>
+    </div>
+
+    <div class="editor-outer" style="margin-top: 14px;">
+      <div class="editor-wrapper" id="commentEditorWrapper">
+        <div class="editor-toolbar" id="commentEditorToolbar">
+          <button class="toolbar-btn" type="button" data-action="bold"        title="Gras"><b>B</b></button>
+          <button class="toolbar-btn" type="button" data-action="italic"      title="Italique"><i>I</i></button>
+          <button class="toolbar-btn" type="button" data-action="strike"      title="Barré"><s>S</s></button>
+          <div class="toolbar-divider"></div>
+          <button class="toolbar-btn" type="button" data-action="h1"          title="Titre 1">H1</button>
+          <button class="toolbar-btn" type="button" data-action="h2"          title="Titre 2">H2</button>
+          <div class="toolbar-divider"></div>
+          <button class="toolbar-btn" type="button" data-action="bulletList"  title="Liste à puces">≡</button>
+          <button class="toolbar-btn" type="button" data-action="orderedList" title="Liste ordonnée">≔</button>
+          <div class="toolbar-divider"></div>
+          <button class="toolbar-btn" type="button" data-action="blockquote"  title="Citation">"</button>
+          <button class="toolbar-btn" type="button" data-action="code"        title="Code inline">&lt;/&gt;</button>
+          <div class="toolbar-divider"></div>
+          <button class="toolbar-btn" type="button" data-action="undo"        title="Annuler">↩</button>
+          <button class="toolbar-btn" type="button" data-action="redo"        title="Refaire">↪</button>
+        </div>
+        <div id="comment-editor-zone"></div>
+        <div class="editor-actions" id="commentEditorActions">
+          <span id="commentEditorStatus" style="font-size:11px;color:#999;">Écrire un commentaire…</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-ghost"   id="commentEditorCancel" type="button">Effacer</button>
+            <button class="btn-primary" id="commentEditorSubmit" type="button">Commenter</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="task-panel-info">
@@ -2484,14 +3085,13 @@
 
   <footer class="task-panel-footer">
     <button class="btn-ghost danger" id="taskPanelDelete" type="button">Supprimer</button>
-    <button class="btn-primary"      id="taskPanelSave"   type="button">Enregistrer</button>
   </footer>
 </aside>
 
 <script type="module">
-  import { Editor } from 'https://esm.sh/@tiptap/core@2.4.0';
-  import StarterKit from 'https://esm.sh/@tiptap/starter-kit@2.4.0';
-  import { marked } from 'https://cdn.jsdelivr.net/npm/marked@12/+esm';
+  import { Editor } from 'https://esm.sh/@tiptap/core@2.4.0?bundle';
+  import StarterKit from 'https://esm.sh/@tiptap/starter-kit@2.4.0?bundle';
+  import Placeholder from 'https://esm.sh/@tiptap/extension-placeholder@2.4.0?bundle';
   import CodeBlockLowlight from 'https://esm.sh/@tiptap/extension-code-block-lowlight@2.4.0?bundle';
   import { createLowlight, common } from 'https://esm.sh/lowlight@3?bundle';
 
@@ -2509,6 +3109,194 @@
   const memberSelect = document.getElementById('taskPanelAssignee');
   const commentsCount = document.getElementById('taskPanelCommentsCount');
   const commentsList  = document.getElementById('taskPanelCommentsList');
+  const historyList   = document.getElementById('taskHistoryList');
+  const historyToggle = document.getElementById('taskHistoryToggle');
+  const HISTORY_PREVIEW = 2;
+  let historyExpanded = false;
+  let historyData = [];
+
+  const attachmentsList    = document.getElementById('taskPanelAttachmentsList');
+  const attachmentsCount   = document.getElementById('taskPanelAttachmentsCount');
+  const attachmentsAddBtn  = document.getElementById('taskAttachmentsAddBtn');
+  const attachmentsFileIn  = document.getElementById('taskAttachmentsFileInput');
+  const attachmentsStatus  = document.getElementById('taskAttachmentsStatus');
+
+  const FILE_TYPE_MAP = {
+    pdf:  { color: '#EF4444', label: 'PDF'  },
+    doc:  { color: '#3B82F6', label: 'DOC'  },
+    docx: { color: '#3B82F6', label: 'DOC'  },
+    xls:  { color: '#10B981', label: 'XLS'  },
+    xlsx: { color: '#10B981', label: 'XLS'  },
+    csv:  { color: '#10B981', label: 'CSV'  },
+    ppt:  { color: '#F97316', label: 'PPT'  },
+    pptx: { color: '#F97316', label: 'PPT'  },
+    jpg:  { color: '#A855F7', label: 'JPG'  },
+    jpeg: { color: '#A855F7', label: 'JPG'  },
+    png:  { color: '#A855F7', label: 'PNG'  },
+    gif:  { color: '#A855F7', label: 'GIF'  },
+    svg:  { color: '#A855F7', label: 'SVG'  },
+    webp: { color: '#A855F7', label: 'WEBP' },
+    mp4:  { color: '#F97316', label: 'MP4'  },
+    mov:  { color: '#F97316', label: 'MOV'  },
+    avi:  { color: '#F97316', label: 'AVI'  },
+    mp3:  { color: '#EC4899', label: 'MP3'  },
+    wav:  { color: '#EC4899', label: 'WAV'  },
+    ogg:  { color: '#EC4899', label: 'OGG'  },
+    zip:  { color: '#F59E0B', label: 'ZIP'  },
+    rar:  { color: '#F59E0B', label: 'RAR'  },
+    '7z': { color: '#F59E0B', label: '7Z'   },
+    tar:  { color: '#F59E0B', label: 'TAR'  },
+    gz:   { color: '#F59E0B', label: 'GZ'   },
+    txt:  { color: '#6B7280', label: 'TXT'  },
+    md:   { color: '#6B7280', label: 'MD'   },
+    json: { color: '#6366F1', label: 'JSON' },
+    xml:  { color: '#6366F1', label: 'XML'  },
+    js:   { color: '#6366F1', label: 'JS'   },
+    ts:   { color: '#6366F1', label: 'TS'   },
+    java: { color: '#6366F1', label: 'JAVA' },
+    py:   { color: '#6366F1', label: 'PY'   },
+    html: { color: '#6366F1', label: 'HTML' },
+    css:  { color: '#6366F1', label: 'CSS'  },
+  };
+
+  function getFileTypeInfo(fileName) {
+    if (!fileName) return { color: '#9CA3AF', label: 'FILE' };
+    const dot = fileName.lastIndexOf('.');
+    if (dot < 0 || dot === fileName.length - 1) return { color: '#9CA3AF', label: 'FILE' };
+    const ext = fileName.slice(dot + 1).toLowerCase();
+    return FILE_TYPE_MAP[ext] || { color: '#9CA3AF', label: ext.slice(0, 4).toUpperCase() || 'FILE' };
+  }
+
+  function renderAttachments(attachments) {
+    attachmentsList.innerHTML = '';
+    const list = Array.isArray(attachments) ? attachments : [];
+    attachmentsCount.textContent = `(${list.length})`;
+
+    if (list.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'task-attachments-empty';
+      empty.textContent = 'Aucune pièce jointe.';
+      attachmentsList.appendChild(empty);
+      return;
+    }
+
+    for (const a of list) {
+      const card = document.createElement('a');
+      card.className = 'task-attachment-card';
+      card.title = a.fileName || '';
+      card.dataset.attachmentId = a.id;
+      card.href = '/uploads/' + encodeURIComponent(a.filepath || '');
+      if (a.fileName) card.setAttribute('download', a.fileName);
+      card.target = '_blank';
+      card.rel = 'noopener';
+
+      const info = getFileTypeInfo(a.fileName);
+      const preview = document.createElement('div');
+      preview.className = 'task-attachment-preview';
+      preview.style.background = info.color;
+      preview.textContent = info.label;
+      card.appendChild(preview);
+
+      const name = document.createElement('div');
+      name.className = 'task-attachment-name';
+      name.textContent = a.fileName || '—';
+      card.appendChild(name);
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'task-attachment-delete-btn';
+      removeBtn.title = 'Supprimer';
+      removeBtn.textContent = '✕';
+      removeBtn.addEventListener('click', (e) => {
+        e.preventDefault();   // prevent the <a> from triggering a download
+        e.stopPropagation();
+        removeAttachment(a);
+      });
+      card.appendChild(removeBtn);
+
+      attachmentsList.appendChild(card);
+    }
+  }
+
+  async function removeAttachment(attachment) {
+    if (!activeTask) return;
+    if (!confirm(`Supprimer la pièce jointe "${attachment.fileName || ''}" ?`)) return;
+
+    attachmentsStatus.textContent = 'Suppression…';
+    try {
+      const response = await fetch('/api/tasks/remove-attachment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id, attachmentId: attachment.id })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        attachmentsStatus.textContent = 'Échec';
+        return;
+      }
+      attachmentsStatus.textContent = 'Supprimé ✓';
+      const detail = await fetchTaskDetails(activeTask.id);
+      if (detail && activeTask?.id === detail.taskId) {
+        renderAttachments(detail.attachments || []);
+      }
+      setTimeout(() => { attachmentsStatus.textContent = ''; }, 2000);
+    } catch (err) {
+      console.error('Remove attachment failed', err);
+      attachmentsStatus.textContent = 'Erreur réseau';
+    }
+  }
+
+  attachmentsAddBtn.addEventListener('click', () => {
+    if (!activeTask) return;
+    attachmentsFileIn.value = '';
+    attachmentsFileIn.click();
+  });
+
+  attachmentsFileIn.addEventListener('change', async () => {
+    if (!activeTask) return;
+    const file = attachmentsFileIn.files?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('taskId', activeTask.id);
+    formData.append('file', file);
+
+    attachmentsAddBtn.disabled = true;
+    attachmentsStatus.textContent = 'Envoi…';
+    try {
+      const response = await fetch('/api/tasks/add-attachment', {
+        method: 'POST',
+        headers: { 'X-CSRF-TOKEN': csrfTokenForApi }, // no Content-Type: fetch sets the multipart boundary
+        body: formData
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        attachmentsStatus.textContent = 'Échec';
+        return;
+      }
+
+      attachmentsStatus.textContent = 'Ajouté ✓';
+      const detail = await fetchTaskDetails(activeTask.id);
+      if (detail && activeTask?.id === detail.taskId) {
+        renderAttachments(detail.attachments || []);
+      }
+      setTimeout(() => { attachmentsStatus.textContent = ''; }, 2000);
+    } catch (err) {
+      console.error('Upload attachment failed', err);
+      attachmentsStatus.textContent = 'Erreur réseau';
+    } finally {
+      attachmentsAddBtn.disabled = false;
+      attachmentsFileIn.value = '';
+    }
+  });
   const activityOut   = document.getElementById('taskPanelActivity');
   const modifiedOut   = document.getElementById('taskPanelModified');
   const toolbar     = document.getElementById('editorToolbar');
@@ -2519,8 +3307,18 @@
   const editorStatus = document.getElementById('editorStatus');
   const cancelBtn   = document.getElementById('editorCancel');
   const saveBtn     = document.getElementById('editorSave');
+  const commentEditorZone    = document.getElementById('comment-editor-zone');
+  const commentEditorToolbar = document.getElementById('commentEditorToolbar');
+  const commentEditorStatus  = document.getElementById('commentEditorStatus');
+  const commentEditorCancel  = document.getElementById('commentEditorCancel');
+  const commentEditorSubmit  = document.getElementById('commentEditorSubmit');
   const deleteBtn   = document.getElementById('taskPanelDelete');
-  const persistBtn  = document.getElementById('taskPanelSave');
+  const csrfTokenForApi   = document.querySelector('meta[name="csrf-token"]')?.content || '';
+  const connectedUserId   = document.querySelector('meta[name="connected-user-id"]')?.content || '';
+  let titleAtOpen = '';
+  let taskTypeAtOpen = '';
+  let priorityAtOpen = '';
+  let assigneeAtOpen = '';
 
   // ── Options from rendered DOM ────────────────────────────
   function readColumns() {
@@ -2574,6 +3372,78 @@
     onSelectionUpdate: updateToolbarState,
   });
 
+  // ── Comment editor (same UI as description editor) ───────
+  function updateCommentToolbarState() {
+    const states = {
+      bold:        commentEditor.isActive('bold'),
+      italic:      commentEditor.isActive('italic'),
+      strike:      commentEditor.isActive('strike'),
+      h1:          commentEditor.isActive('heading', { level: 1 }),
+      h2:          commentEditor.isActive('heading', { level: 2 }),
+      bulletList:  commentEditor.isActive('bulletList'),
+      orderedList: commentEditor.isActive('orderedList'),
+      blockquote:  commentEditor.isActive('blockquote'),
+      code:        commentEditor.isActive('code'),
+    };
+    commentEditorToolbar.querySelectorAll('[data-action]').forEach(btn => {
+      btn.classList.toggle('is-active', !!states[btn.dataset.action]);
+    });
+  }
+
+  const commentEditorWrapper = document.getElementById('commentEditorWrapper');
+
+  function expandCommentEditor() {
+    commentEditorWrapper.classList.add('editing');
+    commentEditorToolbar.classList.add('visible');
+    document.getElementById('commentEditorActions').classList.add('visible');
+  }
+  function collapseCommentEditor() {
+    commentEditorWrapper.classList.remove('editing');
+    commentEditorToolbar.classList.remove('visible');
+    document.getElementById('commentEditorActions').classList.remove('visible');
+  }
+
+  const commentEditor = new Editor({
+    element: commentEditorZone,
+    extensions: [
+      StarterKit.configure({ codeBlock: false }),
+      Placeholder.configure({ placeholder: 'Écrire un commentaire…' }),
+    ],
+    content: '<p></p>',
+    editable: true,
+    onFocus() {
+      expandCommentEditor();
+    },
+    onUpdate() {
+      const empty = commentEditor.isEmpty;
+      commentEditorSubmit.disabled = empty;
+      commentEditorStatus.textContent = empty ? '' : 'Brouillon';
+      updateCommentToolbarState();
+    },
+    onSelectionUpdate: updateCommentToolbarState,
+  });
+  commentEditorSubmit.disabled = true;
+
+  commentEditorToolbar.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const chain = commentEditor.chain().focus();
+    const map = {
+      bold:        () => chain.toggleBold().run(),
+      italic:      () => chain.toggleItalic().run(),
+      strike:      () => chain.toggleStrike().run(),
+      h1:          () => chain.toggleHeading({ level: 1 }).run(),
+      h2:          () => chain.toggleHeading({ level: 2 }).run(),
+      bulletList:  () => chain.toggleBulletList().run(),
+      orderedList: () => chain.toggleOrderedList().run(),
+      blockquote:  () => chain.toggleBlockquote().run(),
+      code:        () => chain.toggleCode().run(),
+      undo:        () => chain.undo().run(),
+      redo:        () => chain.redo().run(),
+    };
+    map[btn.dataset.action]?.();
+  });
+
   function setEditMode(on) {
     isEditing = on;
     editor.setEditable(on);
@@ -2625,14 +3495,42 @@
 
   trigger.addEventListener('click', () => setEditMode(true));
   cancelBtn.addEventListener('click', () => {
-    editor.commands.setContent(marked.parse(activeTask?.description || ''));
+    editor.commands.setContent(activeTask?.description || '<p></p>');
     editorStatus.textContent = 'Prêt';
     setEditMode(false);
   });
-  saveBtn.addEventListener('click', () => {
-    if (activeTask) activeTask.description = editor.getHTML();
-    editorStatus.textContent = 'Sauvegardé ✓ (local — pas encore d\'API)';
-    setEditMode(false);
+  saveBtn.addEventListener('click', async () => {
+    if (!activeTask) return;
+    const html = editor.getHTML();
+    const payloadContent = editor.isEmpty ? null : html;
+
+    saveBtn.disabled = true;
+    editorStatus.textContent = 'Sauvegarde…';
+    try {
+      const response = await fetch('/api/tasks/edit-content', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id, content: payloadContent })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        editorStatus.textContent = 'Non sauvegardé';
+        return;
+      }
+      activeTask.description = html;
+      editorStatus.textContent = 'Sauvegardé ✓';
+      setEditMode(false);
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Edit content failed', err);
+      editorStatus.textContent = 'Erreur réseau';
+    } finally {
+      saveBtn.disabled = false;
+    }
   });
 
   // ── Panel open / close ───────────────────────────────────
@@ -2693,11 +3591,329 @@
 
       const content = document.createElement('div');
       content.className = 'task-comment-content';
-      content.textContent = c.content || '';
+      content.innerHTML = c.content || '';
 
       body.append(meta, content);
       item.append(avatar, body);
+
+      if (c.authorId && c.authorId === connectedUserId) {
+        const actions = document.createElement('div');
+        actions.className = 'task-comment-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'task-comment-edit-btn';
+        editBtn.title = 'Modifier';
+        editBtn.textContent = '✎';
+        editBtn.addEventListener('click', () => switchCommentToEdit(item, c, content));
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'task-comment-delete-btn';
+        deleteBtn.title = 'Supprimer';
+        deleteBtn.textContent = '✕';
+        deleteBtn.addEventListener('click', () => removeComment(c));
+
+        actions.append(editBtn, deleteBtn);
+        item.appendChild(actions);
+      }
+
       commentsList.appendChild(item);
+    }
+  }
+
+  const COMMENT_TOOLBAR_HTML = `
+    <button class="toolbar-btn" type="button" data-action="bold"        title="Gras"><b>B</b></button>
+    <button class="toolbar-btn" type="button" data-action="italic"      title="Italique"><i>I</i></button>
+    <button class="toolbar-btn" type="button" data-action="strike"      title="Barré"><s>S</s></button>
+    <div class="toolbar-divider"></div>
+    <button class="toolbar-btn" type="button" data-action="h1"          title="Titre 1">H1</button>
+    <button class="toolbar-btn" type="button" data-action="h2"          title="Titre 2">H2</button>
+    <div class="toolbar-divider"></div>
+    <button class="toolbar-btn" type="button" data-action="bulletList"  title="Liste à puces">≡</button>
+    <button class="toolbar-btn" type="button" data-action="orderedList" title="Liste ordonnée">≔</button>
+    <div class="toolbar-divider"></div>
+    <button class="toolbar-btn" type="button" data-action="blockquote"  title="Citation">"</button>
+    <button class="toolbar-btn" type="button" data-action="code"        title="Code inline">&lt;/&gt;</button>
+    <div class="toolbar-divider"></div>
+    <button class="toolbar-btn" type="button" data-action="undo"        title="Annuler">↩</button>
+    <button class="toolbar-btn" type="button" data-action="redo"        title="Refaire">↪</button>
+  `;
+
+  function hexWithAlpha(hex, alpha) {
+    const a = Math.round(alpha * 255).toString(16).padStart(2, '0');
+    return hex + a;
+  }
+
+  function renderColumnTransitions(transitions) {
+    historyData = Array.isArray(transitions) ? transitions : [];
+    paintHistory();
+  }
+
+  function paintHistory() {
+    historyList.innerHTML = '';
+    if (historyData.length === 0) {
+      const empty = document.createElement('li');
+      empty.className = 'task-history-empty';
+      empty.textContent = 'Aucun mouvement.';
+      historyList.appendChild(empty);
+      historyToggle.hidden = true;
+      return;
+    }
+
+    const slice = historyExpanded ? historyData : historyData.slice(0, HISTORY_PREVIEW);
+    for (const t of slice) {
+      historyList.appendChild(buildHistoryItem(t));
+    }
+
+    if (historyData.length > HISTORY_PREVIEW) {
+      historyToggle.hidden = false;
+      historyToggle.textContent = historyExpanded
+        ? 'Réduire'
+        : `Voir tout (${historyData.length})`;
+    } else {
+      historyToggle.hidden = true;
+    }
+  }
+
+  function buildHistoryItem(t) {
+    const li = document.createElement('li');
+    li.className = 'task-history-item';
+
+    // Source side. "fromColumnId" present + null label means the column was removed.
+    if (t.fromColumnId) {
+      const from = document.createElement('span');
+      from.className = 'task-history-col';
+      if (t.fromColumnLabel) {
+        const fromColor = t.fromColumnColor || '#999';
+        from.style.background = hexWithAlpha(fromColor, 0.18);
+        from.style.color = fromColor;
+        from.textContent = t.fromColumnLabel;
+      } else {
+        from.style.background = '#eee';
+        from.style.color = '#999';
+        from.textContent = 'supprimée';
+      }
+      li.appendChild(from);
+
+      const arrow = document.createElement('span');
+      arrow.className = 'task-history-arrow';
+      arrow.textContent = '→';
+      li.appendChild(arrow);
+    } else {
+      const created = document.createElement('span');
+      created.className = 'task-history-arrow';
+      created.textContent = 'Créée dans';
+      li.appendChild(created);
+    }
+
+    // Target side. If the column was removed (label null), show a muted "supprimée" badge.
+    const to = document.createElement('span');
+    to.className = 'task-history-col';
+    if (t.toColumnLabel) {
+      const toColor = t.toColumnColor || '#999';
+      to.style.background = hexWithAlpha(toColor, 0.18);
+      to.style.color = toColor;
+      to.textContent = t.toColumnLabel;
+    } else {
+      to.style.background = '#eee';
+      to.style.color = '#999';
+      to.textContent = 'supprimée';
+    }
+    li.appendChild(to);
+
+    const meta = document.createElement('span');
+    meta.className = 'task-history-meta';
+    const actor = t.actorUsername ? `par ${t.actorUsername} · ` : '';
+    meta.textContent = `${actor}${formatRelative(t.movedAt)}`;
+    meta.title = t.movedAt || '';
+    li.appendChild(meta);
+
+    return li;
+  }
+
+  historyToggle.addEventListener('click', () => {
+    historyExpanded = !historyExpanded;
+    paintHistory();
+  });
+
+  function bindToolbarToEditor(toolbarEl, instance) {
+    function updateState() {
+      const states = {
+        bold:        instance.isActive('bold'),
+        italic:      instance.isActive('italic'),
+        strike:      instance.isActive('strike'),
+        h1:          instance.isActive('heading', { level: 1 }),
+        h2:          instance.isActive('heading', { level: 2 }),
+        bulletList:  instance.isActive('bulletList'),
+        orderedList: instance.isActive('orderedList'),
+        blockquote:  instance.isActive('blockquote'),
+        code:        instance.isActive('code'),
+      };
+      toolbarEl.querySelectorAll('[data-action]').forEach(btn => {
+        btn.classList.toggle('is-active', !!states[btn.dataset.action]);
+      });
+    }
+    toolbarEl.addEventListener('click', e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const chain = instance.chain().focus();
+      const map = {
+        bold:        () => chain.toggleBold().run(),
+        italic:      () => chain.toggleItalic().run(),
+        strike:      () => chain.toggleStrike().run(),
+        h1:          () => chain.toggleHeading({ level: 1 }).run(),
+        h2:          () => chain.toggleHeading({ level: 2 }).run(),
+        bulletList:  () => chain.toggleBulletList().run(),
+        orderedList: () => chain.toggleOrderedList().run(),
+        blockquote:  () => chain.toggleBlockquote().run(),
+        code:        () => chain.toggleCode().run(),
+        undo:        () => chain.undo().run(),
+        redo:        () => chain.redo().run(),
+      };
+      map[btn.dataset.action]?.();
+    });
+    return updateState;
+  }
+
+  function switchCommentToEdit(item, comment, contentEl) {
+    const original = comment.content || '';
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'task-comment-edit-wrapper';
+
+    const editorWrapper = document.createElement('div');
+    editorWrapper.className = 'editor-wrapper editing';
+
+    const toolbar = document.createElement('div');
+    toolbar.className = 'editor-toolbar visible';
+    toolbar.innerHTML = COMMENT_TOOLBAR_HTML;
+
+    const zone = document.createElement('div');
+    zone.className = 'comment-edit-zone';
+
+    const actions = document.createElement('div');
+    actions.className = 'editor-actions visible';
+    const status = document.createElement('span');
+    status.style.fontSize = '11px';
+    status.style.color = '#999';
+    status.textContent = 'Édition';
+    const btns = document.createElement('div');
+    btns.style.display = 'flex';
+    btns.style.gap = '6px';
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'btn-ghost';
+    cancelBtn.textContent = 'Annuler';
+    const saveBtn = document.createElement('button');
+    saveBtn.type = 'button';
+    saveBtn.className = 'btn-primary';
+    saveBtn.textContent = 'Sauvegarder';
+    btns.append(cancelBtn, saveBtn);
+    actions.append(status, btns);
+
+    editorWrapper.append(toolbar, zone, actions);
+    wrapper.append(editorWrapper);
+    contentEl.replaceWith(wrapper);
+    item.classList.add('editing');
+
+    const inlineEditor = new Editor({
+      element: zone,
+      extensions: [ StarterKit.configure({ codeBlock: false }) ],
+      content: original || '<p></p>',
+      editable: true,
+    });
+    const refreshState = bindToolbarToEditor(toolbar, inlineEditor);
+    inlineEditor.on('update', refreshState);
+    inlineEditor.on('selectionUpdate', refreshState);
+    inlineEditor.commands.focus('end');
+
+    function restore() {
+      inlineEditor.destroy();
+      wrapper.replaceWith(contentEl);
+      item.classList.remove('editing');
+    }
+
+    cancelBtn.addEventListener('click', restore);
+
+    saveBtn.addEventListener('click', async () => {
+      if (inlineEditor.isEmpty) {
+        restore();
+        return;
+      }
+      const newHtml = inlineEditor.getHTML();
+      if (newHtml === original) {
+        restore();
+        return;
+      }
+      saveBtn.disabled = true;
+      status.textContent = 'Sauvegarde…';
+      try {
+        const response = await fetch('/api/tasks/edit-comment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+          body: JSON.stringify({
+            taskId: activeTask.id,
+            commentId: comment.commentId,
+            content: newHtml
+          })
+        });
+        if (!response.ok) {
+          const body = await response.json().catch(() => null);
+          const msg = body?.errors
+            ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+            : (body?.message || `Erreur ${response.status}`);
+          alert(msg);
+          status.textContent = 'Non sauvegardé';
+          saveBtn.disabled = false;
+          return;
+        }
+        inlineEditor.destroy();
+        const detail = await fetchTaskDetails(activeTask.id);
+        if (detail && activeTask?.id === detail.taskId) {
+          renderComments(detail.comments || []);
+          commentsCount.textContent = `(${(detail.comments || []).length})`;
+          renderColumnTransitions(detail.columnTransitions || []);
+        }
+        window.refreshBoardTasks?.();
+      } catch (err) {
+        console.error('Edit comment failed', err);
+        status.textContent = 'Erreur réseau';
+        saveBtn.disabled = false;
+      }
+    });
+  }
+
+  async function removeComment(comment) {
+    if (!activeTask) return;
+    if (!confirm('Supprimer ce commentaire ?')) return;
+
+    try {
+      const response = await fetch('/api/tasks/remove-comment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({
+          taskId: activeTask.id,
+          commentId: comment.commentId
+        })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        return;
+      }
+      const detail = await fetchTaskDetails(activeTask.id);
+      if (detail && activeTask?.id === detail.taskId) {
+        renderComments(detail.comments || []);
+        commentsCount.textContent = `(${(detail.comments || []).length})`;
+        renderColumnTransitions(detail.columnTransitions || []);
+      }
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Remove comment failed', err);
     }
   }
 
@@ -2727,13 +3943,22 @@
 
     colLabel.textContent  = columns.find(c => c.id === task.columnId)?.label || '—';
     titleInput.value      = task.title || '';
+    titleAtOpen           = titleInput.value;
+    taskTypeAtOpen        = typeSelect.value;
+    priorityAtOpen        = prioSelect.value;
+    assigneeAtOpen        = memberSelect.value;
     commentsCount.textContent = `(${task.commentsCount ?? 0})`;
     activityOut.textContent   = formatRelative(task.lastActivityAt);
     modifiedOut.textContent   = formatRelative(task.lastModifiedAt);
 
-    // Content + comments come from the detail endpoint (lazy)
+    // Content + comments + attachments come from the detail endpoint (lazy)
     editor.commands.setContent('<p><em style="color:#999">Chargement…</em></p>');
     commentsList.innerHTML = '<div class="task-comments-loading">Chargement…</div>';
+    historyExpanded = false;
+    historyData = [];
+    paintHistory();
+    renderAttachments([]);
+    attachmentsStatus.textContent = '';
     editorStatus.textContent = 'Prêt';
     setEditMode(false);
 
@@ -2743,10 +3968,13 @@
 
     fetchTaskDetails(task.id).then(detail => {
       if (!detail || activeTask?.id !== task.id) return; // panel may have been closed/changed
+      console.log('[task-panel] detail received', detail);
       activeTask.description = detail.content || '';
-      editor.commands.setContent(marked.parse(activeTask.description || ''));
+      editor.commands.setContent(activeTask.description || '<p></p>');
       renderComments(detail.comments || []);
       commentsCount.textContent = `(${(detail.comments || []).length})`;
+      renderColumnTransitions(detail.columnTransitions || []);
+      renderAttachments(detail.attachments || []);
     }).catch(() => {
       editor.commands.setContent('<p></p>');
       commentsList.innerHTML = '<div class="task-comments-empty">Impossible de charger les détails.</div>';
@@ -2770,22 +3998,213 @@
     if (activeTask) activeTask.columnId = colSelect.value;
     colLabel.textContent = readColumns().find(c => c.id === colSelect.value)?.label || '—';
   });
-  typeSelect.addEventListener('change',   () => { if (activeTask) activeTask.taskTypeId = typeSelect.value; });
-  prioSelect.addEventListener('change',   () => { if (activeTask) activeTask.priority   = prioSelect.value; });
-  memberSelect.addEventListener('change', () => { if (activeTask) activeTask.assigneeId = memberSelect.value || null; });
-  titleInput.addEventListener('input',    () => { if (activeTask) activeTask.title      = titleInput.value; });
+  async function persistTaskTypeIfChanged() {
+    if (!activeTask) return;
+    const newTypeId = typeSelect.value;
+    if (newTypeId === taskTypeAtOpen) return;
 
-  persistBtn.addEventListener('click', () => {
-    // TODO: brancher sur PATCH /api/tasks/{id} quand l'endpoint existera
-    alert('Endpoint update task pas encore disponible — modifs gardées en mémoire seulement.');
+    try {
+      const response = await fetch('/api/tasks/change-task-type', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id, taskTypeId: newTypeId })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        typeSelect.value = taskTypeAtOpen;
+        return;
+      }
+      taskTypeAtOpen = newTypeId;
+      activeTask.taskTypeId = newTypeId;
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Change task type failed', err);
+      typeSelect.value = taskTypeAtOpen;
+    }
+  }
+  typeSelect.addEventListener('change', persistTaskTypeIfChanged);
+  async function persistPriorityIfChanged() {
+    if (!activeTask) return;
+    const newPriority = prioSelect.value;
+    if (newPriority === priorityAtOpen) return;
+
+    try {
+      const response = await fetch('/api/tasks/change-priority', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id, priority: newPriority })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        prioSelect.value = priorityAtOpen;
+        return;
+      }
+      priorityAtOpen = newPriority;
+      activeTask.priority = newPriority;
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Change priority failed', err);
+      prioSelect.value = priorityAtOpen;
+    }
+  }
+  prioSelect.addEventListener('change', persistPriorityIfChanged);
+  async function persistAssigneeIfChanged() {
+    if (!activeTask) return;
+    const newAssigneeId = memberSelect.value || '';
+    if (newAssigneeId === assigneeAtOpen) return;
+
+    try {
+      const response = await fetch('/api/tasks/change-assignment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id, assigneeId: newAssigneeId || null })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        memberSelect.value = assigneeAtOpen;
+        return;
+      }
+      assigneeAtOpen = newAssigneeId;
+      activeTask.assigneeId = newAssigneeId || null;
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Change assignment failed', err);
+      memberSelect.value = assigneeAtOpen;
+    }
+  }
+  memberSelect.addEventListener('change', persistAssigneeIfChanged);
+  async function persistTitleIfChanged() {
+    if (!activeTask) return;
+    const newTitle = titleInput.value.trim();
+    if (newTitle === titleAtOpen) return;
+    if (!newTitle) {
+      titleInput.value = titleAtOpen;
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/tasks/rename', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id, title: newTitle })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        titleInput.value = titleAtOpen;
+        return;
+      }
+      titleAtOpen = newTitle;
+      activeTask.title = newTitle;
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Rename task failed', err);
+      titleInput.value = titleAtOpen;
+    }
+  }
+
+  titleInput.addEventListener('blur', persistTitleIfChanged);
+  titleInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); titleInput.blur(); }
+    if (e.key === 'Escape') { titleInput.value = titleAtOpen; titleInput.blur(); }
   });
-  deleteBtn.addEventListener('click', () => {
-    // TODO: brancher sur DELETE /api/tasks/{id} quand l'endpoint existera
+
+  deleteBtn.addEventListener('click', async () => {
+    if (!activeTask) return;
     if (!confirm('Supprimer cette tâche ?')) return;
-    alert('Endpoint delete task pas encore disponible.');
+
+    deleteBtn.disabled = true;
+    try {
+      const response = await fetch('/api/tasks/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        return;
+      }
+      closePanel();
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Delete task failed', err);
+    } finally {
+      deleteBtn.disabled = false;
+    }
   });
 
   // ── Public API consumed by buildTaskCard ─────────────────
+  // ── Comment editor handlers ──────────────────────────────
+  commentEditorCancel.addEventListener('click', () => {
+    commentEditor.commands.clearContent(true);
+    commentEditor.commands.blur();
+    commentEditorStatus.textContent = '';
+    commentEditorSubmit.disabled = true;
+    collapseCommentEditor();
+  });
+
+  commentEditorSubmit.addEventListener('click', async () => {
+    if (!activeTask || commentEditor.isEmpty) return;
+    const html = commentEditor.getHTML();
+
+    commentEditorSubmit.disabled = true;
+    commentEditorStatus.textContent = 'Envoi…';
+    try {
+      const response = await fetch('/api/tasks/add-comment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi },
+        body: JSON.stringify({ taskId: activeTask.id, content: html })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const msg = body?.errors
+          ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+          : (body?.message || `Erreur ${response.status}`);
+        alert(msg);
+        commentEditorStatus.textContent = 'Non envoyé';
+        commentEditorSubmit.disabled = false;
+        return;
+      }
+
+      commentEditor.commands.clearContent(true);
+      commentEditor.commands.blur();
+      commentEditorStatus.textContent = '';
+      collapseCommentEditor();
+
+      // Refresh comments from the detail endpoint and re-render
+      const detail = await fetchTaskDetails(activeTask.id);
+      if (detail && activeTask?.id === detail.taskId) {
+        renderComments(detail.comments || []);
+        commentsCount.textContent = `(${(detail.comments || []).length})`;
+        renderColumnTransitions(detail.columnTransitions || []);
+      }
+      window.refreshBoardTasks?.();
+    } catch (err) {
+      console.error('Add comment failed', err);
+      commentEditorStatus.textContent = 'Erreur réseau';
+      commentEditorSubmit.disabled = false;
+    }
+  });
+
   window.openTaskPanel = openPanel;
 </script>
 

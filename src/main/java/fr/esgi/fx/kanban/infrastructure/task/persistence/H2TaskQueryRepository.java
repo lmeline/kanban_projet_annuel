@@ -1,9 +1,12 @@
 package fr.esgi.fx.kanban.infrastructure.task.persistence;
 
+import fr.esgi.fx.kanban.application.shared.readmodels.Paginator;
 import fr.esgi.fx.kanban.application.task.ports.TaskQueryRepository;
+import fr.esgi.fx.kanban.application.task.queries.RetrieveUserTasksQuery;
 import fr.esgi.fx.kanban.application.task.readmodels.TaskReadModel;
 import fr.esgi.fx.kanban.application.task.readmodels.TaskSummary;
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
+import fr.esgi.fx.kanban.domain.task.exceptions.TaskException;
 import fr.esgi.fx.kanban.domain.task.valueobjects.TaskId;
 import fr.esgi.fx.kanban.infrastructure.shared.config.JdbcTemplate;
 import fr.esgi.fx.kanban.infrastructure.shared.exceptions.DatabaseException;
@@ -18,6 +21,38 @@ public final class H2TaskQueryRepository extends H2Repository implements TaskQue
     }
 
     @Override
+    public Paginator<TaskSummary> retrieveUserTasks(RetrieveUserTasksQuery query) {
+        try {
+            List<TaskSummary> tasks = database.queryMany(
+                    """
+                                SELECT
+                                    *
+                                FROM
+                                    list_tasks
+                                WHERE
+                                    assignee_id = ?
+                                ORDER BY last_activity_at DESC, id DESC LIMIT (?+1) OFFSET ?;
+                            """,
+                    TaskReadModelRowMapper::toSummary,
+                    query.connectedUser().value(),
+                    query.pagination().size(),
+                    query.pagination().size() * (query.pagination().page() - 1)
+            );
+
+            boolean hasNext = false;
+
+            if (tasks.size() > query.pagination().size()) {
+                hasNext = true;
+                tasks.removeLast();
+            }
+
+            return new Paginator<>(tasks, hasNext);
+        } catch (DatabaseException e) {
+            throw new TaskException.RepositoryFailure(e);
+        }
+    }
+
+    @Override
     public List<TaskSummary> retrieveBoardTasks(BoardId boardId) {
         try {
             return database.queryMany(
@@ -26,7 +61,7 @@ public final class H2TaskQueryRepository extends H2Repository implements TaskQue
                     boardId.value()
             );
         } catch (DatabaseException e) {
-            throw new TaskQueryRepository.Failed(e);
+            throw new TaskException.RepositoryFailure(e);
         }
     }
 
@@ -39,7 +74,7 @@ public final class H2TaskQueryRepository extends H2Repository implements TaskQue
                     taskId.value()
             );
         } catch (DatabaseException e) {
-            throw new TaskQueryRepository.Failed(e);
+            throw new TaskException.RepositoryFailure(e);
         }
     }
 }

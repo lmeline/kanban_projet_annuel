@@ -4,6 +4,7 @@ import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.Response.Status;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.WebContext;
 import org.thymeleaf.web.IWebExchange;
@@ -97,16 +98,20 @@ public abstract class BaseHtmlServlet extends BaseServlet {
     /**
      * Sends an error to the container to be handled by web.xml configuration.
      */
-    protected void sendError(HttpServletResponse resp, int status, String message) {
+    protected void sendError(HttpServletResponse resp, Status status, String message) {
         try {
             if (message != null) {
-                resp.sendError(status, message);
+                resp.sendError(status.getStatusCode(), message);
             } else {
-                resp.sendError(status);
+                resp.sendError(status.getStatusCode());
             }
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    protected void sendError(HttpServletResponse resp, Status status) {
+        sendError(resp, status, null);
     }
 
     /**
@@ -115,7 +120,7 @@ public abstract class BaseHtmlServlet extends BaseServlet {
      */
     protected void handleException(HttpServletRequest req, HttpServletResponse resp, Exception e) {
         e.printStackTrace();
-        sendError(resp, 500, null);
+        sendError(resp, Status.INTERNAL_SERVER_ERROR);
     }
 
     /**

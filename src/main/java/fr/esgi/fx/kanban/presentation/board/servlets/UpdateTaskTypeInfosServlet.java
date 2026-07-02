@@ -10,6 +10,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.Response.Status;
 
 @WebServlet(name = "UpdateTaskTypeInfosServlet", value = "/api/boards/update-task-type-infos")
 public class UpdateTaskTypeInfosServlet extends BaseApiServlet {
@@ -30,18 +31,18 @@ public class UpdateTaskTypeInfosServlet extends BaseApiServlet {
         if (!errors.isEmpty()) throw new RequestValidationException(errors);
 
         handler.handle(request.toCommand(getConnectedUser(req).id()));
-        sendSuccess(resp, 204);
+        sendSuccess(resp, Status.NO_CONTENT);
     }
 
     @Override
     protected void handleException(HttpServletResponse resp, Exception e) {
         e.printStackTrace();
         switch (e) {
-            case BoardException.NotFound ex -> sendError(resp, 404, ex.getMessage());
-            case BoardException.Unauthorized ex -> sendError(resp, 403, ex.getMessage());
-            case BoardException.TaskTypeNotFound ex -> sendError(resp, 404, ex.getMessage());
-            case BoardException.TaskTypeLabelAlreadyTaken ex -> sendError(resp, 409, ex.getMessage());
-            case BoardException.TaskTypeColorAlreadyTaken ex -> sendError(resp, 409, ex.getMessage());
+            case BoardException.NotFound ex                  -> sendError(resp, Status.NOT_FOUND, ex.getMessage());
+            case BoardException.Unauthorized ex              -> sendError(resp, Status.FORBIDDEN, ex.getMessage());
+            case BoardException.TaskTypeNotFound ex          -> sendError(resp, Status.NOT_FOUND, ex.getMessage());
+            case BoardException.TaskTypeLabelAlreadyTaken ex -> sendError(resp, Status.CONFLICT, ex.getMessage());
+            case BoardException.TaskTypeColorAlreadyTaken ex -> sendError(resp, Status.CONFLICT, ex.getMessage());
             default -> super.handleException(resp, e);
         }
     }
