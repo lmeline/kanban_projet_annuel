@@ -10,6 +10,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.Response.Status;
 
 import java.util.List;
 import java.util.Map;
@@ -36,7 +37,6 @@ public class RetrieveBoardTasksServlet extends BaseApiServlet {
 
         List<TaskSummary> tasks = handler.handle(request.toQuery());
 
-        resp.setStatus(200);
-        sendJson(resp, Map.of("tasks", tasks));
+        sendSuccess(resp, Status.OK, Map.of("tasks", tasks));
     }
 }

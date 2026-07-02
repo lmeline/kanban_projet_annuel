@@ -11,6 +11,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.Response.Status;
 
 import java.util.Map;
 
@@ -34,20 +35,17 @@ public class AddMemberServlet extends BaseApiServlet {
 
         UserId createdMemberId = handler.handle(request.toCommand(getConnectedUser(req).id()));
 
-        resp.setStatus(201);
-        sendJson(resp, Map.of(
-                "memberId", createdMemberId.toString()
-        ));
+        sendSuccess(resp, Status.CREATED, Map.of("memberId", createdMemberId.toString()));
     }
 
     @Override
     protected void handleException(HttpServletResponse resp, Exception e) {
         e.printStackTrace();
         switch (e) {
-            case BoardException.NotFound ex -> sendError(resp, 404, ex.getMessage());
-            case BoardException.Unauthorized ex -> sendError(resp, 403, ex.getMessage());
-            case BoardException.MemberAlreadyPresent ex -> sendError(resp, 409, ex.getMessage());
-            case BoardException.UnknownUser ex -> sendError(resp, 404, ex.getMessage());
+            case BoardException.NotFound ex             -> sendError(resp, Status.NOT_FOUND, ex.getMessage());
+            case BoardException.Unauthorized ex         -> sendError(resp, Status.FORBIDDEN, ex.getMessage());
+            case BoardException.MemberAlreadyPresent ex -> sendError(resp, Status.CONFLICT, ex.getMessage());
+            case BoardException.UnknownUser ex          -> sendError(resp, Status.NOT_FOUND, ex.getMessage());
             default -> super.handleException(resp, e);
         }
     }

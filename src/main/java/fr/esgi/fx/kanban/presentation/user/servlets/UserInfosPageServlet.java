@@ -11,9 +11,9 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.Response.Status;
 
 import java.util.Map;
-import java.util.Objects;
 
 @WebServlet(name = "RetrieveUserServlet", value = "/user/account")
 public class UserInfosPageServlet extends BaseHtmlServlet {
@@ -37,10 +37,9 @@ public class UserInfosPageServlet extends BaseHtmlServlet {
 
     @Override
     protected void handleException(HttpServletRequest req, HttpServletResponse resp, Exception e) {
-        if (Objects.requireNonNull(e) instanceof UserException.NotFound ex) {
-            sendError(resp, 404, ex.getMessage());
-        } else {
-            super.handleException(req, resp, e);
+        switch (e) {
+            case UserException.NotFound ex -> sendError(resp, Status.NOT_FOUND, ex.getMessage());
+            default -> super.handleException(req, resp, e);
         }
     }
 }

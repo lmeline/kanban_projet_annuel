@@ -1,5 +1,7 @@
 package fr.esgi.fx.kanban.infrastructure.board.persistence;
 
+import fr.esgi.fx.kanban.application.task.ports.BoardMembershipChecker;
+import fr.esgi.fx.kanban.application.task.ports.TaskIntegrityChecker;
 import fr.esgi.fx.kanban.domain.board.Board;
 import fr.esgi.fx.kanban.domain.board.BoardMember;
 import fr.esgi.fx.kanban.domain.board.Column;
@@ -7,6 +9,9 @@ import fr.esgi.fx.kanban.domain.board.TaskType;
 import fr.esgi.fx.kanban.domain.board.exceptions.BoardException;
 import fr.esgi.fx.kanban.domain.board.ports.BoardRepository;
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
+import fr.esgi.fx.kanban.domain.board.valueobjects.ColumnId;
+import fr.esgi.fx.kanban.domain.board.valueobjects.TaskTypeId;
+import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import fr.esgi.fx.kanban.infrastructure.shared.config.JdbcTemplate;
 import fr.esgi.fx.kanban.infrastructure.shared.exceptions.DatabaseException;
 import fr.esgi.fx.kanban.infrastructure.shared.persistence.H2Repository;
@@ -17,7 +22,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-public class H2BoardRepository extends H2Repository implements BoardRepository {
+public class H2BoardRepository extends H2Repository
+        implements BoardRepository, BoardMembershipChecker, TaskIntegrityChecker {
     public H2BoardRepository(JdbcTemplate database) {
         super(database);
     }
@@ -129,6 +135,38 @@ public class H2BoardRepository extends H2Repository implements BoardRepository {
             );
         } catch (DatabaseException e) {
             throw new BoardException.RepositoryFailure(e);
+        }
+    }
+
+    @Override
+    public boolean isMember(UserId userId, BoardId boardId) {
+        try {
+            return database.queryOne(
+                    "SELECT EXISTS(SELECT 1 FROM boards_members WHERE user_id = ? AND board_id = ?) AS present",
+                    rs -> rs.getBoolean("present"),
+                    userId.value(), boardId.value()
+            ).orElse(false);
+        } catch (DatabaseException e) {
+            throw new BoardMembershipChecker.Failure(e);
+        }
+    }
+
+    @Override
+    public boolean hasValidIntegrity(BoardId boardId, ColumnId columnId, TaskTypeId taskTypeId) {
+        try {
+            return database.queryOne(
+                    """
+                            SELECT (
+                                EXISTS(SELECT 1 FROM `columns`   WHERE id = ? AND board_id = ?)
+                            AND EXISTS(SELECT 1 FROM task_types WHERE id = ? AND board_id = ?)
+                            ) AS valid
+                            """,
+                    rs -> rs.getBoolean("valid"),
+                    columnId.value(), boardId.value(),
+                    taskTypeId.value(), boardId.value()
+            ).orElse(false);
+        } catch (DatabaseException e) {
+            throw new TaskIntegrityChecker.Failure(e);
         }
     }
 }

@@ -5,13 +5,13 @@ import fr.esgi.fx.kanban.application.board.readmodels.BoardSummary;
 import fr.esgi.fx.kanban.application.shared.queries.exceptions.QueryParameterException;
 import fr.esgi.fx.kanban.application.shared.readmodels.Paginator;
 import fr.esgi.fx.kanban.presentation.board.requests.RetrieveUserBoardsRequest;
-import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationException;
 import fr.esgi.fx.kanban.presentation.shared.servlets.BaseApiServlet;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.Response.Status;
 
 @WebServlet(name = "RetrieveUserBoardsServlet", value = "/api/user-boards")
 public class RetrieveUserBoardsServlet extends BaseApiServlet {
@@ -34,15 +34,14 @@ public class RetrieveUserBoardsServlet extends BaseApiServlet {
 
         Paginator<BoardSummary> result = handler.handle(request.toQuery(getConnectedUser(req).id()));
 
-        sendJson(resp, result);
+        sendSuccess(resp, Status.OK, result);
     }
 
     @Override
     protected void handleException(HttpServletResponse resp, Exception e) {
         e.printStackTrace();
         switch (e) {
-            case QueryParameterException ex -> sendError(resp, 400, ex.getMessage());
-            case RequestValidationException ex -> super.handleException(resp, ex);
+            case QueryParameterException ex -> sendError(resp, Status.BAD_REQUEST, ex.getMessage());
             default -> super.handleException(resp, e);
         }
     }
