@@ -16,6 +16,16 @@
     </servlet-mapping>
 
     <!-- ============================================================ -->
+    <!-- Assets statiques (css/js/img) : mêmes raisons que ci-dessus, -->
+    <!-- sans quoi RootServlet ("/") capture /static/** et renvoie    -->
+    <!-- 404 au lieu de laisser Tomcat servir les fichiers.           -->
+    <!-- ============================================================ -->
+    <servlet-mapping>
+        <servlet-name>default</servlet-name>
+        <url-pattern>/static/*</url-pattern>
+    </servlet-mapping>
+
+    <!-- ============================================================ -->
     <!-- Filters                                                      -->
     <!-- Order is significant: Guest -> Auth -> Csrf.                 -->
     <!--   Guest redirects logged-in users away from /auth pages.     -->
