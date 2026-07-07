@@ -16,14 +16,19 @@ public abstract class BaseMiddleware implements Filter {
         return new HttpSessionStore(request);
     }
 
+    protected boolean isStaticResource(HttpServletRequest request) {
+        return path(request).startsWith("/static/");
+    }
+
+    protected boolean isGuestRoute(HttpServletRequest request) {
+        return PUBLIC_ROUTES.contains(path(request));
+    }
+
     protected boolean isPublicRoute(HttpServletRequest request) {
-        String path = request.getRequestURI()
-                .substring(request.getContextPath().length());
+        return isStaticResource(request) || isGuestRoute(request);
+    }
 
-        if (path.startsWith("/static/")) {
-            return true;
-        }
-
-        return PUBLIC_ROUTES.stream().anyMatch(path::equals);
+    private String path(HttpServletRequest request) {
+        return request.getRequestURI().substring(request.getContextPath().length());
     }
 }

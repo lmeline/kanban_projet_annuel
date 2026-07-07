@@ -19,7 +19,7 @@ public class GuestMiddleware extends BaseMiddleware {
         HttpServletRequest request = (HttpServletRequest) req;
         HttpServletResponse response = (HttpServletResponse) resp;
 
-        if (!isPublicRoute(request)) {
+        if (!isGuestRoute(request)) {
             chain.doFilter(req, resp);
             return;
         }
