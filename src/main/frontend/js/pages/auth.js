@@ -93,7 +93,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function showLogin() {
-        console.log("showLogin appelé");
         formTitle.textContent = "Login to your Account";
         signupForm.classList.add("hidden");
         loginForm.classList.remove("hidden");
@@ -108,7 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function showSignup() {
-        console.log("showSignup appelé");
+
         formTitle.textContent = "Create your Account";
         loginForm.classList.add("hidden");
         signupForm.classList.remove("hidden");
