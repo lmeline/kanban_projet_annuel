@@ -17,6 +17,7 @@ import fr.esgi.fx.kanban.domain.task.valueobjects.Position;
 import fr.esgi.fx.kanban.domain.task.valueobjects.TaskId;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import fr.esgi.fx.kanban.infrastructure.shared.config.JdbcTemplate;
+import fr.esgi.fx.kanban.infrastructure.shared.outbox.OutboxWriter;
 import fr.esgi.fx.kanban.infrastructure.shared.exceptions.DatabaseException;
 import fr.esgi.fx.kanban.infrastructure.shared.persistence.H2Repository;
 
@@ -24,14 +25,15 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 public final class H2TaskRepository extends H2Repository
         implements TaskRepository, TaskDependenciesChecker, MemberAssignmentCleaner, TaskMovementRecorder {
+    private final OutboxWriter outboxWriter;
 
-    public H2TaskRepository(JdbcTemplate database) {
+    public H2TaskRepository(JdbcTemplate database, OutboxWriter outboxWriter) {
         super(database);
+        this.outboxWriter = outboxWriter;
     }
 
     @Override
@@ -99,6 +101,7 @@ public final class H2TaskRepository extends H2Repository
                 );
                 syncAttachments(conn, task.id(), task.attachments());
                 syncComments(conn, task.id(), task.comments());
+                outboxWriter.write(conn, task.pullEvents());
             });
         } catch (DatabaseException e) {
             throw new TaskException.RepositoryFailure(e);

@@ -117,3 +117,14 @@ CREATE TABLE attachments (
     FOREIGN KEY (uploaded_by_id) REFERENCES users(id) ON DELETE SET NULL,
     FOREIGN KEY (related_task_id) REFERENCES tasks(id) ON DELETE CASCADE
 );
+
+CREATE TABLE outbox_events (
+   id UUID PRIMARY KEY,
+   type VARCHAR(100) NOT NULL,
+   payload TEXT NOT NULL,
+   occurred_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+   processed_at DATETIME,
+   attempts INT NOT NULL DEFAULT 0,
+   last_error VARCHAR(1024)
+);
+CREATE INDEX idx_outbox_pending ON outbox_events(processed_at, attempts);
