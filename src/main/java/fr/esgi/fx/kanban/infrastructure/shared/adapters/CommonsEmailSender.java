@@ -1,6 +1,6 @@
 package fr.esgi.fx.kanban.infrastructure.shared.adapters;
 
-import fr.esgi.fx.kanban.application.shared.ports.EmailMessage;
+import fr.esgi.fx.kanban.application.shared.ports.EmailContent;
 import fr.esgi.fx.kanban.application.shared.ports.EmailSender;
 import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
 import fr.esgi.fx.kanban.infrastructure.shared.config.SmtpConfig;
@@ -18,7 +18,7 @@ public final class CommonsEmailSender implements EmailSender {
     }
 
     @Override
-    public void send(Email to, String subject, EmailMessage content) {
+    public void send(Email to, EmailContent content) {
         try {
             HtmlEmail email = new HtmlEmail();
             email.setCharset("UTF-8");
@@ -33,9 +33,8 @@ public final class CommonsEmailSender implements EmailSender {
             }
             email.setFrom(config.from());
             email.addTo(to.value());
-            email.setSubject(subject);
+            email.setSubject(content.subject());
             email.setHtmlMsg(content.html());
-            email.setTextMsg(content.text());
             email.send();
         } catch (EmailException e) {
             throw new EmailSender.Failure(e);

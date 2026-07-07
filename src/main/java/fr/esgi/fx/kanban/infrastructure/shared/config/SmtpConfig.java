@@ -4,6 +4,17 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
 
+/**
+ * SMTP configuration for the outgoing mail server, loaded from
+ * {@code application.properties}. Holds the connection target and the
+ * credentials used to authenticate against the provider.
+ *
+ * @param host     SMTP server host.
+ * @param port     SMTP server port (SSL).
+ * @param from     sender address.
+ * @param username authentication username (full email address).
+ * @param password authentication password (provider App Password).
+ */
 public record SmtpConfig(
         String host,
         int port,
@@ -13,10 +24,17 @@ public record SmtpConfig(
 ) {
     private static final String PROPERTIES_FILE = "/application.properties";
 
+    /** Whether a username is set and authentication should be attempted. */
     public boolean hasAuthentication() {
         return username != null && !username.isBlank();
     }
 
+    /**
+     * Loads the SMTP configuration from {@code application.properties} on the
+     * classpath, falling back to defaults when a key is absent.
+     *
+     * @return the SMTP configuration.
+     */
     public static SmtpConfig fromProperties() {
         Properties props = loadProperties();
         return new SmtpConfig(

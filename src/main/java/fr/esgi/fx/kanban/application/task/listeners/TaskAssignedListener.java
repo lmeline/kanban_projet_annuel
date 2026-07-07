@@ -1,7 +1,7 @@
 package fr.esgi.fx.kanban.application.task.listeners;
 
 import fr.esgi.fx.kanban.application.shared.exceptions.NotificationException;
-import fr.esgi.fx.kanban.application.shared.ports.EmailMessage;
+import fr.esgi.fx.kanban.application.shared.ports.EmailContent;
 import fr.esgi.fx.kanban.application.shared.ports.EmailSender;
 import fr.esgi.fx.kanban.application.shared.ports.EmailTemplateRenderer;
 import fr.esgi.fx.kanban.application.task.ports.TaskQueryRepository;
@@ -56,6 +56,13 @@ public final class TaskAssignedListener {
         this.templateRenderer = templateRenderer;
     }
 
+    /**
+     * Processes one {@link TaskAssignedEvent}: skips it silently if it is no
+     * longer relevant (task deleted or re-assigned), otherwise resolves the
+     * current assignee, renders the notification and hands it to the email sender.
+     *
+     * @param event the assignment event pulled from the outbox.
+     */
     public void handle(TaskAssignedEvent event) {
         if (!isStillRelevant(event)) return;
 
@@ -67,10 +74,8 @@ public final class TaskAssignedListener {
                 "userName", assignee.userName(),
                 "taskTitle", event.title().value()
         ));
-        String text = "Bonjour " + assignee.userName() + ",\n\n"
-                + "La tâche \"" + event.title().value() + "\" vous a été assignée.\n";
 
-        emailSender.send(Email.fromString(assignee.email()), subject, new EmailMessage(html, text));
+        emailSender.send(Email.fromString(assignee.email()), new EmailContent(subject, html));
     }
 
     /**
