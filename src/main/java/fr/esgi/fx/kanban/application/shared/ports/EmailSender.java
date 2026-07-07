@@ -7,7 +7,14 @@ import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
  * Adapters live in the infrastructure layer (logging, SMTP, third-party providers).
  */
 public interface EmailSender {
-    void send(Email to, String subject, EmailMessage content);
+
+    /**
+     * Sends the given content to the recipient.
+     *
+     * @param to      recipient address.
+     * @param content subject and HTML body of the email.
+     */
+    void send(Email to, EmailContent content);
 
     /** Thrown when the underlying transport (SMTP, provider API) fails to accept the message. */
     final class Failure extends RuntimeException {

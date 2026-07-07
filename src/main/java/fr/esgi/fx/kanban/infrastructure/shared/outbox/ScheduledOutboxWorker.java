@@ -63,7 +63,7 @@ public final class ScheduledOutboxWorker extends ScheduledTask {
                     row.id()
             );
         } catch (Exception e) {
-            String message = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+            String message = new OutboxProcessingException(e).rootCauseMessage();
             if (message.length() > 1024) message = message.substring(0, 1024);
             database.update(
                     "UPDATE outbox_events SET attempts = attempts + 1, last_error = ? WHERE id = ?",
