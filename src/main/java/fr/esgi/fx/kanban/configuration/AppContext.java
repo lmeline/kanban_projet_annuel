@@ -33,9 +33,12 @@ import fr.esgi.fx.kanban.infrastructure.board.persistence.H2BoardQueryRepository
 import fr.esgi.fx.kanban.infrastructure.board.persistence.H2BoardRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.esgi.fx.kanban.application.shared.ports.EmailSender;
+import fr.esgi.fx.kanban.application.shared.ports.EmailTemplateRenderer;
 import fr.esgi.fx.kanban.application.task.listeners.TaskAssignedListener;
-import fr.esgi.fx.kanban.infrastructure.shared.adapters.LoggingEmailSender;
+import fr.esgi.fx.kanban.infrastructure.shared.adapters.CommonsEmailSender;
+import fr.esgi.fx.kanban.infrastructure.shared.adapters.ThymeleafEmailTemplateRenderer;
 import fr.esgi.fx.kanban.infrastructure.shared.config.H2DatabaseConfig;
+import fr.esgi.fx.kanban.infrastructure.shared.config.SmtpConfig;
 import fr.esgi.fx.kanban.infrastructure.shared.config.JdbcTemplate;
 import fr.esgi.fx.kanban.infrastructure.shared.outbox.OutboxDispatcher;
 import fr.esgi.fx.kanban.infrastructure.shared.outbox.OutboxWriter;
@@ -78,8 +81,9 @@ public class AppContext implements ServletContextListener {
             H2TaskRepository taskWriteRepository = new H2TaskRepository(jdbcTemplate, outboxWriter);
             System.out.println("✅ Task Repos OK");
 
-            EmailSender emailSender = new LoggingEmailSender();
-            TaskAssignedListener taskAssignedListener = new TaskAssignedListener(userQueryRepository, taskQueryRepository, emailSender);
+            EmailSender emailSender = new CommonsEmailSender(SmtpConfig.fromProperties());
+            EmailTemplateRenderer emailTemplateRenderer = new ThymeleafEmailTemplateRenderer();
+            TaskAssignedListener taskAssignedListener = new TaskAssignedListener(userQueryRepository, taskQueryRepository, emailSender, emailTemplateRenderer);
             OutboxDispatcher outboxDispatcher = new OutboxDispatcher(objectMapper, taskAssignedListener);
             outboxWorker = new ScheduledOutboxWorker(jdbcTemplate, outboxDispatcher);
             outboxWorker.start();

@@ -1,7 +1,9 @@
 package fr.esgi.fx.kanban.application.task.listeners;
 
 import fr.esgi.fx.kanban.application.shared.exceptions.NotificationException;
+import fr.esgi.fx.kanban.application.shared.ports.EmailMessage;
 import fr.esgi.fx.kanban.application.shared.ports.EmailSender;
+import fr.esgi.fx.kanban.application.shared.ports.EmailTemplateRenderer;
 import fr.esgi.fx.kanban.application.task.ports.TaskQueryRepository;
 import fr.esgi.fx.kanban.application.task.readmodels.TaskReadModel;
 import fr.esgi.fx.kanban.application.user.ports.UserQueryRepository;
@@ -9,6 +11,7 @@ import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
 import fr.esgi.fx.kanban.domain.task.events.TaskAssignedEvent;
 import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -39,15 +42,18 @@ public final class TaskAssignedListener {
     private final UserQueryRepository userQueryRepository;
     private final TaskQueryRepository taskQueryRepository;
     private final EmailSender emailSender;
+    private final EmailTemplateRenderer templateRenderer;
 
     public TaskAssignedListener(
             UserQueryRepository userQueryRepository,
             TaskQueryRepository taskQueryRepository,
-            EmailSender emailSender
+            EmailSender emailSender,
+            EmailTemplateRenderer templateRenderer
     ) {
         this.userQueryRepository = userQueryRepository;
         this.taskQueryRepository = taskQueryRepository;
         this.emailSender = emailSender;
+        this.templateRenderer = templateRenderer;
     }
 
     public void handle(TaskAssignedEvent event) {
@@ -57,10 +63,14 @@ public final class TaskAssignedListener {
                 .orElseThrow(() -> new NotificationException.RecipientNotFound(event.assigneeId()));
 
         String subject = "Vous avez été assigné à une tâche";
-        String body = "Bonjour " + assignee.userName() + ",\n\n"
+        String html = templateRenderer.render("task-assigned", Map.of(
+                "userName", assignee.userName(),
+                "taskTitle", event.title().value()
+        ));
+        String text = "Bonjour " + assignee.userName() + ",\n\n"
                 + "La tâche \"" + event.title().value() + "\" vous a été assignée.\n";
 
-        emailSender.send(Email.fromString(assignee.email()), subject, body);
+        emailSender.send(Email.fromString(assignee.email()), subject, new EmailMessage(html, text));
     }
 
     /**
