@@ -1,0 +1,19 @@
+# ----------------------------------------------------------------------
+# Application configuration
+# Copier ce fichier en application.properties et renseigner les valeurs locales.
+# application.properties n'est PAS versionné (il contient des secrets).
+# ----------------------------------------------------------------------
+
+# H2 database
+db.directory=
+db.username=
+db.password=
+
+h2.web.port=8082
+
+#SMTP
+smtp.host=hosturl
+smtp.port=
+smtp.from=hostadress@gmail.com
+smtp.username=hostadress@gmail.com
+smtp.password=xxxxxxxxxxxxxxxx
