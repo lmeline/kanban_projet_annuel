@@ -56,13 +56,21 @@
                     <span class="text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-zen-dark-text">Nouveau tableau</span>
                 </a>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 
+            <div id="boardsMore" class="w-full text-center mt-6" style="display:none">
+                <button
+                        id="loadMoreBtn"
+                        type="button"
+                        class="text-[10px] uppercase tracking-widest text-[#8c7e6d] dark:text-[#a39485] hover:text-zen-light-text dark:hover:text-white transition font-bold border border-[#e6e1d6] dark:border-[#544c44] hover:border-zen-light-btn dark:hover:border-zen-dark-btn rounded-lg px-4 py-2 disabled:opacity-50"
+                >
+                    Voir plus
+                </button>
             </div>
 
-            <div id="boardsMore" class="w-full text-center mt-6">
+            <div class="w-full text-center mt-6">
                 <button
-                        class="text-[10px] uppercase tracking-widest text-[#8c7e6d] dark:text-[#a39485] hover:text-zen-light-text dark:hover:text-white transition font-bold"
+                        type="button"
+                        class="text-[10px] uppercase tracking-widest text-[#8c7e6d] dark:text-[#a39485] hover:text-zen-light-text dark:hover:text-white transition font-bold border border-[#e6e1d6] dark:border-[#544c44] hover:border-zen-light-btn dark:hover:border-zen-dark-btn rounded-lg px-4 py-2"
                 >
                     Edit
                 </button>
@@ -103,7 +111,8 @@
 
             <div class="w-full text-center mt-6">
                 <button
-                        class="text-[10px] uppercase tracking-widest text-[#8c7e6d] dark:text-[#a39485] hover:text-zen-light-text dark:hover:text-white transition font-bold"
+                        type="button"
+                        class="text-[10px] uppercase tracking-widest text-[#8c7e6d] dark:text-[#a39485] hover:text-zen-light-text dark:hover:text-white transition font-bold border border-[#e6e1d6] dark:border-[#544c44] hover:border-zen-light-btn dark:hover:border-zen-dark-btn rounded-lg px-4 py-2"
                 >
                     Edit
                 </button>
