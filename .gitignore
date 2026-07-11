@@ -40,6 +40,9 @@ build/
 ### Mac OS ###
 .DS_Store
 
+### Node modules ###
+node_modules/
+
 # Frontend
 node/
 node_modules/
