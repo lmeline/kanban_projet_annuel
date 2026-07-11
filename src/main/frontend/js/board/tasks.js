@@ -20,13 +20,11 @@ function formatRelative(iso) {
 
 // ─── Lazy load tasks (read side, lit la projection list_tasks) ───
 export function initTasks(boardId) {
+    const typeFilterSelect = document.getElementById('typeFilterSelect');
     const taskTypesById = new Map(
-        [...document.querySelectorAll('.type-chip[data-type-id]')].map(chip => [
-            chip.dataset.typeId,
-            {
-                label: chip.querySelector('.type-label')?.textContent?.trim() || '',
-                color: chip.dataset.originalColor || '#888'
-            }
+        [...(typeFilterSelect?.querySelectorAll('option[value]:not([value=""])') || [])].map(opt => [
+            opt.value,
+            {label: opt.textContent.trim(), color: opt.dataset.color || '#888'}
         ])
     );
 
@@ -139,12 +137,12 @@ export function initTasks(boardId) {
 
     function applyFilters() {
         const assignees = activeIds('.member-avatar.active[data-user-id]', 'userId');
-        const types = activeIds('.type-chip.active[data-type-id]:not(.type-chip-add)', 'typeId');
+        const selectedType = typeFilterSelect?.value || '';
         const priorities = activeIds('.priority-chip.active[data-priority]', 'priority');
 
         const filtered = allTasks.filter(task => {
             if (assignees.size > 0 && (!task.assigneeId || !assignees.has(task.assigneeId))) return false;
-            if (types.size > 0 && !types.has(task.taskTypeId)) return false;
+            if (selectedType && task.taskTypeId !== selectedType) return false;
             if (priorities.size > 0 && (!task.priority || !priorities.has(task.priority))) return false;
             return true;
         });
@@ -157,13 +155,12 @@ export function initTasks(boardId) {
     filtersBar?.addEventListener('click', (e) => {
         const isFilterTarget =
             e.target.closest('.member-avatar[data-user-id]') ||
-            e.target.closest('.type-chip[data-type-id]:not(.type-chip-add)') ||
             e.target.closest('.priority-chip[data-priority]');
         if (!isFilterTarget) return;
-        // Skip if the click landed on an edit/delete button inside a type-chip
-        if (e.target.closest('.edit-type-btn, .delete-type-btn, .save-type-btn, .cancel-type-btn, .type-chip[data-mode="edit"]')) return;
         applyFilters();
     });
+
+    typeFilterSelect?.addEventListener('change', applyFilters);
 
     // Wire toggle for priority chips (the only group not already wired elsewhere)
     document.querySelectorAll('.priority-chip[data-priority]').forEach(chip => {
@@ -186,16 +183,6 @@ export function initTasks(boardId) {
         if (!body || !Array.isArray(body.tasks)) return;
         allTasks = body.tasks;
         applyFilters();
-    }
-
-    // Resolve the assignee from the active member filter:
-    // exactly one member-avatar.active → that user becomes the assignee,
-    // otherwise (0 or 2+ active filters) → no assignee.
-    function resolveAssigneeFromFilter() {
-        const active = [...document.querySelectorAll('.member-avatar.active[data-user-id]')];
-        if (active.length !== 1) return {userId: null, label: null};
-        const el = active[0];
-        return {userId: el.dataset.userId, label: el.title || el.dataset.userId};
     }
 
     // ── New Task inline form ───────────────────────────────
@@ -259,6 +246,24 @@ export function initTasks(boardId) {
         row.append(typeSelect, prioritySelect);
         form.appendChild(row);
 
+        const assigneeRow = document.createElement('div');
+        assigneeRow.className = 'row';
+
+        const assigneeSelect = document.createElement('select');
+        const unassignedOpt = document.createElement('option');
+        unassignedOpt.value = '';
+        unassignedOpt.textContent = 'Non assigné';
+        assigneeSelect.appendChild(unassignedOpt);
+        for (const [id, info] of membersById.entries()) {
+            const opt = document.createElement('option');
+            opt.value = id;
+            opt.textContent = info.name || '—';
+            assigneeSelect.appendChild(opt);
+        }
+
+        assigneeRow.appendChild(assigneeSelect);
+        form.appendChild(assigneeRow);
+
         const actions = document.createElement('div');
         actions.className = 'new-task-inline-actions';
 
@@ -293,7 +298,7 @@ export function initTasks(boardId) {
                     columnId,
                     taskTypeId: typeSelect.value,
                     priority: prioritySelect.value,
-                    assigneeId: resolveAssigneeFromFilter().userId
+                    assigneeId: assigneeSelect.value || null
                 });
                 if (!response.ok) {
                     alert(await extractErrorMessage(response));

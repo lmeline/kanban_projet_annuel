@@ -2254,20 +2254,34 @@
   }
 
   // src/main/frontend/js/board/task-types.js
-  function wireUpFilterToggle(chip) {
-    chip.addEventListener("click", () => {
-      if (chip.dataset.mode === "edit")
-        return;
-      chip.classList.toggle("active");
-    });
+  function typeFilterSelect() {
+    return document.getElementById("typeFilterSelect");
+  }
+  function addFilterOption(id, label, color) {
+    const select = typeFilterSelect();
+    if (!select)
+      return;
+    const option = document.createElement("option");
+    option.value = id;
+    option.textContent = label;
+    option.dataset.color = color;
+    select.appendChild(option);
+  }
+  function updateFilterOption(id, label, color) {
+    const option = typeFilterSelect()?.querySelector(`option[value="${CSS.escape(id)}"]`);
+    if (!option)
+      return;
+    option.textContent = label;
+    option.dataset.color = color;
+  }
+  function removeFilterOption(id) {
+    typeFilterSelect()?.querySelector(`option[value="${CSS.escape(id)}"]`)?.remove();
   }
   function wireUpTypeChip(chip, boardId) {
     const editBtn = chip.querySelector(".edit-type-btn");
     const cancelBtn = chip.querySelector(".cancel-type-btn");
     const saveBtn = chip.querySelector(".save-type-btn");
     const deleteBtn = chip.querySelector(".delete-type-btn");
-    if (!editBtn)
-      return;
     editBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       chip.dataset.mode = "edit";
@@ -2292,6 +2306,7 @@
         const response = await postJSON("/api/boards/remove-task-type", { boardId, taskTypeId });
         if (response.ok) {
           chip.remove();
+          removeFilterOption(taskTypeId);
         } else {
           alert(await extractErrorMessage(response));
         }
@@ -2323,6 +2338,7 @@
           chip.dataset.originalLabel = newLabel;
           chip.dataset.originalColor = newColor;
           chip.dataset.mode = "view";
+          updateFilterOption(taskTypeId, newLabel, newColor);
         } else {
           alert(await extractErrorMessage(response));
         }
@@ -2346,7 +2362,6 @@
     chip.querySelector(".input-edit-type-label").value = label;
     chip.querySelectorAll('input[type="color"]').forEach(initColorPicker);
     wireUpTypeChip(chip, boardId);
-    wireUpFilterToggle(chip);
     return chip;
   }
   function initAddTaskType(boardId) {
@@ -2390,6 +2405,7 @@
           }
           const newChip = buildTaskTypeChip(body.taskTypeId, label, color, boardId);
           addChip.parentNode.insertBefore(newChip, addChip);
+          addFilterOption(body.taskTypeId, label, color);
           resetAddForm();
         } else {
           alert(await extractErrorMessage(response));
@@ -2402,12 +2418,21 @@
       }
     });
   }
-  function initTaskTypes(boardId) {
-    document.querySelectorAll(".type-chip:not(.type-chip-add)").forEach((chip) => {
-      wireUpTypeChip(chip, boardId);
-      wireUpFilterToggle(chip);
+  function initManageTypesPopover() {
+    const manageBtn = document.getElementById("manageTypesBtn");
+    const managePopover = document.getElementById("manageTypesPopover");
+    if (!manageBtn || !managePopover)
+      return;
+    const popover = createPopover({ panel: managePopover, trigger: manageBtn });
+    manageBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      popover.toggle();
     });
+  }
+  function initTaskTypes(boardId) {
+    document.querySelectorAll(".type-chip:not(.type-chip-add)").forEach((chip) => wireUpTypeChip(chip, boardId));
     initAddTaskType(boardId);
+    initManageTypesPopover();
   }
 
   // src/main/frontend/js/board/avatar-color.js
@@ -2708,13 +2733,11 @@
     return d.toLocaleDateString();
   }
   function initTasks(boardId) {
+    const typeFilterSelect2 = document.getElementById("typeFilterSelect");
     const taskTypesById = new Map(
-      [...document.querySelectorAll(".type-chip[data-type-id]")].map((chip) => [
-        chip.dataset.typeId,
-        {
-          label: chip.querySelector(".type-label")?.textContent?.trim() || "",
-          color: chip.dataset.originalColor || "#888"
-        }
+      [...typeFilterSelect2?.querySelectorAll('option[value]:not([value=""])') || []].map((opt) => [
+        opt.value,
+        { label: opt.textContent.trim(), color: opt.dataset.color || "#888" }
       ])
     );
     const membersById = new Map(
@@ -2809,12 +2832,12 @@
     }
     function applyFilters() {
       const assignees = activeIds(".member-avatar.active[data-user-id]", "userId");
-      const types = activeIds(".type-chip.active[data-type-id]:not(.type-chip-add)", "typeId");
+      const selectedType = typeFilterSelect2?.value || "";
       const priorities = activeIds(".priority-chip.active[data-priority]", "priority");
       const filtered = allTasks.filter((task) => {
         if (assignees.size > 0 && (!task.assigneeId || !assignees.has(task.assigneeId)))
           return false;
-        if (types.size > 0 && !types.has(task.taskTypeId))
+        if (selectedType && task.taskTypeId !== selectedType)
           return false;
         if (priorities.size > 0 && (!task.priority || !priorities.has(task.priority)))
           return false;
@@ -2824,13 +2847,12 @@
     }
     const filtersBar = document.querySelector(".filters-bar");
     filtersBar?.addEventListener("click", (e) => {
-      const isFilterTarget = e.target.closest(".member-avatar[data-user-id]") || e.target.closest(".type-chip[data-type-id]:not(.type-chip-add)") || e.target.closest(".priority-chip[data-priority]");
+      const isFilterTarget = e.target.closest(".member-avatar[data-user-id]") || e.target.closest(".priority-chip[data-priority]");
       if (!isFilterTarget)
-        return;
-      if (e.target.closest('.edit-type-btn, .delete-type-btn, .save-type-btn, .cancel-type-btn, .type-chip[data-mode="edit"]'))
         return;
       applyFilters();
     });
+    typeFilterSelect2?.addEventListener("change", applyFilters);
     document.querySelectorAll(".priority-chip[data-priority]").forEach((chip) => {
       chip.addEventListener("click", () => chip.classList.toggle("active"));
     });
@@ -2851,13 +2873,6 @@
         return;
       allTasks = body.tasks;
       applyFilters();
-    }
-    function resolveAssigneeFromFilter() {
-      const active = [...document.querySelectorAll(".member-avatar.active[data-user-id]")];
-      if (active.length !== 1)
-        return { userId: null, label: null };
-      const el = active[0];
-      return { userId: el.dataset.userId, label: el.title || el.dataset.userId };
     }
     let activeInlineForm = null;
     function closeInlineForm() {
@@ -2910,6 +2925,21 @@
       });
       row.append(typeSelect, prioritySelect);
       form.appendChild(row);
+      const assigneeRow = document.createElement("div");
+      assigneeRow.className = "row";
+      const assigneeSelect = document.createElement("select");
+      const unassignedOpt = document.createElement("option");
+      unassignedOpt.value = "";
+      unassignedOpt.textContent = "Non assign\xE9";
+      assigneeSelect.appendChild(unassignedOpt);
+      for (const [id, info] of membersById.entries()) {
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = info.name || "\u2014";
+        assigneeSelect.appendChild(opt);
+      }
+      assigneeRow.appendChild(assigneeSelect);
+      form.appendChild(assigneeRow);
       const actions = document.createElement("div");
       actions.className = "new-task-inline-actions";
       const cancelBtn = document.createElement("button");
@@ -2938,7 +2968,7 @@
             columnId,
             taskTypeId: typeSelect.value,
             priority: prioritySelect.value,
-            assigneeId: resolveAssigneeFromFilter().userId
+            assigneeId: assigneeSelect.value || null
           });
           if (!response.ok) {
             alert(await extractErrorMessage(response));
