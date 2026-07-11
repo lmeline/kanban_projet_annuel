@@ -3,6 +3,8 @@ package fr.esgi.fx.kanban.domain.task;
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
 import fr.esgi.fx.kanban.domain.board.valueobjects.ColumnId;
 import fr.esgi.fx.kanban.domain.board.valueobjects.TaskTypeId;
+import fr.esgi.fx.kanban.domain.shared.events.DomainEvent;
+import fr.esgi.fx.kanban.domain.task.events.TaskAssignedEvent;
 import fr.esgi.fx.kanban.domain.task.exceptions.TaskException;
 import fr.esgi.fx.kanban.domain.task.valueobjects.AttachmentId;
 import fr.esgi.fx.kanban.domain.task.valueobjects.CommentId;
@@ -46,6 +48,7 @@ public final class Task {
     private UserId assigneeId;          // nullable: a task may be unassigned
     private final List<Attachment> attachments;
     private final List<Comment> comments;
+    private final List<DomainEvent> events = new ArrayList<>();
 
     private Task(
             TaskId id,
@@ -169,9 +172,15 @@ public final class Task {
     /**
      * Assigns the task to a user. Cross-aggregate authorization (the user is member of
      * the board) is validated by the application layer before this call.
+     * No-op if the task is already assigned to the same user, so a redundant call
+     * (UI double-click, retry, etc.) does not emit a spurious notification event.
+     * Emits a {@link TaskAssignedEvent} when the assignee actually changes.
      */
     public void assignUser(UserId newAssigneeId) {
-        this.assigneeId = Objects.requireNonNull(newAssigneeId, "newAssigneeId");
+        Objects.requireNonNull(newAssigneeId, "newAssigneeId");
+        if (newAssigneeId.equals(this.assigneeId)) return;
+        this.assigneeId = newAssigneeId;
+        this.events.add(TaskAssignedEvent.create(id, title, newAssigneeId, boardId));
     }
 
     /** Removes the current assignee, leaving the task unassigned. */
@@ -250,6 +259,18 @@ public final class Task {
                 .orElseThrow(() -> new TaskException.CommentNotFound(commentId));
         if (!comment.authorId().equals(editorId)) throw new TaskException.NotCommentAuthor();
         comments.remove(comment);
+    }
+
+    /**
+     * Returns and clears the events accumulated by the aggregate during the current
+     * business operations. Invoked by the repository inside the {@code save()}
+     * transaction so events land in the outbox atomically with the state change.
+     * Subsequent calls return an empty list until new mutations occur.
+     */
+    public List<DomainEvent> pullEvents() {
+        List<DomainEvent> pulledEvents = List.copyOf(events);
+        events.clear();
+        return pulledEvents;
     }
 
     /*----------------------------------------

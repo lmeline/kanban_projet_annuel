@@ -9,8 +9,6 @@ target/
 .idea/jarRepositories.xml
 .idea/compiler.xml
 .idea/libraries/
-.idea/jsLibraryMappings.xml
-.idea/webContexts.xml
 *.iws
 *.iml
 *.ipr
@@ -39,9 +37,3 @@ build/
 
 ### Mac OS ###
 .DS_Store
-
-# Frontend
-node/
-node_modules/
-src/main/webapp/static/css/main.css
-src/main/webapp/static/js/app.js
