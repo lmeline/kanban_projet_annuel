@@ -1434,6 +1434,12 @@
         margin-top: 22px;
     }
 
+    .task-panel-divider {
+        border: none;
+        border-top: 1px solid var(--zen-border);
+        margin: 24px 0 0;
+    }
+
     .task-attachments-header,
     .task-history-header {
         display: flex;

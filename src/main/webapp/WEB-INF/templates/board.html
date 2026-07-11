@@ -416,8 +416,8 @@
         </div>
         <input class="task-panel-title" id="taskPanelTitle" placeholder="Titre de la tâche…"/>
         <div class="task-panel-meta">
-            <select id="taskPanelColumn" aria-label="Colonne"></select>
             <select id="taskPanelType" aria-label="Type"></select>
+            <select id="taskPanelColumn" aria-label="Colonne"></select>
             <select id="taskPanelPriority" aria-label="Priorité"></select>
             <select id="taskPanelAssignee" aria-label="Assigné"></select>
         </div>
@@ -497,7 +497,9 @@
             </ol>
         </div>
 
-        <p class="task-panel-section-label" style="margin-top: 22px;">
+        <hr class="task-panel-divider">
+
+        <p class="task-panel-section-label" style="margin-top: 0;">
             Commentaires <span id="taskPanelCommentsCount" style="color:#1a1a1a;font-weight:600;">(0)</span>
         </p>
         <div class="task-comments-list" id="taskPanelCommentsList">
