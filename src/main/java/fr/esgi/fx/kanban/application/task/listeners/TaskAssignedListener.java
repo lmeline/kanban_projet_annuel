@@ -9,7 +9,7 @@ import fr.esgi.fx.kanban.application.task.readmodels.TaskReadModel;
 import fr.esgi.fx.kanban.application.user.ports.UserQueryRepository;
 import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
 import fr.esgi.fx.kanban.domain.task.events.TaskAssignedEvent;
-import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
+import fr.esgi.fx.kanban.domain.shared.valueobjects.Email;
 
 import java.util.Map;
 import java.util.Optional;

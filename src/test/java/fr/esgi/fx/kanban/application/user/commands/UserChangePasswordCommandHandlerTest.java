@@ -5,6 +5,7 @@ import fr.esgi.fx.kanban.application.user.InMemoryUserRepository;
 import fr.esgi.fx.kanban.domain.user.User;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.domain.user.valueobjects.*;
+import fr.esgi.fx.kanban.domain.shared.valueobjects.Email;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

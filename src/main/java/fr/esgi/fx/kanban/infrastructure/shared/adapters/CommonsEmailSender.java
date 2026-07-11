@@ -2,7 +2,7 @@ package fr.esgi.fx.kanban.infrastructure.shared.adapters;
 
 import fr.esgi.fx.kanban.application.shared.ports.EmailContent;
 import fr.esgi.fx.kanban.application.shared.ports.EmailSender;
-import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
+import fr.esgi.fx.kanban.domain.shared.valueobjects.Email;
 import fr.esgi.fx.kanban.infrastructure.shared.config.SmtpConfig;
 import org.apache.commons.mail2.core.EmailException;
 import org.apache.commons.mail2.jakarta.HtmlEmail;
