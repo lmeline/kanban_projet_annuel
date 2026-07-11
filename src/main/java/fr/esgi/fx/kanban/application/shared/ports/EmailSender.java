@@ -1,6 +1,6 @@
 package fr.esgi.fx.kanban.application.shared.ports;
 
-import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
+import fr.esgi.fx.kanban.domain.shared.valueobjects.Email;
 
 /**
  * Outgoing port for sending transactional emails.

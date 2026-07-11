@@ -1,10 +1,10 @@
-package fr.esgi.fx.kanban.domain.user.valueobjects;
+package fr.esgi.fx.kanban.domain.shared.valueobjects;
 
-import fr.esgi.fx.kanban.domain.user.exceptions.EmailException;
+import fr.esgi.fx.kanban.domain.shared.exceptions.EmailException;
 import java.util.regex.Pattern;
 
 /**
- * Validated email address. 
+ * Validated email address.
  * Enforces format consistency and lowercases the value.
  *
  * @param value The normalized email string.
@@ -17,7 +17,7 @@ public record Email(String value) {
 
     /**
      * Validates and normalizes the email address.
-     * 
+     *
      * @param value The raw email string.
      * @throws EmailException.InvalidFormat if the format is incorrect or value is blank.
      */
@@ -33,7 +33,7 @@ public record Email(String value) {
 
     /**
      * Factory method to create an Email instance from a string.
-     * 
+     *
      * @param value The string to validate.
      * @return A new valid Email instance.
      */
