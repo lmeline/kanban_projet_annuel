@@ -51,6 +51,7 @@ class RearrangeColumnsCommandHandlerTest {
         col2Id = board.addColumn(Label.fromString("Done"), Color.fromString("#0000FF"));
 
         boardRepository = new BoardRepository() {
+            public void create(Board board) {}
             @Override
             public Optional<Board> findById(BoardId id) { return Optional.of(board); }
             @Override
@@ -76,6 +77,7 @@ class RearrangeColumnsCommandHandlerTest {
     @DisplayName("Should throw NotFound when board doesn't exist")
     void shouldThrowBoardNotFound() {
         boardRepository = new BoardRepository() {
+            public void create(Board board) {}
             @Override
             public Optional<Board> findById(BoardId id) { return Optional.empty(); }
             @Override
