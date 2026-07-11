@@ -1,22 +1,41 @@
 import {postJSON, extractErrorMessage} from './http.js';
 import {initColorPicker} from './color-picker.js';
+import {createPopover} from './popover.js';
 
-// Filter toggle behavior on a chip (skipped when editing)
-function wireUpFilterToggle(chip) {
-    chip.addEventListener('click', () => {
-        if (chip.dataset.mode === 'edit') return;
-        chip.classList.toggle('active');
-        // Filter logic to be implemented with tasks
-    });
+// The <select id="typeFilterSelect"> is the single source of truth for task-type
+// data consumed elsewhere (task cards, the new-task-inline type dropdown) — it's
+// always rendered, unlike the management popover which is admin/owner-only.
+function typeFilterSelect() {
+    return document.getElementById('typeFilterSelect');
 }
 
-// Inline Editing — Task Types (ADMIN/OWNER only; edit button only renders for them)
+function addFilterOption(id, label, color) {
+    const select = typeFilterSelect();
+    if (!select) return;
+    const option = document.createElement('option');
+    option.value = id;
+    option.textContent = label;
+    option.dataset.color = color;
+    select.appendChild(option);
+}
+
+function updateFilterOption(id, label, color) {
+    const option = typeFilterSelect()?.querySelector(`option[value="${CSS.escape(id)}"]`);
+    if (!option) return;
+    option.textContent = label;
+    option.dataset.color = color;
+}
+
+function removeFilterOption(id) {
+    typeFilterSelect()?.querySelector(`option[value="${CSS.escape(id)}"]`)?.remove();
+}
+
+// Inline Editing — Task Types (ADMIN/OWNER only; management popover only renders for them)
 function wireUpTypeChip(chip, boardId) {
     const editBtn = chip.querySelector('.edit-type-btn');
     const cancelBtn = chip.querySelector('.cancel-type-btn');
     const saveBtn = chip.querySelector('.save-type-btn');
     const deleteBtn = chip.querySelector('.delete-type-btn');
-    if (!editBtn) return; // chip rendered for non-admin: no edit affordance
 
     editBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -44,6 +63,7 @@ function wireUpTypeChip(chip, boardId) {
             const response = await postJSON('/api/boards/remove-task-type', {boardId, taskTypeId});
             if (response.ok) {
                 chip.remove();
+                removeFilterOption(taskTypeId);
             } else {
                 alert(await extractErrorMessage(response));
             }
@@ -76,6 +96,7 @@ function wireUpTypeChip(chip, boardId) {
                 chip.dataset.originalLabel = newLabel;
                 chip.dataset.originalColor = newColor;
                 chip.dataset.mode = 'view';
+                updateFilterOption(taskTypeId, newLabel, newColor);
             } else {
                 alert(await extractErrorMessage(response));
             }
@@ -101,7 +122,6 @@ function buildTaskTypeChip(id, label, color, boardId) {
     chip.querySelector('.input-edit-type-label').value = label;
     chip.querySelectorAll('input[type="color"]').forEach(initColorPicker);
     wireUpTypeChip(chip, boardId);
-    wireUpFilterToggle(chip);
     return chip;
 }
 
@@ -151,6 +171,7 @@ function initAddTaskType(boardId) {
                 }
                 const newChip = buildTaskTypeChip(body.taskTypeId, label, color, boardId);
                 addChip.parentNode.insertBefore(newChip, addChip);
+                addFilterOption(body.taskTypeId, label, color);
                 resetAddForm();
             } else {
                 alert(await extractErrorMessage(response));
@@ -164,10 +185,22 @@ function initAddTaskType(boardId) {
     });
 }
 
-export function initTaskTypes(boardId) {
-    document.querySelectorAll('.type-chip:not(.type-chip-add)').forEach(chip => {
-        wireUpTypeChip(chip, boardId);
-        wireUpFilterToggle(chip);
+// "Gérer" popover (ADMIN/OWNER only) — houses the add/edit/delete chip list,
+// kept separate from the filter <select> so filtering never doubles as creation.
+function initManageTypesPopover() {
+    const manageBtn = document.getElementById('manageTypesBtn');
+    const managePopover = document.getElementById('manageTypesPopover');
+    if (!manageBtn || !managePopover) return;
+
+    const popover = createPopover({panel: managePopover, trigger: manageBtn});
+    manageBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        popover.toggle();
     });
+}
+
+export function initTaskTypes(boardId) {
+    document.querySelectorAll('.type-chip:not(.type-chip-add)').forEach(chip => wireUpTypeChip(chip, boardId));
     initAddTaskType(boardId);
+    initManageTypesPopover();
 }

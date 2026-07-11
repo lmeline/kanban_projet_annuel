@@ -376,12 +376,82 @@
     }
 
     .member-filters,
-    .type-filters,
     .priority-filters {
         display: flex;
         align-items: center;
         gap: 8px;
         flex-wrap: wrap;
+    }
+
+    /* ---------- task-type filter (select) + management popover ---------- */
+    .type-filter-select {
+        height: 28px;
+        padding: 0 10px;
+        border-radius: 999px;
+        border: 1px solid var(--zen-border);
+        background: var(--zen-card);
+        color: var(--zen-text);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .type-filter-select:focus {
+        outline: none;
+        border-color: var(--zen-btn);
+    }
+
+    .manage-types-wrapper {
+        position: relative;
+        margin-left: 8px;
+    }
+
+    .manage-types-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 28px;
+        padding: 0 10px;
+        border-radius: 999px;
+        border: 1px solid var(--zen-border);
+        background: color-mix(in srgb, var(--zen-card) 60%, transparent);
+        color: var(--zen-muted);
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        cursor: pointer;
+        transition: all .15s ease;
+    }
+
+    .manage-types-btn:hover,
+    .manage-types-btn.active {
+        border-color: var(--zen-btn);
+        color: var(--zen-btn);
+    }
+
+    .manage-types-popover {
+        display: none;
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        z-index: 30;
+        min-width: 260px;
+        background: var(--zen-card);
+        border: 1px solid var(--zen-border);
+        border-radius: 14px;
+        box-shadow: 0 16px 32px rgba(0, 0, 0, .14);
+        padding: 12px;
+    }
+
+    .manage-types-popover.open {
+        display: block;
+    }
+
+    .manage-types-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
     }
 
     /* ---------- member avatars ---------- */
@@ -754,7 +824,8 @@
         display: none;
         position: absolute;
         top: calc(100% + 12px);
-        left: 0;
+        left: auto;
+        right: 0;
         z-index: 100;
         width: 168px;
         background: var(--zen-card);
@@ -772,8 +843,14 @@
     }
 
     .add-column-popover-row .color-picker-popover {
-        top: 0;
-        left: calc(100% + 8px);
+        top: auto;
+        bottom: calc(100% + 8px);
+        left: 0;
+    }
+
+    .board-edit-form .color-picker-popover {
+        left: auto;
+        right: 0;
     }
 
     .color-picker-option {
@@ -1138,6 +1215,9 @@
     }
 
     .task-panel-close {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         width: 26px;
         height: 26px;
         border-radius: 999px;
@@ -1240,6 +1320,9 @@
     }
 
     .toolbar-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         min-width: 24px;
         height: 24px;
         padding: 0 5px;
@@ -1325,6 +1408,9 @@
     }
 
     .edit-trigger-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         position: absolute;
         top: 8px;
         right: 8px;
@@ -1413,6 +1499,9 @@
     }
 
     .task-attachment-delete-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         position: absolute;
         top: 4px;
         right: 4px;
@@ -1551,6 +1640,9 @@
 
     .task-comment-edit-btn,
     .task-comment-delete-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         width: 20px;
         height: 20px;
         border-radius: 999px;
