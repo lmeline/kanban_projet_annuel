@@ -107,7 +107,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function showSignup() {
-
         formTitle.textContent = "Create your Account";
         loginForm.classList.add("hidden");
         signupForm.classList.remove("hidden");
