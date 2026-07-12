@@ -1,6 +1,6 @@
-package fr.esgi.fx.kanban.domain.user.valueobjects;
+package fr.esgi.fx.kanban.domain.shared.valueobjects;
 
-import fr.esgi.fx.kanban.domain.user.exceptions.EmailException;
+import fr.esgi.fx.kanban.domain.shared.exceptions.EmailException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
