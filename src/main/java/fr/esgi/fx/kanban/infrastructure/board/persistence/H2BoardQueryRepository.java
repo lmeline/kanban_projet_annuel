@@ -31,7 +31,7 @@ public class H2BoardQueryRepository extends H2Repository implements BoardQueryRe
                                     list_boards
                                 WHERE
                                     id IN (SELECT board_id FROM boards_members WHERE user_id = ?)
-                                ORDER BY last_activity_at, id DESC LIMIT (?+1) OFFSET ?;
+                                ORDER BY last_activity_at DESC, id DESC LIMIT (?+1) OFFSET ?;
                             """,
                     BoardReadModelRowMapper::toSummary,
                     query.connectedUser().value(),
