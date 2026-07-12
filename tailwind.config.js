@@ -1,5 +1,5 @@
 module.exports = {
-  darkMode: 'class',
+  darkMode: 'media',
   content: [
     "./src/main/webapp/WEB-INF/templates/**/*.html",
     "./src/main/frontend/js/**/*.js"
