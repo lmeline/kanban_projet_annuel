@@ -79,12 +79,42 @@ class UserTest {
     @Test
     @DisplayName("equals() and hashCode() should be based on ID identity")
     void shouldRespectIdentityEquality() {
-
         User user1 = User.create(userName, email, password);
         User user2 = User.create(userName, email, password);
 
         // Different ID -> Not Equal
         assertNotEquals(user1, user2);
         assertNotEquals(user1.hashCode(), user2.hashCode());
+
+        // Self equality
+        assertEquals(user1, user1);
+
+        // Null comparison
+        assertNotEquals(user1, null);
+
+        // Different type comparison
+        assertNotEquals(user1, "not a user");
+
+        // Same ID restored -> Equal
+        UserId id = user1.id();
+        User restored = User.restore(id, UserName.fromString("othername"), Email.fromString("other@email.com"), password);
+        assertEquals(user1, restored);
+        assertEquals(user1.hashCode(), restored.hashCode());
+    }
+
+    @Test
+    @DisplayName("Constructor and business methods should throw NPE when passed null parameters")
+    void shouldThrowNpeOnNullParams() {
+        // Constructor / Restore validations
+        assertThrows(NullPointerException.class, () -> User.restore(null, userName, email, password));
+        assertThrows(NullPointerException.class, () -> User.restore(UserId.generate(), null, email, password));
+        assertThrows(NullPointerException.class, () -> User.restore(UserId.generate(), userName, null, password));
+        assertThrows(NullPointerException.class, () -> User.restore(UserId.generate(), userName, email, null));
+
+        // Business methods validations
+        User user = User.create(userName, email, password);
+        assertThrows(NullPointerException.class, () -> user.updatePassword(null));
+        assertThrows(NullPointerException.class, () -> user.updateUserName(null));
+        assertThrows(NullPointerException.class, () -> user.updateEmail(null));
     }
 }

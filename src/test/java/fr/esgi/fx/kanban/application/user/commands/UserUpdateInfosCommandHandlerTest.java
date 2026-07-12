@@ -4,12 +4,16 @@ import fr.esgi.fx.kanban.application.user.InMemoryUserRepository;
 import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
 import fr.esgi.fx.kanban.domain.user.User;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
+import fr.esgi.fx.kanban.domain.user.ports.UserRepository;
 import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
 import fr.esgi.fx.kanban.domain.user.valueobjects.HashedPassword;
+import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserName;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -97,5 +101,49 @@ class UserUpdateInfosCommandHandlerTest {
         );
 
         assertThrows(UserException.EmailAlreadyTaken.class, () -> handler.handle(command));
+    }
+
+    @Test
+    @DisplayName("Should NOT throw UserNameAlreadyTaken when the existing user returned by the repo is equal to the target user")
+    void shouldNotThrowWhenExistingUserNameIsSameUserEntity() {
+        UserRepository repoStub = new UserRepository() {
+            @Override public void add(User u) {}
+            @Override public void save(User u) {}
+            @Override public void delete(UserId id) {}
+            @Override public Optional<User> findById(UserId id) { return Optional.of(user); }
+            @Override public Optional<User> findByUsername(UserName n) { return Optional.of(user); }
+            @Override public Optional<User> findByEmail(Email e) { return Optional.empty(); }
+        };
+        UserUpdateInfosCommandHandler handlerWithStub = new UserUpdateInfosCommandHandler(repoStub);
+
+        UserUpdateInfosCommand command = new UserUpdateInfosCommand(
+                user.id(),
+                UserName.fromString("newusername"),
+                user.email()
+        );
+
+        assertDoesNotThrow(() -> handlerWithStub.handle(command));
+    }
+
+    @Test
+    @DisplayName("Should NOT throw EmailAlreadyTaken when the existing user returned by the repo is equal to the target user")
+    void shouldNotThrowWhenExistingEmailIsSameUserEntity() {
+        UserRepository repoStub = new UserRepository() {
+            @Override public void add(User u) {}
+            @Override public void save(User u) {}
+            @Override public void delete(UserId id) {}
+            @Override public Optional<User> findById(UserId id) { return Optional.of(user); }
+            @Override public Optional<User> findByUsername(UserName n) { return Optional.empty(); }
+            @Override public Optional<User> findByEmail(Email e) { return Optional.of(user); }
+        };
+        UserUpdateInfosCommandHandler handlerWithStub = new UserUpdateInfosCommandHandler(repoStub);
+
+        UserUpdateInfosCommand command = new UserUpdateInfosCommand(
+                user.id(),
+                user.userName(),
+                Email.fromString("newemail@doe.com")
+        );
+
+        assertDoesNotThrow(() -> handlerWithStub.handle(command));
     }
 }
