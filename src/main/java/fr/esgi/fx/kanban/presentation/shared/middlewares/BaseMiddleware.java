@@ -21,6 +21,11 @@ public abstract class BaseMiddleware implements Filter {
     protected boolean isPublicRoute(HttpServletRequest request) {
         String path = request.getRequestURI()
                 .substring(request.getContextPath().length());
+
+        if (path.startsWith("/static/")) {
+            return true;
+        }
+
         return PUBLIC_ROUTES.stream().anyMatch(path::equals);
     }
 }
