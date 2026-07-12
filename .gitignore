@@ -15,6 +15,7 @@ target/
 *.iml
 *.ipr
 
+
 ### Eclipse ###
 .apt_generated
 .classpath
@@ -39,9 +40,6 @@ build/
 
 ### Mac OS ###
 .DS_Store
-
-### Node modules ###
-node_modules/
 
 # Frontend
 node/
