@@ -3,7 +3,7 @@ package fr.esgi.fx.kanban.application.user.commands;
 import fr.esgi.fx.kanban.application.user.InMemoryUserRepository;
 import fr.esgi.fx.kanban.domain.user.User;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
-import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
+import fr.esgi.fx.kanban.domain.shared.valueobjects.Email;
 import fr.esgi.fx.kanban.domain.user.valueobjects.HashedPassword;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserName;

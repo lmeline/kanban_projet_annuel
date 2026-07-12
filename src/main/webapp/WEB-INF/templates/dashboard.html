@@ -298,6 +298,175 @@
 
 </div>
 
+<style>
+  .nb-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.35);
+    display: flex; align-items: center; justify-content: center; z-index: 1000;
+  }
+  .nb-modal {
+    background: #fff; border-radius: 14px; padding: 1.75rem; width: 340px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.15); font-family: inherit;
+  }
+  .nb-modal h2 { font-size: 16px; margin: 0 0 1rem; }
+  .nb-label { display: block; font-size: 12px; color: #666; margin: .75rem 0 .35rem; }
+  .nb-row { display: flex; align-items: center; gap: .6rem; }
+  .nb-input {
+    flex: 1; min-width: 0; padding: .55rem .7rem; border: 1px solid #ddd; border-radius: 8px;
+    font-size: 14px; outline: none;
+  }
+  .nb-input:focus { border-color: #4f46e5; }
+  .nb-color { width: 26px; height: 26px; border-radius: 50%; }
+
+  /* Color picker (swatch + palette popover), inspired by board.html */
+  .color-picker { position: relative; display: inline-flex; vertical-align: middle; }
+  .color-picker > input[type="color"] { display: none; }
+  .color-picker-swatch {
+    border: 2px solid #fff; box-shadow: 0 0 0 1px #ddd;
+    cursor: pointer; padding: 0; background: transparent; transition: box-shadow .12s;
+  }
+  .color-picker-swatch:hover { box-shadow: 0 0 0 1px #1a1a1a; }
+  .color-picker-popover {
+    position: absolute; top: calc(100% + 6px); right: 0; display: none;
+    grid-template-columns: repeat(5, 22px); gap: 6px; padding: 8px;
+    background: #fff; border: 1px solid #e0e0e0; border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.1); z-index: 200;
+  }
+  .color-picker-popover.open { display: grid; }
+  .color-picker-option {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent;
+    cursor: pointer; padding: 0; transition: transform .1s;
+  }
+  .color-picker-option:hover { transform: scale(1.12); }
+  .color-picker-option.selected { border-color: #1a1a1a; }
+  .nb-error { color: #d33; font-size: 12px; min-height: 16px; margin: .5rem 0 0; }
+  .nb-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
+  .nb-btn { padding: .5rem .9rem; border-radius: 8px; font-size: 13px; cursor: pointer; border: 1px solid transparent; }
+  .nb-btn-ghost { background: #f3f3f3; }
+  .nb-btn-primary { background: #4f46e5; color: #fff; }
+  .nb-btn-primary:disabled { opacity: .6; cursor: default; }
+</style>
+
+<div id="newBoardModal" class="nb-overlay" style="display:none">
+  <div class="nb-modal">
+    <h2>Nouveau tableau</h2>
+    <label class="nb-label" for="nbName">Nom</label>
+    <div class="nb-row">
+      <input id="nbName" type="text" class="nb-input" maxlength="50" placeholder="Mon tableau" />
+      <input id="nbColor" type="color" class="nb-color" value="#3B82F6" />
+    </div>
+    <p id="nbError" class="nb-error"></p>
+    <div class="nb-actions">
+      <button type="button" id="nbCancel" class="nb-btn nb-btn-ghost">Annuler</button>
+      <button type="button" id="nbContinue" class="nb-btn nb-btn-primary">Continuer vers le paiement</button>
+    </div>
+  </div>
+</div>
+
+<script th:inline="javascript">
+  /*<![CDATA[*/
+  (function () {
+    const API_BOARD_CHECKOUT = /*[[@{/api/payments/board-checkout}]]*/ '/api/payments/board-checkout';
+    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    const csrf = csrfMeta ? csrfMeta.content : '';
+
+    const modal = document.getElementById('newBoardModal');
+    const card = document.querySelector('.card-new');
+    const nameInput = document.getElementById('nbName');
+    const colorInput = document.getElementById('nbColor');
+    const errorEl = document.getElementById('nbError');
+    const continueBtn = document.getElementById('nbContinue');
+
+    // Color picker (swatch + palette popover), like board.html
+    const COLOR_PALETTE = [
+      '#EF4444', '#F97316', '#F59E0B', '#EAB308', '#84CC16',
+      '#22C55E', '#10B981', '#14B8A6', '#06B6D4', '#0EA5E9',
+      '#3B82F6', '#6366F1', '#8B5CF6', '#A855F7', '#D946EF',
+      '#EC4899', '#92400E', '#6B7280', '#1F2937', '#9CA3AF'
+    ];
+    function initColorPicker(input) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'color-picker';
+      input.parentNode.insertBefore(wrapper, input);
+      wrapper.appendChild(input);
+
+      const initial = (input.value || '#3B82F6').toLowerCase();
+
+      const swatch = document.createElement('button');
+      swatch.type = 'button';
+      swatch.className = 'color-picker-swatch';
+      input.className.split(/\s+/).filter(c => c).forEach(c => swatch.classList.add(c));
+      swatch.style.background = initial;
+      wrapper.appendChild(swatch);
+
+      const popover = document.createElement('div');
+      popover.className = 'color-picker-popover';
+      for (const color of COLOR_PALETTE) {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'color-picker-option';
+        option.dataset.color = color;
+        option.style.background = color;
+        if (color.toLowerCase() === initial) option.classList.add('selected');
+        popover.appendChild(option);
+      }
+      wrapper.appendChild(popover);
+
+      swatch.addEventListener('click', function (e) {
+        e.stopPropagation();
+        popover.classList.toggle('open');
+      });
+      popover.addEventListener('click', function (e) {
+        const opt = e.target.closest('.color-picker-option');
+        if (!opt) return;
+        input.value = opt.dataset.color;
+        swatch.style.background = opt.dataset.color;
+        popover.querySelectorAll('.selected').forEach(s => s.classList.remove('selected'));
+        opt.classList.add('selected');
+        popover.classList.remove('open');
+      });
+    }
+    initColorPicker(colorInput);
+    document.addEventListener('click', function () {
+      document.querySelectorAll('.color-picker-popover.open').forEach(p => p.classList.remove('open'));
+    });
+
+    function open() {
+      errorEl.textContent = '';
+      nameInput.value = '';
+      continueBtn.disabled = false;
+      modal.style.display = 'flex';
+      nameInput.focus();
+    }
+    function close() { modal.style.display = 'none'; }
+
+    if (card) card.addEventListener('click', function (e) { e.preventDefault(); open(); });
+    document.getElementById('nbCancel').addEventListener('click', close);
+    modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+
+    continueBtn.addEventListener('click', async function () {
+      const name = nameInput.value.trim();
+      if (!name) { errorEl.textContent = 'Le nom est requis'; return; }
+      continueBtn.disabled = true;
+      try {
+        const res = await fetch(API_BOARD_CHECKOUT, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-Token': csrf },
+          body: JSON.stringify({ name: name, color: colorInput.value.toUpperCase() })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        window.location = data.checkoutUrl;
+      } catch (err) {
+        console.error(err);
+        errorEl.textContent = 'Erreur lors de la création de la session de paiement.';
+        continueBtn.disabled = false;
+      }
+    });
+  })();
+  /*]]>*/
+</script>
+
 <script>
   // ============================================================
   // User dropdown

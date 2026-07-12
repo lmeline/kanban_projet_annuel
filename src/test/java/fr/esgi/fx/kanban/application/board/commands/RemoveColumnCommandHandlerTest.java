@@ -49,6 +49,7 @@ class RemoveColumnCommandHandlerTest {
 
         boardRepository = new BoardRepository() {
             @Override public Optional<Board> findById(BoardId id) { return Optional.of(board); }
+            @Override public void create(Board board) {}
             @Override public void save(Board board) {}
         };
 
