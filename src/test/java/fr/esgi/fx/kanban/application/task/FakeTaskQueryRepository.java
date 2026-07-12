@@ -27,7 +27,8 @@ public class FakeTaskQueryRepository implements TaskQueryRepository {
                         0.0,
                         t.comments().size(),
                         t.assigneeId(),
-                        t.lastModifiedAt()
+                        t.lastModifiedAt(),
+                        t.boardId()
                 ))
                 .sorted(Comparator.comparing(TaskSummary::lastActivityAt).reversed())
                 .skip((long) (query.pagination().page() - 1) * query.pagination().size())
@@ -53,7 +54,8 @@ public class FakeTaskQueryRepository implements TaskQueryRepository {
                         0.0, // position not in TaskReadModel, use dummy
                         t.comments().size(),
                         t.assigneeId(),
-                        t.lastModifiedAt()
+                        t.lastModifiedAt(),
+                        t.boardId()
                 ))
                 .toList();
     }
