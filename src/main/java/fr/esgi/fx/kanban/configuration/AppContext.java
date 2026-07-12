@@ -31,6 +31,14 @@ import fr.esgi.fx.kanban.application.user.queries.SearchUsersQueryHandler;
 import fr.esgi.fx.kanban.domain.user.ports.PasswordHasher;
 import fr.esgi.fx.kanban.infrastructure.board.persistence.H2BoardQueryRepository;
 import fr.esgi.fx.kanban.infrastructure.board.persistence.H2BoardRepository;
+import fr.esgi.fx.kanban.application.purchase.commands.ConfirmBoardPurchaseCommandHandler;
+import fr.esgi.fx.kanban.application.purchase.commands.InitiateBoardPurchaseCommandHandler;
+import fr.esgi.fx.kanban.application.purchase.listeners.BoardPurchaseConfirmedListener;
+import fr.esgi.fx.kanban.domain.purchase.ports.BoardPurchaseRepository;
+import fr.esgi.fx.kanban.application.purchase.ports.CheckoutGateway;
+import fr.esgi.fx.kanban.infrastructure.purchase.adapters.StripeCheckoutGateway;
+import fr.esgi.fx.kanban.infrastructure.purchase.config.StripeConfig;
+import fr.esgi.fx.kanban.infrastructure.purchase.persistence.H2BoardPurchaseRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.esgi.fx.kanban.application.shared.ports.EmailSender;
 import fr.esgi.fx.kanban.application.shared.ports.EmailTemplateRenderer;
@@ -81,17 +89,30 @@ public class AppContext implements ServletContextListener {
             H2TaskRepository taskWriteRepository = new H2TaskRepository(jdbcTemplate, outboxWriter);
             System.out.println("✅ Task Repos OK");
 
+            H2BoardQueryRepository boardQueryRepository = new H2BoardQueryRepository(jdbcTemplate);
+            H2BoardRepository boardWriteRepository = new H2BoardRepository(jdbcTemplate);
+
+            CreateBoardCommandHandler createBoardCommandHandler = new CreateBoardCommandHandler(boardWriteRepository);
+            BoardPurchaseConfirmedListener boardPurchaseConfirmedListener = new BoardPurchaseConfirmedListener(createBoardCommandHandler);
+
             EmailSender emailSender = new CommonsEmailSender(SmtpConfig.fromProperties());
             EmailTemplateRenderer emailTemplateRenderer = new ThymeleafEmailTemplateRenderer();
             TaskAssignedListener taskAssignedListener = new TaskAssignedListener(userQueryRepository, taskQueryRepository, emailSender, emailTemplateRenderer);
-            OutboxDispatcher outboxDispatcher = new OutboxDispatcher(objectMapper, taskAssignedListener);
+            OutboxDispatcher outboxDispatcher = new OutboxDispatcher(objectMapper, taskAssignedListener, boardPurchaseConfirmedListener);
             outboxWorker = new ScheduledOutboxWorker(jdbcTemplate, outboxDispatcher);
             outboxWorker.start();
             outboxCleaner = new ScheduledOutboxCleaner(jdbcTemplate);
             outboxCleaner.start();
 
-            H2BoardQueryRepository boardQueryRepository = new H2BoardQueryRepository(jdbcTemplate);
-            H2BoardRepository boardWriteRepository = new H2BoardRepository(jdbcTemplate);
+            StripeConfig stripeConfig = StripeConfig.fromProperties();
+            CheckoutGateway checkoutGateway = new StripeCheckoutGateway(
+                    stripeConfig.secretKey(), stripeConfig.boardPriceId(),
+                    stripeConfig.successUrl(), stripeConfig.cancelUrl());
+            BoardPurchaseRepository boardPurchaseRepository = new H2BoardPurchaseRepository(jdbcTemplate, outboxWriter);
+            ConfirmBoardPurchaseCommandHandler confirmBoardPurchaseCommandHandler =
+                    new ConfirmBoardPurchaseCommandHandler(boardPurchaseRepository);
+            InitiateBoardPurchaseCommandHandler initiateBoardPurchaseCommandHandler =
+                    new InitiateBoardPurchaseCommandHandler(boardPurchaseRepository, checkoutGateway, userQueryRepository);
 
             Path uploadsDir = Path.of(System.getProperty("user.home"), "kanban-uploads");
             FilesystemAttachmentStorage attachmentStorage = new FilesystemAttachmentStorage(uploadsDir);
@@ -158,6 +179,12 @@ public class AppContext implements ServletContextListener {
                     new RetrieveUserTasksQueryHandler(taskQueryRepository)
             ));
             System.out.println("✅ Task Context OK");
+
+            addToContext(sce, List.of(
+                    initiateBoardPurchaseCommandHandler,
+                    confirmBoardPurchaseCommandHandler
+            ));
+            System.out.println("✅ Purchase Context OK");
 
 
         } catch (Exception e) {

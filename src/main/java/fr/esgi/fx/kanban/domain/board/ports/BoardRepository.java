@@ -25,6 +25,13 @@ public interface BoardRepository {
     Optional<Board> findById(BoardId boardId) throws BoardException.RepositoryFailure;
 
     /**
+     * Persists a brand new Board aggregate.
+     *
+     * @param board the aggregate to insert.
+     */
+    void create(Board board) throws BoardException.RepositoryFailure;
+
+    /**
      * Persists changes applied to an existing Board aggregate.
      *
      * @param board the aggregate whose state must be saved.
