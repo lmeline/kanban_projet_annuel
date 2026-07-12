@@ -1,390 +1,170 @@
-
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <title>Kanban — Authentification</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Login | Okinaflow</title>
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2rem;
-      background: #f5f5f3;
-    }
-
-    .card {
-      width: 100%;
-      max-width: 400px;
-      background: white;
-      border: 1px solid #e8e8e8;
-      border-radius: 12px;
-      padding: 2rem;
-    }
-
-    /* Tabs */
-    .tabs {
-      display: flex;
-      gap: 4px;
-      background: #f5f5f3;
-      border-radius: 8px;
-      padding: 4px;
-      margin-bottom: 2rem;
-    }
-
-    .tab {
-      flex: 1;
-      padding: 7px;
-      font-size: 13px;
-      font-weight: 500;
-      font-family: inherit;
-      border-radius: 6px;
-      border: none;
-      cursor: pointer;
-      background: transparent;
-      color: #888;
-      transition: background .15s, color .15s;
-    }
-
-    .tab.active {
-      background: white;
-      color: #1a1a1a;
-    }
-
-    /* Form header */
-    .form-title {
-      font-size: 20px;
-      font-weight: 500;
-      margin-bottom: 4px;
-    }
-
-    .form-subtitle {
-      font-size: 14px;
-      color: #888;
-      margin-bottom: 1.75rem;
-    }
-
-    /* Fields */
-    .fields {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .field label {
-      font-size: 13px;
-      font-weight: 500;
-      color: #555;
-    }
-
-    .field input {
-      padding: 8px 12px;
-      font-size: 14px;
-      font-family: inherit;
-      width: 100%;
-      border: 1px solid #e0e0e0;
-      border-radius: 8px;
-      outline: none;
-      transition: border-color .15s;
-      background: #fafafa;
-    }
-
-    .field input:focus {
-      border-color: #bbb;
-      background: white;
-    }
-
-    .field input.has-error {
-      border-color: #fca5a5;
-      background: #fff;
-    }
-
-    .field-hint {
-      font-size: 12px;
-      color: #aaa;
-    }
-
-    .field-error {
-      font-size: 12px;
-      color: #dc2626;
-      display: none;
-    }
-
-    /* Error box (erreurs génériques non liées à un champ) */
-    .error-box {
-      display: none;
-      background: #fef2f2;
-      border: 1px solid #fca5a5;
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin-bottom: 1.25rem;
-      font-size: 13px;
-      color: #dc2626;
-    }
-
-    /* Submit */
-    .btn-primary {
-      width: 100%;
-      margin-top: 0.5rem;
-      padding: 9px;
-      font-size: 14px;
-      font-weight: 500;
-      font-family: inherit;
-      background: #1a1a1a;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background .15s;
-    }
-
-    .btn-primary:hover { background: #333; }
-    .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
-
-    .spinner {
-      display: inline-block;
-      width: 11px; height: 11px;
-      border: 2px solid rgba(255,255,255,0.3);
-      border-top-color: white;
-      border-radius: 50%;
-      animation: spin .7s linear infinite;
-      margin-right: 7px;
-      vertical-align: middle;
-    }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-  </style>
+    <script th:src="@{/static/js/app.js}" defer></script>
+    <link rel="stylesheet" th:href="@{/static/css/main.css}"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link
+            href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700&family=Zain:wght@300;400;700&display=swap"
+            rel="stylesheet"
+    />
 </head>
-<body>
+<body
+        class="bg-zen-light-bg text-zen-light-text dark:bg-zen-dark-bg dark:text-zen-dark-text font-sans min-h-screen flex flex-col transition-colors duration-300"
+>
+<main class="flex-1 flex items-center justify-center p-4 md:p-8">
+    <div
+            class="w-full max-w-5xl bg-zen-light-card dark:bg-zen-dark-card rounded-xl shadow-2xl border border-zen-light-btn dark:border-zen-dark-column overflow-hidden grid grid-cols-1 md:grid-cols-5 min-h-[600px] transition-colors duration-300"
+    >
+        <div class="relative hidden md:block md:col-span-3 m-1">
+            <img
+                    id="lightImg"
+                    th:src="@{/static/img/image-login-light.png}"
+                    alt="Zen Garden Illustration"
+                    class="w-full h-full rounded-lg object-cover dark:hidden border border-zen-light-btn"
+            />
 
-<div class="card">
+            <img
+                    id="darkImg"
+                    th:src="@{/static/img/image-login-dark.png}"
+                    alt="Zen Garden Illustration"
+                    class="w-full h-full object-cover rounded-lg hidden dark:block border dark:border-zen-dark-column"
+            />
+        </div>
 
-  <div class="tabs">
-    <button class="tab active" id="tab-login" onclick="switchTab('login')">Se connecter</button>
-    <button class="tab"        id="tab-register" onclick="switchTab('register')">S'inscrire</button>
-  </div>
+        <div
+                class="md:col-span-2 flex flex-col justify-center items-center"
+        >
+            <div class=" relative flex w-full max-w-sm p-1 rounded-xl p-2">
+                <!-- Fond qui se déplace -->
+                <div
+                        id="switchBg"
+                        class="absolute top-1 left-1 h-[calc(100%-8px)] w-[calc(50%-4px)]  rounded-lg transition-all duration-300"
+                ></div>
 
-  <!-- ── Connexion ── -->
-  <div id="form-login">
-    <p class="form-title">Connexion</p>
-    <p class="form-subtitle">Accédez à vos tableaux Kanban</p>
+                <button
+                        id="loginBtn"
+                        type="button"
+                        class="relative z-10 flex-1 py-2 font-semibold text-zen-dark-text dark:text-zen-light-text"
+                >
+                    Connexion
+                </button>
 
-    <div id="error-login" class="error-box"></div>
+                <button
+                        id="signupBtn"
+                        type="button"
+                        class="relative z-10 flex-1 py-2 font-semibold text-zen-light-text dark:text-zen-dark-text"
+                >
+                    Inscription
+                </button>
+            </div>
+            <div class="w-full max-w-md flex flex-col items-center p-4">
+                <div class="flex flex-col items-center mb-8 w-full">
+                    <div
+                            class="relative hidden md:flex md:col-span-3 w-full min-h-full items-center justify-center"
+                    >
+                        <img
+                                th:src="@{/static/icons/version_dark.svg}"
+                                alt="Okinaflow Logo Dark"
+                                class="w-24 h-auto object-contain dark:hidden transition-transform duration-300 hover:scale-102"
+                        />
 
-    <div class="fields">
-      <div class="field">
-        <label for="login-username">Pseudo</label>
-        <input type="text" id="login-username" placeholder="votre_pseudo" autocomplete="username" />
-        <span class="field-error" id="err-login-username"></span>
-      </div>
-      <div class="field">
-        <label for="login-password">Mot de passe</label>
-        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" />
-        <span class="field-error" id="err-login-password"></span>
-      </div>
-      <button class="btn-primary" id="btn-login" onclick="submitLogin()">Se connecter</button>
+                        <img
+                                th:src="@{/static/icons/version_light.svg}"
+                                alt="Okinaflow Logo Light"
+                                class="w-24 h-auto object-contain hidden dark:block transition-transform duration-300 hover:scale-102"
+                        />
+                    </div>
+                    <span
+                            class="text-xs uppercase tracking-[0.3em] font-semibold text-zen-light-text dark:text-zen-dark-text "
+                    >Okinaflow</span
+                    >
+                </div>
+
+                <h1
+                        id="formTitle"
+                        class="text-3xl font-title font-bold text-center"
+                >
+                    Login to your Account
+                </h1>
+
+                <form id="loginForm" class="w-full max-w-sm space-y-4 h-[350px]">
+                    <div id="login-error"
+                         class="hidden p-3 mb-4 text-xs text-red-800 bg-red-100 rounded-lg dark:bg-red-900/30 dark:text-red-400 border border-red-200 dark:border-red-800"
+                         role="alert"></div>
+                    <div>
+                        <label for="login-username"
+                               class="block text-xs font-bold text-zen-light-text dark:text-zen-dark-text uppercase tracking-wider mb-1">Username</label>
+                        <input type="text" id="login-username" name="username" required placeholder="johndoe"
+                               class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text placeholder-zen-light-text/50 dark:placeholder-zen-dark-text/50 text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                    </div>
+                    <div>
+                        <label for="login-password"
+                               class="block text-xs font-bold text-zen-light-text dark:text-zen-dark-text uppercase tracking-wider mb-1">Password</label>
+                        <input type="password" id="login-password" name="password" required placeholder="••••••••"
+                               class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text placeholder-zen-light-text/50 dark:placeholder-zen-dark-text/50 text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-medium text-zen-light-text dark:text-zen-dark-text">
+                        <label class="flex items-center space-x-2 cursor-pointer select-none">
+                            <input type="checkbox" name="remember-me"
+                                   class="w-3.5 h-3.5 accent-zen-light-btn dark:accent-zen-dark-btn rounded border-zen-light-btn dark:border-zen-dark-column"/>
+                            <span>Remember me</span>
+                        </label>
+                        <a href="#"
+                           class="hover:text-zen-light-btn dark:hover:text-zen-dark-btn hover:underline transition">Forgot
+                            Password?</a>
+                    </div>
+                    <button type="submit"
+                            class="w-full mt-2 bg-zen-light-btn hover:opacity-90 dark:bg-zen-dark-btn dark:hover:opacity-90 text-white font-semibold py-3 px-4 rounded-xl shadow-md transition-all duration-200 text-sm active:scale-[0.99] transform">
+                        Login
+                    </button>
+                </form>
+
+                <form id="signupForm" class="hidden w-full max-w-sm space-y-4 h-[350px]">
+                    <div id="register-error"
+                         class="hidden p-3 mb-4 text-xs text-red-800 bg-red-100 rounded-lg dark:bg-red-900/30 dark:text-red-400 border border-red-200 dark:border-red-800"
+                         role="alert"></div>
+                    <div class="space-y-3">
+                        <div>
+                            <label for="signup-username"
+                                   class="block text-xs font-bold text-zen-light-text dark:text-zen-dark-text uppercase tracking-wider mb-1">Username</label>
+                            <input type="text" id="signup-username" name="username" required placeholder="johndoe"
+                                   class="w-full px-4 py-2 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text placeholder-zen-light-text/50 dark:placeholder-zen-dark-text/50 text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                        </div>
+                        <div>
+                            <label for="signup-email"
+                                   class="block text-xs font-bold text-zen-light-text dark:text-zen-dark-text uppercase tracking-wider mb-1">Email</label>
+                            <input type="email" id="signup-email" name="email" required placeholder="name@okina.com"
+                                   class="w-full px-4 py-2 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text placeholder-zen-light-text/50 dark:placeholder-zen-dark-text/50 text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                        </div>
+                        <div>
+                            <label for="signup-password"
+                                   class="block text-xs font-bold text-zen-light-text dark:text-zen-dark-text uppercase tracking-wider mb-1">Password</label>
+                            <input type="password" id="signup-password" name="password" required placeholder="••••••••"
+                                   class="w-full px-4 py-2 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text placeholder-zen-light-text/50 dark:placeholder-zen-dark-text/50 text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                        </div>
+                        <div>
+                            <label for="signup-passwordConfirmation"
+                                   class="block text-xs font-bold text-zen-light-text dark:text-zen-dark-text uppercase tracking-wider mb-1">Confirm
+                                Password</label>
+                            <input type="password" id="signup-passwordConfirmation" name="passwordConfirmation" required
+                                   placeholder="••••••••"
+                                   class="w-full px-4 py-2 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text placeholder-zen-light-text/50 dark:placeholder-zen-dark-text/50 text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                        </div>
+                    </div>
+                    <button type="submit"
+                            class="w-full mt-4 bg-zen-light-btn hover:opacity-90 dark:bg-zen-dark-btn dark:hover:opacity-90 text-white font-semibold py-3 px-4 rounded-xl shadow-md transition-all duration-200 text-sm active:scale-[0.99] transform">
+                        S'inscrire
+                    </button>
+                </form>
+            </div>
+        </div>
     </div>
-  </div>
-
-  <!-- ── Inscription ── -->
-  <div id="form-register" style="display: none;">
-    <p class="form-title">Créer un compte</p>
-    <p class="form-subtitle">Rejoignez Kanban et organisez vos projets</p>
-
-    <div id="error-register" class="error-box"></div>
-
-    <div class="fields">
-      <div class="field">
-        <label for="register-username">Pseudo</label>
-        <input type="text" id="register-username" placeholder="jean_dupont" autocomplete="username" />
-        <span class="field-error" id="err-register-username"></span>
-      </div>
-      <div class="field">
-        <label for="register-email">Email</label>
-        <input type="email" id="register-email" placeholder="jean@exemple.fr" autocomplete="email" />
-        <span class="field-error" id="err-register-email"></span>
-      </div>
-      <div class="field">
-        <label for="register-password">Mot de passe</label>
-        <input type="password" id="register-password" placeholder="••••••••" autocomplete="new-password" />
-        <span class="field-hint">8 caractères minimum</span>
-        <span class="field-error" id="err-register-password"></span>
-      </div>
-      <div class="field">
-        <label for="register-confirm">Confirmer le mot de passe</label>
-        <input type="password" id="register-confirm" placeholder="••••••••" autocomplete="new-password" />
-        <span class="field-error" id="err-register-passwordConfirmation"></span>
-      </div>
-      <button class="btn-primary" id="btn-register" onclick="submitRegister()">Créer mon compte</button>
-    </div>
-  </div>
-
-</div>
-
-<script th:inline="javascript">
-  var contextPath = /*[[@{/}]]*/ 'http://localhost:8080';
-
-  // ── Tab switch ──
-  function switchTab(tab) {
-    var isLogin = tab === 'login';
-    document.getElementById('form-login').style.display    = isLogin ? 'block' : 'none';
-    document.getElementById('form-register').style.display = isLogin ? 'none'  : 'block';
-    document.getElementById('tab-login').classList.toggle('active', isLogin);
-    document.getElementById('tab-register').classList.toggle('active', !isLogin);
-    clearAll();
-  }
-
-  // ── Erreur générique (ex: 409 email déjà pris) ──
-  function showGenericError(formId, message) {
-    var box = document.getElementById('error-' + formId);
-    box.textContent = message;
-    box.style.display = 'block';
-  }
-
-  function hideGenericError(formId) {
-    var box = document.getElementById('error-' + formId);
-    box.style.display = 'none';
-    box.textContent = '';
-  }
-
-  // ── Erreurs par champ ──
-  // prefix = 'login' | 'register', errors = { username: '...', password: '...' }
-  function showFieldErrors(prefix, errors) {
-    Object.keys(errors).forEach(function(key) {
-      var span  = document.getElementById('err-' + prefix + '-' + key);
-      var input = span ? span.closest('.field').querySelector('input') : null;
-      if (span) {
-        span.textContent = errors[key];
-        span.style.display = 'block';
-      }
-      if (input) input.classList.add('has-error');
-    });
-  }
-
-  function clearFieldErrors(prefix) {
-    document.querySelectorAll('[id^="err-' + prefix + '-"]').forEach(function(span) {
-      span.style.display = 'none';
-      span.textContent = '';
-      var input = span.closest('.field').querySelector('input');
-      if (input) input.classList.remove('has-error');
-    });
-  }
-
-  function clearAll() {
-    clearFieldErrors('login');
-    clearFieldErrors('register');
-    hideGenericError('login');
-    hideGenericError('register');
-  }
-
-  // ── Helpers bouton loading ──
-  function setLoading(btnId, loading, originalText) {
-    var btn = document.getElementById(btnId);
-    btn.disabled = loading;
-    btn.innerHTML = loading
-            ? '<span class="spinner"></span>Chargement...'
-            : originalText;
-  }
-
-  // ── Login ──
-  function submitLogin() {
-    clearFieldErrors('login');
-    hideGenericError('login');
-
-    var username = document.getElementById('login-username').value.trim();
-    var password = document.getElementById('login-password').value;
-
-    if (!username || !password) {
-      showGenericError('login', 'Veuillez remplir tous les champs.');
-      return;
-    }
-
-    setLoading('btn-login', true);
-
-    fetch(contextPath + 'api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: username, password: password })
-    })
-            .then(function(resp) { return resp.json(); })
-            .then(function(data) {
-              if (data.redirectUrl) {
-                console.log(data.redirectUrl)
-                window.location.href = contextPath + "home";
-              } else if (data.errors) {
-                showFieldErrors('login', data.errors);
-              } else if (data.error) {
-                showGenericError('login', data.error);
-              }
-            })
-            .catch(function(e) {
-              console.log(e)
-              showGenericError('login', 'Une erreur est survenue, veuillez réessayer.');
-            })
-            .finally(function() {
-              setLoading('btn-login', false, 'Se connecter');
-            });
-  }
-
-  // ── Register ──
-  function submitRegister() {
-    clearFieldErrors('register');
-    hideGenericError('register');
-
-    var username = document.getElementById('register-username').value.trim();
-    var email    = document.getElementById('register-email').value.trim();
-    var password = document.getElementById('register-password').value;
-    var confirm  = document.getElementById('register-confirm').value;
-
-    if (!username || !email || !password || !confirm) {
-      showGenericError('register', 'Veuillez remplir tous les champs.');
-      return;
-    }
-
-    setLoading('btn-register', true);
-
-    fetch(contextPath + 'api/auth/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        username: username,
-        email: email,
-        password: password,
-        passwordConfirmation: confirm
-      })
-    })
-            .then(function(resp) { return resp.json(); })
-            .then(function(data) {
-              if (data.redirectUrl) {
-                window.location.href = contextPath + "auth?tab=login";
-              } else if (data.errors) {
-                showFieldErrors('register', data.errors);
-              } else if (data.error) {
-                showGenericError('register', data.error);
-              }
-            })
-            .catch(function() {
-              showGenericError('register', 'Une erreur est survenue, veuillez réessayer.');
-            })
-            .finally(function() {
-              setLoading('btn-register', false, 'Créer mon compte');
-            });
-  }
-
-  // ── Tab initial via query param ──
-  var params = new URLSearchParams(window.location.search);
-  if (params.get('tab') === 'register') switchTab('register');
-</script>
+</main>
 
 </body>
 </html>
