@@ -260,6 +260,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH'];
+        const PRIORITY_LABELS = {LOW: 'Basse', MEDIUM: 'Moyenne', HIGH: 'Haute'};
 
         function fillSelect(select, options, currentValue, {allowEmpty = false, emptyLabel = '—'} = {}) {
             select.innerHTML = '';
@@ -866,7 +867,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             fillSelect(colSelect, columns.map(c => ({value: c.id, label: c.label})), task.columnId);
             fillSelect(typeSelect, types.map(t => ({value: t.id, label: t.label})), task.taskTypeId);
-            fillSelect(prioSelect, PRIORITIES.map(p => ({value: p, label: p})), task.priority);
+            fillSelect(prioSelect, PRIORITIES.map(p => ({value: p, label: PRIORITY_LABELS[p]})), task.priority);
             fillSelect(memberSelect, members.map(m => ({value: m.id, label: m.name})), task.assigneeId, {
                 allowEmpty: true,
                 emptyLabel: 'Non assigné'

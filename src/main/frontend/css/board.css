@@ -1376,6 +1376,52 @@
         pointer-events: none;
     }
 
+    #editor-zone .ProseMirror h1,
+    #comment-editor-zone .ProseMirror h1,
+    .comment-edit-zone .ProseMirror h1,
+    .task-comment-content h1 {
+        font-size: 1.5em;
+        font-weight: 700;
+        margin: .6em 0 .3em;
+        line-height: 1.25;
+    }
+
+    #editor-zone .ProseMirror h2,
+    #comment-editor-zone .ProseMirror h2,
+    .comment-edit-zone .ProseMirror h2,
+    .task-comment-content h2 {
+        font-size: 1.25em;
+        font-weight: 700;
+        margin: .5em 0 .3em;
+        line-height: 1.3;
+    }
+
+    #editor-zone .ProseMirror h3,
+    #comment-editor-zone .ProseMirror h3,
+    .comment-edit-zone .ProseMirror h3,
+    .task-comment-content h3 {
+        font-size: 1.1em;
+        font-weight: 600;
+        margin: .4em 0 .2em;
+        line-height: 1.35;
+    }
+
+    #editor-zone .ProseMirror ul,
+    #comment-editor-zone .ProseMirror ul,
+    .comment-edit-zone .ProseMirror ul,
+    .task-comment-content ul {
+        list-style: disc;
+        padding-left: 1.25em;
+    }
+
+    #editor-zone .ProseMirror ol,
+    #comment-editor-zone .ProseMirror ol,
+    .comment-edit-zone .ProseMirror ol,
+    .task-comment-content ol {
+        list-style: decimal;
+        padding-left: 1.25em;
+    }
+
     .editor-wrapper pre {
         background: #1F1B18;
         color: #F6F3ED;
@@ -1437,7 +1483,7 @@
     .task-panel-divider {
         border: none;
         border-top: 1px solid var(--zen-border);
-        margin: 24px 0 0;
+        margin: 24px 0 16px;
     }
 
     .task-attachments-header,

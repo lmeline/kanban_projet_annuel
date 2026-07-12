@@ -6,6 +6,8 @@ function hexWithAlpha(hex, alpha) {
     return hex + a;
 }
 
+const PRIORITY_LABELS = {LOW: 'Basse', MEDIUM: 'Moyenne', HIGH: 'Haute'};
+
 function formatRelative(iso) {
     if (!iso) return '';
     const d = new Date(iso);
@@ -21,12 +23,17 @@ function formatRelative(iso) {
 // ─── Lazy load tasks (read side, lit la projection list_tasks) ───
 export function initTasks(boardId) {
     const typeFilterSelect = document.getElementById('typeFilterSelect');
-    const taskTypesById = new Map(
-        [...(typeFilterSelect?.querySelectorAll('option[value]:not([value=""])') || [])].map(opt => [
-            opt.value,
-            {label: opt.textContent.trim(), color: opt.dataset.color || '#888'}
-        ])
-    );
+    // Re-read live each time: new task types added via the manage popover append
+    // an <option> to #typeFilterSelect without reloading the page, and the
+    // new-task type dropdown must see them immediately.
+    function taskTypes() {
+        return new Map(
+            [...(typeFilterSelect?.querySelectorAll('option[value]:not([value=""])') || [])].map(opt => [
+                opt.value,
+                {label: opt.textContent.trim(), color: opt.dataset.color || '#888'}
+            ])
+        );
+    }
 
     const membersById = new Map(
         [...document.querySelectorAll('.member-avatar[data-user-id]')].map(el => [
@@ -41,7 +48,7 @@ export function initTasks(boardId) {
         card.dataset.taskId = task.id;
         card.addEventListener('click', () => window.openTaskPanel?.(task));
 
-        const tt = taskTypesById.get(task.taskTypeId);
+        const tt = taskTypes().get(task.taskTypeId);
         if (tt) {
             const tag = document.createElement('span');
             tag.className = 'task-type-tag';
@@ -65,7 +72,7 @@ export function initTasks(boardId) {
         if (task.priority) {
             const p = document.createElement('span');
             p.className = `task-priority p-${task.priority.toLowerCase()}`;
-            p.textContent = task.priority;
+            p.textContent = PRIORITY_LABELS[task.priority] || task.priority;
             meta.appendChild(p);
         }
 
@@ -199,7 +206,8 @@ export function initTasks(boardId) {
     }
 
     function openInlineForm(column) {
-        if (taskTypesById.size === 0) {
+        const types = taskTypes();
+        if (types.size === 0) {
             alert('Aucun type de tâche disponible sur ce board.');
             return;
         }
@@ -226,7 +234,7 @@ export function initTasks(boardId) {
 
         const typeSelect = document.createElement('select');
         typeSelect.required = true;
-        for (const [id, info] of taskTypesById.entries()) {
+        for (const [id, info] of types.entries()) {
             const opt = document.createElement('option');
             opt.value = id;
             opt.textContent = info.label || '—';
@@ -235,7 +243,7 @@ export function initTasks(boardId) {
 
         const prioritySelect = document.createElement('select');
         prioritySelect.required = true;
-        [['LOW', 'Basse'], ['MEDIUM', 'Moyenne'], ['HIGH', 'Haute']].forEach(([v, l]) => {
+        Object.entries(PRIORITY_LABELS).forEach(([v, l]) => {
             const opt = document.createElement('option');
             opt.value = v;
             opt.textContent = l;
