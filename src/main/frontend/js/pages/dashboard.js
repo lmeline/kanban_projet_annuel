@@ -87,6 +87,12 @@ function createBoardCard(board, linkPrefix) {
     return card;
 }
 
+const PRIORITY_BADGE_CLASSES = {
+    LOW: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+    MEDIUM: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+    HIGH: 'bg-red-500/15 text-red-600 dark:text-red-400'
+};
+
 function createTaskCard(task, boardLinkPrefix) {
     const card = document.createElement('a');
     card.className = 'bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-[#e6e1d6] dark:border-[#544c44] hover:shadow-md transition cursor-pointer flex flex-col justify-between min-h-[140px]';
@@ -95,13 +101,22 @@ function createTaskCard(task, boardLinkPrefix) {
     card.innerHTML = `
         <h3 class="task-title text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-white"></h3>
         <div class="flex items-center justify-between text-[#8c7e6d] dark:text-[#a39485] text-[10px] mt-4">
-            <span class="flex items-center space-x-1"><i class="fa-regular fa-comment"></i> <span class="task-comments"></span></span>
-            <span class="flex items-center space-x-1"><i class="fa-regular fa-clock"></i> <span class="task-activity"></span></span>
+            <span class="task-priority text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full whitespace-nowrap"></span>
+            <div class="flex items-center gap-3">
+                <span class="flex items-center space-x-1"><i class="fa-regular fa-comment"></i> <span class="task-comments"></span></span>
+                <span class="flex items-center space-x-1"><i class="fa-regular fa-clock"></i> <span class="task-activity"></span></span>
+            </div>
         </div>
     `;
     card.querySelector('.task-title').textContent = task.title;
     card.querySelector('.task-comments').textContent = task.commentsCount ?? 0;
     card.querySelector('.task-activity').textContent = formatRelative(task.lastActivityAt);
+
+    const priorityEl = card.querySelector('.task-priority');
+    if (task.priority) {
+        priorityEl.textContent = task.priority;
+        priorityEl.className += ` ${PRIORITY_BADGE_CLASSES[task.priority] || 'bg-[#e6e1d6] dark:bg-[#544c44] text-[#8c7e6d] dark:text-[#a39485]'}`;
+    }
 
     return card;
 }
