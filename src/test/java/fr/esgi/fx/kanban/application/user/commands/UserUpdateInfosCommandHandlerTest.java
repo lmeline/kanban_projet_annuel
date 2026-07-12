@@ -6,10 +6,13 @@ import fr.esgi.fx.kanban.domain.user.User;
 import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Email;
 import fr.esgi.fx.kanban.domain.user.valueobjects.HashedPassword;
+import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserName;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -97,5 +100,95 @@ class UserUpdateInfosCommandHandlerTest {
         );
 
         assertThrows(UserException.EmailAlreadyTaken.class, () -> handler.handle(command));
+    }
+
+    @Test
+    @DisplayName("Should throw NotFound when updating non-existent user")
+    void shouldThrowNotFound() {
+        UserUpdateInfosCommand command = new UserUpdateInfosCommand(
+                fr.esgi.fx.kanban.domain.user.valueobjects.UserId.generate(),
+                UserName.fromString("janedoe"),
+                Email.fromString("jane@doe.com")
+        );
+
+        assertThrows(UserException.NotFound.class, () -> handler.handle(command));
+    }
+
+    @Test
+    @DisplayName("Should NOT throw when findByUsername returns self")
+    void shouldNotThrowWhenFindByUsernameReturnsSelf() {
+        fr.esgi.fx.kanban.domain.user.ports.UserRepository customRepo = new fr.esgi.fx.kanban.domain.user.ports.UserRepository() {
+            @Override
+            public void add(User newUser) {}
+
+            @Override
+            public Optional<User> findByUsername(UserName username) {
+                return Optional.of(user);
+            }
+
+            @Override
+            public Optional<User> findById(UserId id) {
+                return Optional.of(user);
+            }
+
+            @Override
+            public Optional<User> findByEmail(Email email) {
+                return Optional.empty();
+            }
+
+            @Override
+            public void save(User user) {}
+
+            @Override
+            public void delete(UserId userId) {}
+        };
+
+        UserUpdateInfosCommandHandler customHandler = new UserUpdateInfosCommandHandler(customRepo);
+        UserUpdateInfosCommand command = new UserUpdateInfosCommand(
+                user.id(),
+                UserName.fromString("newusername"),
+                user.email()
+        );
+
+        assertDoesNotThrow(() -> customHandler.handle(command));
+    }
+
+    @Test
+    @DisplayName("Should NOT throw when findByEmail returns self")
+    void shouldNotThrowWhenFindByEmailReturnsSelf() {
+        fr.esgi.fx.kanban.domain.user.ports.UserRepository customRepo = new fr.esgi.fx.kanban.domain.user.ports.UserRepository() {
+            @Override
+            public void add(User newUser) {}
+
+            @Override
+            public Optional<User> findByUsername(UserName username) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<User> findById(UserId id) {
+                return Optional.of(user);
+            }
+
+            @Override
+            public Optional<User> findByEmail(Email email) {
+                return Optional.of(user);
+            }
+
+            @Override
+            public void save(User user) {}
+
+            @Override
+            public void delete(UserId userId) {}
+        };
+
+        UserUpdateInfosCommandHandler customHandler = new UserUpdateInfosCommandHandler(customRepo);
+        UserUpdateInfosCommand command = new UserUpdateInfosCommand(
+                user.id(),
+                user.userName(),
+                Email.fromString("newemail@example.com")
+        );
+
+        assertDoesNotThrow(() -> customHandler.handle(command));
     }
 }
