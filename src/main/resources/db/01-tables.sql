@@ -15,15 +15,13 @@ CREATE TABLE boards (
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
-CREATE TABLE payments (
+CREATE TABLE board_purchases (
     id UUID PRIMARY KEY,
-    provider_intent_id VARCHAR(255) UNIQUE NOT NULL,
-    amount BIGINT NOT NULL,
-    currency CHAR(3) NOT NULL,
+    board_id UUID NOT NULL,
+    user_id UUID NOT NULL,
+    title VARCHAR(50) NOT NULL,
+    color CHAR(7) NOT NULL,
     status VARCHAR(20) NOT NULL,
-    subject_type VARCHAR(30) NOT NULL,
-    subject_id UUID,
-    subject_payload TEXT NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );

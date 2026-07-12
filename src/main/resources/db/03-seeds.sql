@@ -1,7 +1,7 @@
 -- Development seed data. UUIDv7-shaped strings : the first 12 hex are the
 -- (fixed) timestamp segment, the trailing block encodes the entity type
 -- (71xx = users, 72xx = boards, 73xx = task_types, 74xx = columns,
---  75xx = tasks, 76xx = comments, 77xx = attachments, 78xx = payments)
+--  75xx = tasks, 76xx = comments, 77xx = attachments)
 -- and the ordinal for readability while debugging.
 
 -- ============================================================
@@ -20,9 +20,6 @@ VALUES
 -- ============================================================
 INSERT INTO boards (id, title, color) VALUES
     ('018f45a0-0001-7c3a-8692-720000000001', 'Okina SaaS Roadmap', '#4CAF50');
-
-INSERT INTO payments (id, provider_intent_id, amount, currency, status, subject_type, subject_id, subject_payload) VALUES
-    ('018f45a0-0001-7c3a-8692-780000000001', 'pi_seed_okina', 500, 'EUR', 'PROCESSED', 'BOARD', '018f45a0-0001-7c3a-8692-720000000001', '{"title":"Okina SaaS Roadmap","color":"#4CAF50"}');
 
 INSERT INTO boards_members (user_id, board_id, board_role) VALUES
     ('018f45a0-0001-7c3a-8692-710000000001', '018f45a0-0001-7c3a-8692-720000000001', 'OWNER'),
