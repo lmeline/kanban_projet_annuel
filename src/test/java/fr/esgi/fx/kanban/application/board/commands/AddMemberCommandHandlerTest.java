@@ -43,6 +43,7 @@ class AddMemberCommandHandlerTest {
         );
 
         boardRepository = new BoardRepository() {
+            public void create(Board board) {}
             @Override
             public Optional<Board> findById(BoardId id) {
                 return Optional.of(board);
@@ -91,6 +92,7 @@ class AddMemberCommandHandlerTest {
     @DisplayName("Should throw NotFound when board doesn't exist")
     void shouldThrowBoardNotFound() {
         boardRepository = new BoardRepository() {
+            public void create(Board board) {}
             @Override
             public Optional<Board> findById(BoardId id) { return Optional.empty(); }
             @Override

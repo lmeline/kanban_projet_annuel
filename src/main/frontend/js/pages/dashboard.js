@@ -112,3 +112,121 @@ document.addEventListener('DOMContentLoaded', () => {
 
     init();
 });
+
+// --- NEW BOARD MODAL (create + Stripe checkout) ---
+const COLOR_PALETTE = [
+    '#EF4444', '#F97316', '#F59E0B', '#EAB308', '#84CC16',
+    '#22C55E', '#10B981', '#14B8A6', '#06B6D4', '#0EA5E9',
+    '#3B82F6', '#6366F1', '#8B5CF6', '#A855F7', '#D946EF',
+    '#EC4899', '#92400E', '#6B7280', '#1F2937', '#9CA3AF'
+];
+
+function initColorPicker(input) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'color-picker';
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+
+    const initial = (input.value || '#3B82F6').toLowerCase();
+
+    const swatch = document.createElement('button');
+    swatch.type = 'button';
+    swatch.className = 'color-picker-swatch';
+    input.className.split(/\s+/).filter(Boolean).forEach((c) => swatch.classList.add(c));
+    swatch.style.background = initial;
+    wrapper.appendChild(swatch);
+
+    const popover = document.createElement('div');
+    popover.className = 'color-picker-popover';
+    for (const color of COLOR_PALETTE) {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'color-picker-option';
+        option.dataset.color = color;
+        option.style.background = color;
+        if (color.toLowerCase() === initial) option.classList.add('selected');
+        popover.appendChild(option);
+    }
+    wrapper.appendChild(popover);
+
+    swatch.addEventListener('click', (e) => {
+        e.stopPropagation();
+        popover.classList.toggle('open');
+    });
+    popover.addEventListener('click', (e) => {
+        const opt = e.target.closest('.color-picker-option');
+        if (!opt) return;
+        input.value = opt.dataset.color;
+        swatch.style.background = opt.dataset.color;
+        popover.querySelectorAll('.selected').forEach((s) => s.classList.remove('selected'));
+        opt.classList.add('selected');
+        popover.classList.remove('open');
+    });
+}
+
+document.addEventListener('click', () => {
+    document.querySelectorAll('.color-picker-popover.open').forEach((p) => p.classList.remove('open'));
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const modal = document.getElementById('newBoardModal');
+    if (!modal) return;
+
+    const cp = window.contextPath || '';
+    const API_BOARD_CHECKOUT = `${cp}/api/payments/board-checkout`;
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+
+    const openBtn = document.getElementById('newBoardBtn');
+    const newBoardCard = document.querySelector('.card-new');
+    const nameInput = document.getElementById('nbName');
+    const colorInput = document.getElementById('nbColor');
+    const errorEl = document.getElementById('nbError');
+    const continueBtn = document.getElementById('nbContinue');
+    const cancelBtn = document.getElementById('nbCancel');
+
+    initColorPicker(colorInput);
+
+    function openModal(e) {
+        if (e) e.preventDefault();
+        errorEl.textContent = '';
+        nameInput.value = '';
+        continueBtn.disabled = false;
+        modal.style.display = 'flex';
+        nameInput.focus();
+    }
+
+    function closeModal() {
+        modal.style.display = 'none';
+    }
+
+    if (openBtn) openBtn.addEventListener('click', openModal);
+    if (newBoardCard) newBoardCard.addEventListener('click', openModal);
+    cancelBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+
+    continueBtn.addEventListener('click', async () => {
+        const name = nameInput.value.trim();
+        if (!name) {
+            errorEl.textContent = 'Le nom est requis';
+            return;
+        }
+        continueBtn.disabled = true;
+        try {
+            const response = await fetch(API_BOARD_CHECKOUT, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-Token': csrf},
+                body: JSON.stringify({name, color: colorInput.value.toUpperCase()})
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+            window.location = data.checkoutUrl;
+        } catch (error) {
+            console.error(error);
+            errorEl.textContent = 'Erreur lors de la création de la session de paiement.';
+            continueBtn.disabled = false;
+        }
+    });
+});

@@ -7,4 +7,4 @@ import java.util.UUID;
  * Lightweight representation used by the relay; the actual event is reconstructed
  * by the dispatcher from {@link #payload} based on {@link #type}.
  */
-public record OutboxRow(UUID id, String type, String payload) {}
+public record OutboxRow(UUID id, String type, String payload, int attempts) {}
