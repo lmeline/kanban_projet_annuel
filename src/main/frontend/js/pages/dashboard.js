@@ -18,6 +18,42 @@ function formatRelative(raw) {
     return date.toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'});
 }
 
+const MEMBER_AVATAR_COLORS = [
+    'bg-red-400', 'bg-orange-400', 'bg-amber-500', 'bg-lime-500',
+    'bg-emerald-500', 'bg-sky-500', 'bg-violet-500', 'bg-pink-500'
+];
+const MAX_VISIBLE_MEMBERS = 4;
+
+function createMemberAvatar(label, colorClass, title) {
+    const avatar = document.createElement('div');
+    avatar.className = `w-6 h-6 rounded-full ring-2 ring-zen-light-card dark:ring-zen-dark-card flex items-center justify-center text-[9px] font-bold text-white ${colorClass}`;
+    avatar.title = title;
+    avatar.textContent = label;
+    return avatar;
+}
+
+function buildMemberAvatars(members) {
+    const container = document.createElement('div');
+    container.className = 'flex items-center -space-x-2';
+    if (!members || members.length === 0) return container;
+
+    members.slice(0, MAX_VISIBLE_MEMBERS).forEach((member) => {
+        const initial = (member.username || '?').trim().charAt(0).toUpperCase() || '?';
+        const colorClass = MEMBER_AVATAR_COLORS[member.colorBucket % MEMBER_AVATAR_COLORS.length];
+        container.appendChild(createMemberAvatar(initial, colorClass, member.username));
+    });
+
+    const remaining = members.length - MAX_VISIBLE_MEMBERS;
+    if (remaining > 0) {
+        const extra = document.createElement('div');
+        extra.className = 'w-6 h-6 rounded-full ring-2 ring-zen-light-card dark:ring-zen-dark-card flex items-center justify-center text-[9px] font-bold text-zen-light-text dark:text-white bg-[#e6e1d6] dark:bg-[#544c44]';
+        extra.textContent = `+${remaining}`;
+        container.appendChild(extra);
+    }
+
+    return container;
+}
+
 function createBoardCard(board, linkPrefix) {
     const card = document.createElement('a');
     card.className = 'bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-[#e6e1d6] dark:border-[#544c44] hover:shadow-md dark:hover:border-zen-dark-btn transition-all cursor-pointer flex flex-col justify-between min-h-[140px]';
@@ -33,11 +69,39 @@ function createBoardCard(board, linkPrefix) {
                 <rect x="14" y="14" width="7" height="7" rx="1"/>
             </svg>
         </div>
-        <p class="card-title text-sm font-semibold text-zen-light-text dark:text-white truncate"></p>
-        <p class="card-sub text-[10px] uppercase tracking-widest text-[#8c7e6d] dark:text-[#a39485] mt-1"></p>
+        <div class="card-info">
+            <p class="card-title text-sm font-semibold text-zen-light-text dark:text-white truncate"></p>
+            <div class="card-bottom-row flex items-center justify-between mt-3">
+                <div class="flex items-center gap-3 text-[#8c7e6d] dark:text-[#a39485] text-[10px]">
+                    <span class="flex items-center space-x-1"><i class="fa-solid fa-list-check"></i> <span class="card-tasks-count"></span></span>
+                    <span class="flex items-center space-x-1"><i class="fa-regular fa-clock"></i> <span class="card-sub"></span></span>
+                </div>
+            </div>
+        </div>
     `;
     card.querySelector('.card-title').textContent = board.title;
+    card.querySelector('.card-tasks-count').textContent = board.tasksCount ?? 0;
     card.querySelector('.card-sub').textContent = formatRelative(board.lastActivityAt);
+    card.querySelector('.card-bottom-row').prepend(buildMemberAvatars(board.members));
+
+    return card;
+}
+
+function createTaskCard(task, boardLinkPrefix) {
+    const card = document.createElement('a');
+    card.className = 'bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-[#e6e1d6] dark:border-[#544c44] hover:shadow-md transition cursor-pointer flex flex-col justify-between min-h-[140px]';
+    card.href = boardLinkPrefix + task.boardId;
+
+    card.innerHTML = `
+        <h3 class="task-title text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-white"></h3>
+        <div class="flex items-center justify-between text-[#8c7e6d] dark:text-[#a39485] text-[10px] mt-4">
+            <span class="flex items-center space-x-1"><i class="fa-regular fa-comment"></i> <span class="task-comments"></span></span>
+            <span class="flex items-center space-x-1"><i class="fa-regular fa-clock"></i> <span class="task-activity"></span></span>
+        </div>
+    `;
+    card.querySelector('.task-title').textContent = task.title;
+    card.querySelector('.task-comments').textContent = task.commentsCount ?? 0;
+    card.querySelector('.task-activity').textContent = formatRelative(task.lastActivityAt);
 
     return card;
 }
@@ -99,6 +163,77 @@ document.addEventListener('DOMContentLoaded', () => {
 
             gridEl.style.display = 'grid';
             renderBoards(result.items);
+            if (result.hasNext) moreEl.style.display = 'block';
+        } catch (error) {
+            loadingEl.innerHTML = '<p>Erreur de chargement.</p>';
+            console.error(error);
+        }
+    }
+
+    moreBtn.addEventListener('click', () => {
+        loadPage(currentPage + 1).catch((error) => console.error(error));
+    });
+
+    init();
+});
+
+// --- MY TASKS ---
+document.addEventListener('DOMContentLoaded', () => {
+    const loadingEl = document.getElementById('tasksLoading');
+    const emptyEl = document.getElementById('tasksEmpty');
+    const gridEl = document.getElementById('tasksGrid');
+    const moreEl = document.getElementById('tasksMore');
+    const moreBtn = document.getElementById('loadMoreTasksBtn');
+
+    if (!loadingEl || !emptyEl || !gridEl || !moreEl || !moreBtn) {
+        return;
+    }
+
+    const cp = window.contextPath || '';
+    const API_USER_TASKS = `${cp}/api/user-tasks`;
+    const BOARD_LINK_PREFIX = `${cp}/boards/`;
+
+    let currentPage = 1;
+
+    async function fetchTasks(page) {
+        const response = await fetch(`${API_USER_TASKS}?page=${page}`, {
+            credentials: 'same-origin',
+            headers: {'Accept': 'application/json'}
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+    }
+
+    function renderTasks(tasks) {
+        tasks.forEach((task) => {
+            gridEl.appendChild(createTaskCard(task, BOARD_LINK_PREFIX));
+        });
+    }
+
+    async function loadPage(page) {
+        moreBtn.disabled = true;
+        try {
+            const result = await fetchTasks(page);
+            renderTasks(result.items);
+            moreEl.style.display = result.hasNext ? 'block' : 'none';
+            currentPage = page;
+        } finally {
+            moreBtn.disabled = false;
+        }
+    }
+
+    async function init() {
+        try {
+            const result = await fetchTasks(1);
+            loadingEl.style.display = 'none';
+
+            if (result.items.length === 0) {
+                emptyEl.style.display = 'block';
+                return;
+            }
+
+            gridEl.style.display = 'grid';
+            renderTasks(result.items);
             if (result.hasNext) moreEl.style.display = 'block';
         } catch (error) {
             loadingEl.innerHTML = '<p>Erreur de chargement.</p>';
