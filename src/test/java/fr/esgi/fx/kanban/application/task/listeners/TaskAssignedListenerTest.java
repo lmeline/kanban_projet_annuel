@@ -11,7 +11,7 @@ import fr.esgi.fx.kanban.domain.task.events.TaskAssignedEvent;
 import fr.esgi.fx.kanban.domain.task.valueobjects.TaskId;
 import fr.esgi.fx.kanban.domain.task.valueobjects.TaskTitle;
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
-import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
+import fr.esgi.fx.kanban.domain.shared.valueobjects.Email;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
