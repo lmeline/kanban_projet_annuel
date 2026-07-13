@@ -6,7 +6,7 @@ function hexWithAlpha(hex, alpha) {
     return hex + a;
 }
 
-const PRIORITY_LABELS = {LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High'};
+const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH'];
 
 function formatRelative(iso) {
     if (!iso) return '';
@@ -76,7 +76,7 @@ export function initTasks(boardId) {
         if (task.priority) {
             const p = document.createElement('span');
             p.className = `task-priority p-${task.priority.toLowerCase()}`;
-            p.textContent = PRIORITY_LABELS[task.priority] || task.priority;
+            p.textContent = task.priority;
             meta.appendChild(p);
         }
 
@@ -258,10 +258,10 @@ export function initTasks(boardId) {
 
         const prioritySelect = document.createElement('select');
         prioritySelect.required = true;
-        Object.entries(PRIORITY_LABELS).forEach(([v, l]) => {
+        PRIORITIES.forEach(v => {
             const opt = document.createElement('option');
             opt.value = v;
-            opt.textContent = l;
+            opt.textContent = v;
             if (v === 'MEDIUM') opt.selected = true;
             prioritySelect.appendChild(opt);
         });
