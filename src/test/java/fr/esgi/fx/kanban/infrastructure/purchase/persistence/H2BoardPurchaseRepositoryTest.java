@@ -45,7 +45,7 @@ class H2BoardPurchaseRepositoryTest {
         config.setPassword("");
         dataSource = new HikariDataSource(config);
 
-        // Run the schema setup
+        
         try (Connection conn = dataSource.getConnection();
              InputStream in = H2DatabaseConfig.class.getResourceAsStream("/db/01-tables.sql")) {
             assertNotNull(in, "Schema SQL script not found");
@@ -72,10 +72,10 @@ class H2BoardPurchaseRepositoryTest {
         Color color = Color.fromString("#FFCC00");
         BoardPurchase purchase = BoardPurchase.start(userId, title, color);
 
-        // Insert
+        
         repository.insert(purchase);
 
-        // Find by Id
+        
         Optional<BoardPurchase> retrievedOpt = repository.findById(purchase.id());
         assertTrue(retrievedOpt.isPresent());
 
@@ -104,17 +104,17 @@ class H2BoardPurchaseRepositoryTest {
         BoardPurchase purchase = BoardPurchase.start(userId, title, color);
         repository.insert(purchase);
 
-        // Confirm the purchase (mutates state + adds domain event)
+        
         purchase.confirm();
 
-        // Save
+        
         repository.save(purchase);
 
-        // Verify status in DB
+        
         BoardPurchase saved = repository.findById(purchase.id()).orElseThrow();
         assertEquals(PurchaseStatus.CONFIRMED, saved.status());
 
-        // Verify that the outbox event was written to outbox_events table
+        
         int outboxCount = jdbcTemplate.queryOne(
                 "SELECT COUNT(*) FROM outbox_events",
                 rs -> rs.getInt(1)
@@ -129,7 +129,7 @@ class H2BoardPurchaseRepositoryTest {
         UserId userId = UserId.generate();
         BoardPurchase purchase = BoardPurchase.start(userId, BoardTitle.fromString("T"), Color.fromString("#123456"));
 
-        // Drop the table to force a database error
+        
         jdbcTemplate.update("DROP TABLE board_purchases");
 
         assertThrows(BoardPurchaseRepository.Failure.class, () -> repository.insert(purchase));
@@ -140,7 +140,7 @@ class H2BoardPurchaseRepositoryTest {
     void shouldWrapExceptionOnFindByIdFailure() {
         PurchaseId id = PurchaseId.generate();
 
-        // Drop the table to force a database error
+        
         jdbcTemplate.update("DROP TABLE board_purchases");
 
         assertThrows(BoardPurchaseRepository.Failure.class, () -> repository.findById(id));
@@ -151,7 +151,7 @@ class H2BoardPurchaseRepositoryTest {
     void shouldWrapExceptionOnSaveFailure() {
         BoardPurchase purchase = BoardPurchase.start(UserId.generate(), BoardTitle.fromString("T"), Color.fromString("#123456"));
 
-        // Drop the table to force a database error
+        
         jdbcTemplate.update("DROP TABLE board_purchases");
 
         assertThrows(BoardPurchaseRepository.Failure.class, () -> repository.save(purchase));

@@ -50,7 +50,7 @@ public class FakeTaskQueryRepository implements TaskQueryRepository {
                         t.priority(),
                         t.taskTypeId(),
                         t.columnId(),
-                        0.0, // position not in TaskReadModel, use dummy
+                        0.0, 
                         t.comments().size(),
                         t.assigneeId(),
                         t.lastModifiedAt()

@@ -72,11 +72,11 @@ class FilesystemAttachmentStorageTest {
         AttachmentId id = AttachmentId.generate();
         String key = storage.store(id, new ByteArrayInputStream("h".getBytes()), "test.p d f !");
         
-        // extractExtension replaces [^a-z0-9] with ""
-        // "p d f !" -> dot is last, wait
-        // "test.p d f !" -> dot is at index 4.
-        // substring(5) -> "p d f !"
-        // replaceAll -> "pdf"
+        
+        
+        
+        
+        
         assertTrue(key.endsWith(".pdf"));
     }
 }

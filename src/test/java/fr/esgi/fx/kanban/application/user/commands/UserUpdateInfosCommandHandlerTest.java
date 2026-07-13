@@ -77,7 +77,7 @@ class UserUpdateInfosCommandHandlerTest {
     void shouldNotThrowWhenUserNameIsSelf() {
         UserUpdateInfosCommand command = new UserUpdateInfosCommand(
                 user.id(),
-                UserName.fromString("johndoe"), // same
+                UserName.fromString("johndoe"), 
                 Email.fromString("new@mail.com")
         );
 
