@@ -69,7 +69,7 @@ class RemoveTaskTypeCommandHandlerTest {
     @Test
     @DisplayName("Should successfully remove task type if it has no tasks and board has other task types")
     void shouldSucceedRemoveTaskTypeWithoutDependencies() {
-        // Add a second task type first, as a board cannot have 0 task types
+        
         board.addTaskType(Label.fromString("Feature"), Color.fromString("#0000FF"));
 
         taskDependenciesChecker.taskTypeHasDeps = false;

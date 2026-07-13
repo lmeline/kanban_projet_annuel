@@ -15,7 +15,7 @@ class CommonsEmailSenderTest {
     @Test
     @DisplayName("Should throw EmailSender.Failure when sender email in SMTP configuration is invalid")
     void shouldThrowFailureForInvalidFromAddress() {
-        // Arrange: SmtpConfig has an invalid "from" email format
+        
         SmtpConfig config = new SmtpConfig(
                 "localhost",
                 25,
@@ -28,19 +28,19 @@ class CommonsEmailSenderTest {
         Email recipient = Email.fromString("recipient@test.com");
         EmailContent content = new EmailContent("Subject", "<p>Body</p>");
 
-        // Act & Assert: Should catch EmailException and wrap it in EmailSender.Failure
+        
         assertThrows(EmailSender.Failure.class, () -> sender.send(recipient, content));
     }
 
     @Test
     @DisplayName("Should throw EmailSender.Failure when connecting to non-existent SMTP host")
     void shouldThrowFailureForConnectionIssues() {
-        // Arrange: SmtpConfig has valid format but points to a non-existent host on a closed port
+        
         SmtpConfig config = new SmtpConfig(
                 "non-existent-smtp-host.invalid",
                 25,
                 "sender@test.com",
-                "", // no auth
+                "", 
                 ""
         );
         CommonsEmailSender sender = new CommonsEmailSender(config);
@@ -48,7 +48,7 @@ class CommonsEmailSenderTest {
         Email recipient = Email.fromString("recipient@test.com");
         EmailContent content = new EmailContent("Subject", "<p>Body</p>");
 
-        // Act & Assert: Attempting to connect should fail and throw EmailSender.Failure
+        
         assertThrows(EmailSender.Failure.class, () -> sender.send(recipient, content));
     }
 }
