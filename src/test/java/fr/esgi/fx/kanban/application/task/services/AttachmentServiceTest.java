@@ -82,7 +82,7 @@ class AttachmentServiceTest {
 
     @Test
     void it_should_rollback_storage_if_persistence_fails_when_adding() {
-        // We simulate persistence failure by using a repository that throws on save
+        
         InMemoryTaskRepository failingRepo = new InMemoryTaskRepository() {
             @Override
             public void save(Task task) {

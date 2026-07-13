@@ -1,9 +1,3 @@
-# ----------------------------------------------------------------------
-# Application configuration
-# Copier ce fichier en application.properties et renseigner les valeurs locales.
-# application.properties n'est PAS versionné (il contient des secrets).
-# ----------------------------------------------------------------------
-
 # H2 database
 db.directory=
 db.username=
@@ -17,3 +11,13 @@ smtp.port=
 smtp.from=hostadress@gmail.com
 smtp.username=hostadress@gmail.com
 smtp.password=xxxxxxxxxxxxxxxx
+
+# Stripe
+stripe.secret-key=sk_test_xxx
+stripe.publishable-key=pk_test_xxx
+
+stripe.webhook-secret=whsec_xxx
+
+stripe.board-price-id=price_xxx
+stripe.success-url=http://localhost:8080/payments/success
+stripe.cancel-url=http://localhost:8080/payments/cancel

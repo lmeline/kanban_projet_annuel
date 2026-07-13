@@ -1,4 +1,4 @@
-package fr.esgi.fx.kanban.domain.user.exceptions;
+package fr.esgi.fx.kanban.domain.shared.exceptions;
 
 public class EmailException extends RuntimeException {
     public static class InvalidFormat extends EmailException {
