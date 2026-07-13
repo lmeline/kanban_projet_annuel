@@ -63,7 +63,7 @@ class InitiateBoardPurchaseCommandHandlerTest {
         assertNotNull(redirectUrl);
         assertTrue(redirectUrl.startsWith("https://checkout.stripe.com/pay/"));
 
-        // Verify that the purchase aggregate was persisted with status PENDING
+        
         String purchaseIdStr = redirectUrl.substring(redirectUrl.lastIndexOf("/") + 1);
         PurchaseId purchaseId = PurchaseId.fromString(purchaseIdStr);
 

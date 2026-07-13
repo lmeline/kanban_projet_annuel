@@ -30,7 +30,7 @@ class ConfirmBoardPurchaseCommandHandlerTest {
     @Test
     @DisplayName("Should successfully confirm payment and transition status to CONFIRMED")
     void shouldConfirmPaymentSuccessfully() {
-        // Given
+        
         BoardPurchase purchase = BoardPurchase.start(
                 UserId.generate(),
                 BoardTitle.fromString("Premium Board"),
@@ -39,15 +39,15 @@ class ConfirmBoardPurchaseCommandHandlerTest {
         purchaseRepository.insert(purchase);
         assertEquals(PurchaseStatus.PENDING, purchase.status());
 
-        // When
+        
         ConfirmBoardPurchaseCommand command = new ConfirmBoardPurchaseCommand(purchase.id());
         handler.handle(command);
 
-        // Then
+        
         BoardPurchase updatedPurchase = purchaseRepository.findById(purchase.id()).orElseThrow();
         assertEquals(PurchaseStatus.CONFIRMED, updatedPurchase.status());
         
-        // Event should be generated on the aggregate
+        
         var events = updatedPurchase.pullEvents();
         assertEquals(1, events.size());
         assertTrue(events.get(0) instanceof BoardPurchaseConfirmedEvent);

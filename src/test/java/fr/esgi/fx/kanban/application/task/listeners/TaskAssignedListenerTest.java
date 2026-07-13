@@ -55,10 +55,10 @@ class TaskAssignedListenerTest {
     @Test
     @DisplayName("Should send assignment notification email when event is still relevant")
     void shouldSendEmailWhenRelevant() {
-        // Arrange
+        
         userRepo.add(userId, "bob@test.com", "bob");
         
-        // Task still exists and has the same assignee
+        
         TaskReadModel task = new TaskReadModel(
                 taskId.toString(),
                 taskTitle.value(),
@@ -75,10 +75,10 @@ class TaskAssignedListenerTest {
         );
         taskRepo.addTask(taskId, task);
 
-        // Act
+        
         listener.handle(event);
 
-        // Assert
+        
         assertTrue(emailSenderSpy.wasCalled);
         assertEquals("bob@test.com", emailSenderSpy.recipient.value());
         assertEquals("Vous avez été assigné à une tâche", emailSenderSpy.content.subject());
@@ -88,16 +88,16 @@ class TaskAssignedListenerTest {
     @Test
     @DisplayName("Should skip silently when task was re-assigned to a different user")
     void shouldSkipWhenReassigned() {
-        // Arrange
+        
         userRepo.add(userId, "bob@test.com", "bob");
         
-        // Task has different assignee now
+        
         TaskReadModel task = new TaskReadModel(
                 taskId.toString(),
                 taskTitle.value(),
                 "MEDIUM",
                 "type-1",
-                UserId.generate().toString(), // different assignee
+                UserId.generate().toString(), 
                 "col-1",
                 "Content",
                 List.of(),
@@ -108,32 +108,32 @@ class TaskAssignedListenerTest {
         );
         taskRepo.addTask(taskId, task);
 
-        // Act
+        
         listener.handle(event);
 
-        // Assert
+        
         assertFalse(emailSenderSpy.wasCalled);
     }
 
     @Test
     @DisplayName("Should skip silently when task was deleted")
     void shouldSkipWhenTaskDeleted() {
-        // Arrange
+        
         userRepo.add(userId, "bob@test.com", "bob");
-        // Task not in taskRepo (simulates deletion)
+        
 
-        // Act
+        
         listener.handle(event);
 
-        // Assert
+        
         assertFalse(emailSenderSpy.wasCalled);
     }
 
     @Test
     @DisplayName("Should throw RecipientNotFound when assignee user does not exist")
     void shouldThrowExceptionWhenUserNotFound() {
-        // Arrange
-        // Task exists and assignee matches
+        
+        
         TaskReadModel task = new TaskReadModel(
                 taskId.toString(),
                 taskTitle.value(),
@@ -149,9 +149,9 @@ class TaskAssignedListenerTest {
                 "2026-07-12T10:00:00"
         );
         taskRepo.addTask(taskId, task);
-        // User not in userRepo
+        
 
-        // Act & Assert
+        
         assertThrows(NotificationException.RecipientNotFound.class, () -> listener.handle(event));
         assertFalse(emailSenderSpy.wasCalled);
     }

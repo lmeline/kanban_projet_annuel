@@ -15,7 +15,7 @@ class CsrfTokenServiceTest {
         String token = service.generate();
         assertNotNull(token);
         assertFalse(token.isEmpty());
-        // Base64 URL-safe (no +, /, =)
+        
         assertFalse(token.contains("+"));
         assertFalse(token.contains("/"));
         assertFalse(token.contains("="));

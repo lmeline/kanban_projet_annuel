@@ -22,7 +22,7 @@ class BoardPurchaseConfirmedListenerTest {
     @Test
     @DisplayName("Should trigger CreateBoardCommand with correct data when purchase is confirmed")
     void shouldHandleConfirmedPurchaseEvent() {
-        // Given
+        
         final Board[] capturedBoard = new Board[1];
         BoardRepository repository = new BoardRepository() {
             @Override
@@ -50,16 +50,16 @@ class BoardPurchaseConfirmedListenerTest {
 
         BoardPurchaseConfirmedEvent event = BoardPurchaseConfirmedEvent.create(boardId, userId, title, color);
 
-        // When
+        
         listener.handle(event);
 
-        // Then
+        
         assertNotNull(capturedBoard[0], "The board should have been created and captured in the repository stub");
         assertEquals(boardId, capturedBoard[0].id());
         assertEquals(title, capturedBoard[0].title());
         assertEquals(color, capturedBoard[0].color());
         
-        // The owner member should have been added as OWNER role
+        
         assertEquals(1, capturedBoard[0].members().size());
         var ownerMember = capturedBoard[0].members().get(0);
         assertEquals(userId, ownerMember.id());

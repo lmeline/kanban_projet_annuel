@@ -37,7 +37,7 @@ class StripeWebhookServletTest {
     private PurchaseId expectedPurchaseId;
     private boolean shouldThrowOnFind;
     
-    private String webhookSecret = "whsec_12345"; // matches test resources/application.properties
+    private String webhookSecret = "whsec_12345"; 
 
     @BeforeEach
     void setUp() throws Exception {
@@ -69,7 +69,7 @@ class StripeWebhookServletTest {
         handler = new ConfirmBoardPurchaseCommandHandler(repositoryStub);
         servlet = new StripeWebhookServlet();
 
-        // Build ServletConfig / ServletContext proxies
+        
         ServletContext servletContext = (ServletContext) Proxy.newProxyInstance(
                 ServletContext.class.getClassLoader(),
                 new Class<?>[]{ServletContext.class},
@@ -240,7 +240,7 @@ class StripeWebhookServletTest {
     void shouldReturnInternalServerErrorOnHandlerException() throws Exception {
         PurchaseId purchaseId = PurchaseId.generate();
         expectedPurchaseId = purchaseId;
-        shouldThrowOnFind = true; // force the repository stub to throw an exception
+        shouldThrowOnFind = true; 
 
         String rawBody = "{\n" +
                 "  \"id\": \"evt_123\",\n" +

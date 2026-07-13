@@ -87,7 +87,7 @@ class ColumnTest {
         Column col3 = Column.restore(null, label, color);
 
         assertNotEquals(col1, col2);
-        assertNotEquals(col1, col3); // transient columns only equal by reference
-        assertEquals(col1, col1); // self equality
+        assertNotEquals(col1, col3); 
+        assertEquals(col1, col1); 
     }
 }

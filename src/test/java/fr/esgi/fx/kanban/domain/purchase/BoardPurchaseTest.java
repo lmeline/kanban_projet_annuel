@@ -69,7 +69,7 @@ class BoardPurchaseTest {
 
         BoardPurchase purchase = BoardPurchase.start(userId, title, color);
 
-        // First confirmation
+        
         purchase.confirm();
         assertEquals(PurchaseStatus.CONFIRMED, purchase.status());
 
@@ -84,7 +84,7 @@ class BoardPurchaseTest {
         assertEquals(color, event.color());
         assertNotNull(event.id());
 
-        // Subsequent confirmation (idempotent check)
+        
         purchase.confirm();
         assertEquals(PurchaseStatus.CONFIRMED, purchase.status());
         assertTrue(purchase.pullEvents().isEmpty());
