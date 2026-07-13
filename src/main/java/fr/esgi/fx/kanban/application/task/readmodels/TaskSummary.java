@@ -16,5 +16,6 @@ public record TaskSummary(
         Double position,
         Integer commentsCount,
         String assigneeId,
-        String lastActivityAt
+        String lastActivityAt,
+        String boardId
 ) {}

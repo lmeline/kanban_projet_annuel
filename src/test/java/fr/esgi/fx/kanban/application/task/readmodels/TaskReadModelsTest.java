@@ -142,7 +142,8 @@ class TaskReadModelsTest {
                 1.5,
                 3,
                 "user-1",
-                "2026-07-12T18:30:00Z"
+                "2026-07-12T18:30:00Z",
+                "board-1"
         );
 
         assertEquals("task-1", summary.id());
@@ -154,6 +155,7 @@ class TaskReadModelsTest {
         assertEquals(3, summary.commentsCount());
         assertEquals("user-1", summary.assigneeId());
         assertEquals("2026-07-12T18:30:00Z", summary.lastActivityAt());
+        assertEquals("board-1", summary.boardId());
 
         TaskSummary copy = new TaskSummary(
                 "task-1",
@@ -164,7 +166,8 @@ class TaskReadModelsTest {
                 1.5,
                 3,
                 "user-1",
-                "2026-07-12T18:30:00Z"
+                "2026-07-12T18:30:00Z",
+                "board-1"
         );
         assertEquals(summary, copy);
         assertEquals(summary.hashCode(), copy.hashCode());

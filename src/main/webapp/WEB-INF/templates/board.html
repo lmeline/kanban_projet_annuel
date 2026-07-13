@@ -1661,7 +1661,7 @@
 
                 const prioritySelect = document.createElement('select');
                 prioritySelect.required = true;
-                [['LOW', 'Basse'], ['MEDIUM', 'Moyenne'], ['HIGH', 'Haute']].forEach(([v, l]) => {
+                [['LOW', 'Low'], ['MEDIUM', 'Medium'], ['HIGH', 'High']].forEach(([v, l]) => {
                     const opt = document.createElement('option');
                     opt.value = v;
                     opt.textContent = l;
