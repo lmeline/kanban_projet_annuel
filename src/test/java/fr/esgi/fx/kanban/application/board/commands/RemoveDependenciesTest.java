@@ -50,6 +50,7 @@ class RemoveDependenciesTest {
         );
 
         boardRepository = new BoardRepository() {
+            public void create(Board board) {}
             @Override public Optional<Board> findById(BoardId id) { return Optional.of(board); }
             @Override public void save(Board board) {}
         };

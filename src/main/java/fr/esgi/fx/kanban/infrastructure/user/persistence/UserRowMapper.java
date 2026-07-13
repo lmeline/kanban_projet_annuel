@@ -2,7 +2,7 @@ package fr.esgi.fx.kanban.infrastructure.user.persistence;
 
 import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
 import fr.esgi.fx.kanban.domain.user.User;
-import fr.esgi.fx.kanban.domain.user.valueobjects.Email;
+import fr.esgi.fx.kanban.domain.shared.valueobjects.Email;
 import fr.esgi.fx.kanban.domain.user.valueobjects.HashedPassword;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserName;

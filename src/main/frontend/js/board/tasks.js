@@ -22,6 +22,10 @@ function formatRelative(iso) {
 
 // ─── Lazy load tasks (read side, lit la projection list_tasks) ───
 export function initTasks(boardId) {
+    // Deep-link from the dashboard: /boards/{id}?openTask={taskId} auto-opens that task's panel.
+    const requestedTaskId = new URLSearchParams(window.location.search).get('openTask');
+    let requestedTaskOpened = false;
+
     const typeFilterSelect = document.getElementById('typeFilterSelect');
     // Re-read live each time: new task types added via the manage popover append
     // an <option> to #typeFilterSelect without reloading the page, and the
@@ -190,6 +194,17 @@ export function initTasks(boardId) {
         if (!body || !Array.isArray(body.tasks)) return;
         allTasks = body.tasks;
         applyFilters();
+
+        if (requestedTaskId && !requestedTaskOpened) {
+            requestedTaskOpened = true;
+            const task = allTasks.find(t => t.id === requestedTaskId);
+            if (task) {
+                window.openTaskPanel?.(task);
+                const url = new URL(window.location.href);
+                url.searchParams.delete('openTask');
+                window.history.replaceState({}, '', url);
+            }
+        }
     }
 
     // ── New Task inline form ───────────────────────────────

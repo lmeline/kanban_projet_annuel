@@ -21,6 +21,11 @@ public class InMemoryBoardRepository implements BoardRepository {
     }
 
     @Override
+    public void create(Board board) {
+        store.put(board.id(), board);
+    }
+
+    @Override
     public void save(Board board) {
         store.put(board.id(), board);
     }
