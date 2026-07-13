@@ -54,7 +54,7 @@ class EditContentCommandHandlerTest {
 
     @Test
     void it_should_clear_content_when_null_passed_in_command() {
-        // First set some content
+        
         task.editContent(Content.fromString("Old content"));
         taskRepository.save(task);
 

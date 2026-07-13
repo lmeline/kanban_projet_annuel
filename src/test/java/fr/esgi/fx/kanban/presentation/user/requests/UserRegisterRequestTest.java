@@ -29,8 +29,8 @@ class UserRegisterRequestTest {
     void shouldCatchMultipleErrors() {
         UserRegisterRequest request = new UserRegisterRequest(
                 "invalid-email",
-                "ab", // too short
-                "weak", // too short, no digit, etc.
+                "ab", 
+                "weak", 
                 "mismatch"
         );
 
