@@ -18,7 +18,7 @@ class SearchUsersQueryHandlerTest {
     @Test
     @DisplayName("Should return matching users from repository search")
     void shouldReturnSearchedUsers() {
-        // Arrange
+        
         UserReadModel user1 = new UserReadModel("user-id-1", "john.doe", "john@doe.com");
         UserReadModel user2 = new UserReadModel("user-id-2", "jane.doe", "jane@doe.com");
         List<UserReadModel> expectedResults = List.of(user1, user2);
@@ -43,10 +43,10 @@ class SearchUsersQueryHandlerTest {
 
         SearchUsersQueryHandler handler = new SearchUsersQueryHandler(repositoryStub);
 
-        // Act
+        
         List<UserReadModel> result = handler.handle(query);
 
-        // Assert
+        
         assertEquals(expectedResults, result);
         assertEquals(2, result.size());
     }

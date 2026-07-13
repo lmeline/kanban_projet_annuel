@@ -88,6 +88,6 @@ class TaskTypeTest {
 
         assertNotEquals(tt1, tt2);
         assertNotEquals(tt1, tt3);
-        assertEquals(tt1, tt1); // self equality
+        assertEquals(tt1, tt1); 
     }
 }

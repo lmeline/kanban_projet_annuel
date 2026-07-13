@@ -69,7 +69,7 @@ class RemoveColumnCommandHandlerTest {
     @Test
     @DisplayName("Should successfully remove column if it has no tasks and board has other columns")
     void shouldSucceedRemoveColumnWithoutDependencies() {
-        // Add a second column first, as a board cannot have 0 columns
+        
         board.addColumn(Label.fromString("Done"), Color.fromString("#0000FF"));
 
         taskDependenciesChecker.columnHasDeps = false;

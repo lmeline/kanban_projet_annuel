@@ -13,7 +13,7 @@ class BoardReadModelsTest {
     @Test
     @DisplayName("Should instantiate and access BoardMemberReadModel correctly")
     void testBoardMemberReadModel() {
-        // Test primary constructor
+        
         BoardMemberReadModel member1 = new BoardMemberReadModel("user-1", "Alice", "alice@example.com", "ADMIN", 4);
         assertEquals("user-1", member1.userId());
         assertEquals("Alice", member1.userName());
@@ -21,7 +21,7 @@ class BoardReadModelsTest {
         assertEquals("ADMIN", member1.role());
         assertEquals(4, member1.colorBucket());
 
-        // Test secondary constructor with non-null userId
+        
         BoardMemberReadModel member2 = new BoardMemberReadModel("user-1", "Alice", "alice@example.com", "ADMIN");
         assertEquals("user-1", member2.userId());
         assertEquals("Alice", member2.userName());
@@ -30,17 +30,17 @@ class BoardReadModelsTest {
         int expectedBucket = Math.floorMod("user-1".hashCode(), 8);
         assertEquals(expectedBucket, member2.colorBucket());
 
-        // Test secondary constructor with null userId
+        
         BoardMemberReadModel memberNullId = new BoardMemberReadModel(null, "Bob", "bob@example.com", "MEMBER");
         assertNull(memberNullId.userId());
         assertEquals(0, memberNullId.colorBucket());
 
-        // Test equals, hashCode, toString
+        
         BoardMemberReadModel member3 = new BoardMemberReadModel("user-1", "Alice", "alice@example.com", "ADMIN", 4);
         assertEquals(member1, member3);
         assertEquals(member1.hashCode(), member3.hashCode());
         assertNotNull(member1.toString());
-        assertNotEquals(member1, member2); // different colorBucket
+        assertNotEquals(member1, member2); 
     }
 
     @Test
