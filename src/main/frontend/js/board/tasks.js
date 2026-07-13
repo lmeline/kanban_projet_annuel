@@ -6,7 +6,7 @@ function hexWithAlpha(hex, alpha) {
     return hex + a;
 }
 
-const PRIORITY_LABELS = {LOW: 'Basse', MEDIUM: 'Moyenne', HIGH: 'Haute'};
+const PRIORITY_LABELS = {LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High'};
 
 function formatRelative(iso) {
     if (!iso) return '';

@@ -260,7 +260,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH'];
-        const PRIORITY_LABELS = {LOW: 'Basse', MEDIUM: 'Moyenne', HIGH: 'Haute'};
+        const PRIORITY_LABELS = {LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High'};
 
         function fillSelect(select, options, currentValue, {allowEmpty = false, emptyLabel = '—'} = {}) {
             select.innerHTML = '';
