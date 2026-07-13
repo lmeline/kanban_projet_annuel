@@ -29,6 +29,27 @@ public class H2BoardRepository extends H2Repository
     }
 
     @Override
+    public void create(Board board) {
+        try {
+            database.transaction(conn -> {
+                database.update(
+                        conn,
+                        "INSERT INTO boards (id, title, color) VALUES (?, ?, ?)",
+                        board.id().value(),
+                        board.title().value(),
+                        board.color().value()
+                );
+
+                syncTaskTypes(conn, board.id(), board.taskTypes());
+                syncMembers(conn, board.id(), board.members());
+                syncColumns(conn, board.id(), board.columns());
+            });
+        } catch (DatabaseException e) {
+            throw new BoardException.RepositoryFailure(e);
+        }
+    }
+
+    @Override
     public void save(Board board) {
         try {
             database.transaction(conn -> {

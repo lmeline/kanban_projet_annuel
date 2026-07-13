@@ -9,9 +9,12 @@ target/
 .idea/jarRepositories.xml
 .idea/compiler.xml
 .idea/libraries/
+.idea/jsLibraryMappings.xml
+.idea/webContexts.xml
 *.iws
 *.iml
 *.ipr
+
 
 ### Eclipse ###
 .apt_generated
@@ -38,6 +41,11 @@ build/
 ### Mac OS ###
 .DS_Store
 
-### Node modules ###
-node_modules/
+# Frontend
 node/
+node_modules/
+src/main/webapp/static/css/main.css
+src/main/webapp/static/js/app.js
+
+### Local config (secrets) ###
+src/main/resources/application.properties

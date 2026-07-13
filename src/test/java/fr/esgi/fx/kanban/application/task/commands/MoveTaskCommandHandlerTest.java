@@ -49,8 +49,8 @@ class MoveTaskCommandHandlerTest {
     @Test
     void it_should_move_task_to_same_column_successfully() {
         Position newPosition = Position.of(2.0);
-        // We simulate positionBetween by manually setting up the repository or just letting it return Position.between(null, null) which is initial()
-        // but MoveTaskCommandHandler calls taskRepository.positionBetween
+        
+        
         
         MoveTaskCommand command = new MoveTaskCommand(authorId, task.id(), task.columnId(), null, null);
 
@@ -58,7 +58,7 @@ class MoveTaskCommandHandlerTest {
 
         Task updatedTask = taskRepository.findById(task.id()).orElseThrow();
         assertEquals(task.columnId(), updatedTask.columnId());
-        // In InMemoryTaskRepository, positionBetween(columnId, null, null) returns Position.initial() which is 1.0
+        
         assertEquals(Position.initial(), updatedTask.position());
         assertTrue(movementRecorder.records().isEmpty());
     }

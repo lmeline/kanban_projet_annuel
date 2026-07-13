@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @DisplayName("Board Aggregate Unit Tests")
 class BoardTest {
 
-    // --- Helpers to create valid components ---
+    
 
     private BoardId anyBoardId() { return BoardId.generate(); }
     private BoardTitle anyTitle() { return BoardTitle.fromString("Project Board"); }
@@ -37,7 +37,7 @@ class BoardTest {
         return new ArrayList<>(List.of(TaskType.create(anyLabel("Task"), Color.fromString("#00FF00"))));
     }
 
-    // --- Test Groups ---
+    
 
     @Nested
     @DisplayName("Invariants & Creation")

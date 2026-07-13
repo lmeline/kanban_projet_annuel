@@ -21,8 +21,8 @@ public final class ScheduledOutboxWorker extends ScheduledTask {
 
     private static final int BATCH_SIZE = 50;
     private static final int MAX_ATTEMPTS = 5;
-    private static final long POLL_SECONDS = 30;
-    private static final long DELAY_SECONDS = 60;
+    private static final long POLL_SECONDS = 3;
+    private static final long DELAY_SECONDS = 3;
 
     private final JdbcTemplate database;
     private final OutboxDispatcher dispatcher;
@@ -37,7 +37,7 @@ public final class ScheduledOutboxWorker extends ScheduledTask {
     protected void run() {
         List<OutboxRow> batch = database.queryMany(
                 """
-                SELECT id, type, payload FROM outbox_events
+                SELECT id, type, payload, attempts FROM outbox_events
                 WHERE processed_at IS NULL
                   AND attempts < ?
                   AND occurred_at <= DATEADD(SECOND, -?, CURRENT_TIMESTAMP)
@@ -47,7 +47,8 @@ public final class ScheduledOutboxWorker extends ScheduledTask {
                 rs -> new OutboxRow(
                         (UUID) rs.getObject("id"),
                         rs.getString("type"),
-                        rs.getString("payload")
+                        rs.getString("payload"),
+                        rs.getInt("attempts")
                 ),
                 MAX_ATTEMPTS, DELAY_SECONDS, BATCH_SIZE
         );
@@ -69,6 +70,15 @@ public final class ScheduledOutboxWorker extends ScheduledTask {
                     "UPDATE outbox_events SET attempts = attempts + 1, last_error = ? WHERE id = ?",
                     message, row.id()
             );
+
+            int attempts = row.attempts() + 1;
+            if (attempts >= MAX_ATTEMPTS) {
+                System.err.printf("[outbox] DEAD-LETTER: event %s (%s) abandonné après %d tentatives: %s%n",
+                        row.id(), row.type(), attempts, message);
+            } else {
+                System.err.printf("[outbox] échec dispatch event %s (%s), tentative %d/%d: %s%n",
+                        row.id(), row.type(), attempts, MAX_ATTEMPTS, message);
+            }
         }
     }
 }
