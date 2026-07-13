@@ -61,21 +61,11 @@ function createBoardCard(board, linkPrefix) {
     if (board.color) card.style.borderColor = board.color;
 
     card.innerHTML = `
-        <div class="text-[#8c7e6d] dark:text-[#a39485]">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="7" height="7" rx="1"/>
-                <rect x="14" y="3" width="7" height="7" rx="1"/>
-                <rect x="3" y="14" width="7" height="7" rx="1"/>
-                <rect x="14" y="14" width="7" height="7" rx="1"/>
-            </svg>
-        </div>
-        <div class="card-info">
-            <p class="card-title text-sm font-semibold text-zen-light-text dark:text-white truncate"></p>
-            <div class="card-bottom-row flex items-center justify-between mt-3">
-                <div class="flex items-center gap-3 text-[#8c7e6d] dark:text-[#a39485] text-[10px]">
-                    <span class="flex items-center space-x-1"><i class="fa-solid fa-list-check"></i> <span class="card-tasks-count"></span></span>
-                    <span class="flex items-center space-x-1"><i class="fa-regular fa-clock"></i> <span class="card-sub"></span></span>
-                </div>
+        <p class="card-title text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-white truncate"></p>
+        <div class="card-bottom-row flex items-center justify-between mt-3">
+            <div class="flex items-center gap-3 text-[#8c7e6d] dark:text-[#a39485] text-[10px]">
+                <span class="flex items-center space-x-1"><i class="fa-solid fa-list-check"></i> <span class="card-tasks-count"></span></span>
+                <span class="flex items-center space-x-1"><i class="fa-regular fa-clock"></i> <span class="card-sub"></span></span>
             </div>
         </div>
     `;
