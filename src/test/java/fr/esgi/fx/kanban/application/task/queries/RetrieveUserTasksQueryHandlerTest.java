@@ -69,7 +69,7 @@ class RetrieveUserTasksQueryHandlerTest {
                 "Task 3",
                 "LOW",
                 "type-1",
-                UserId.generate().toString(), // different assignee
+                UserId.generate().toString(), 
                 "column-1",
                 "Content 3",
                 List.of(),
