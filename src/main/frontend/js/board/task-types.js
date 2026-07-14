@@ -2,32 +2,44 @@ import {postJSON, extractErrorMessage} from './http.js';
 import {initColorPicker} from './color-picker.js';
 import {createPopover} from './popover.js';
 
-// The <select id="typeFilterSelect"> is the single source of truth for task-type
-// data consumed elsewhere (task cards, the new-task-inline type dropdown) — it's
-// always rendered, unlike the management popover which is admin/owner-only.
-function typeFilterSelect() {
-    return document.getElementById('typeFilterSelect');
+// #typeFilterChips (inside the "Filtres" popover) is the single source of truth for
+// task-type data consumed elsewhere (task cards, the new-task-inline type dropdown) —
+// it's always rendered, unlike the management popover which is admin/owner-only.
+function typeFilterChips() {
+    return document.getElementById('typeFilterChips');
 }
 
 function addFilterOption(id, label, color) {
-    const select = typeFilterSelect();
-    if (!select) return;
-    const option = document.createElement('option');
-    option.value = id;
-    option.textContent = label;
-    option.dataset.color = color;
-    select.appendChild(option);
+    const container = typeFilterChips();
+    if (!container) return;
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'type-filter-chip';
+    chip.dataset.typeId = id;
+    chip.dataset.color = color;
+    chip.style.setProperty('--chip-color', color);
+    chip.textContent = label;
+    container.appendChild(chip);
 }
 
 function updateFilterOption(id, label, color) {
-    const option = typeFilterSelect()?.querySelector(`option[value="${CSS.escape(id)}"]`);
-    if (!option) return;
-    option.textContent = label;
-    option.dataset.color = color;
+    const chip = typeFilterChips()?.querySelector(`.type-filter-chip[data-type-id="${CSS.escape(id)}"]`);
+    if (!chip) return;
+    chip.textContent = label;
+    chip.dataset.color = color;
+    chip.style.setProperty('--chip-color', color);
 }
 
 function removeFilterOption(id) {
-    typeFilterSelect()?.querySelector(`option[value="${CSS.escape(id)}"]`)?.remove();
+    const container = typeFilterChips();
+    const chip = container?.querySelector(`.type-filter-chip[data-type-id="${CSS.escape(id)}"]`);
+    if (!chip) return;
+    const wasActive = chip.classList.contains('active');
+    chip.remove();
+    if (wasActive) {
+        // Fall back to "Tous" and re-trigger filtering now that the active type is gone.
+        container?.querySelector('.type-filter-chip[data-type-id=""]')?.click();
+    }
 }
 
 // Inline Editing — Task Types (ADMIN/OWNER only; management popover only renders for them)
