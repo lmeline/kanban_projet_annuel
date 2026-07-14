@@ -1,5 +1,6 @@
 import {postJSON, extractErrorMessage} from './http.js';
 import {hashBucket} from './avatar-color.js';
+import {createPopover} from './popover.js';
 
 function hexWithAlpha(hex, alpha) {
     const a = Math.round(alpha * 255).toString(16).padStart(2, '0');
@@ -26,15 +27,15 @@ export function initTasks(boardId) {
     const requestedTaskId = new URLSearchParams(window.location.search).get('openTask');
     let requestedTaskOpened = false;
 
-    const typeFilterSelect = document.getElementById('typeFilterSelect');
+    const typeFilterChips = document.getElementById('typeFilterChips');
     // Re-read live each time: new task types added via the manage popover append
-    // an <option> to #typeFilterSelect without reloading the page, and the
+    // a chip to #typeFilterChips without reloading the page, and the
     // new-task type dropdown must see them immediately.
     function taskTypes() {
         return new Map(
-            [...(typeFilterSelect?.querySelectorAll('option[value]:not([value=""])') || [])].map(opt => [
-                opt.value,
-                {label: opt.textContent.trim(), color: opt.dataset.color || '#888'}
+            [...(typeFilterChips?.querySelectorAll('.type-filter-chip[data-type-id]:not([data-type-id=""])') || [])].map(chip => [
+                chip.dataset.typeId,
+                {label: chip.textContent.trim(), color: chip.dataset.color || '#888'}
             ])
         );
     }
@@ -146,9 +147,20 @@ export function initTasks(boardId) {
         );
     }
 
+    const filtersCountBadge = document.getElementById('filtersCountBadge');
+
+    function updateFiltersCountBadge() {
+        if (!filtersCountBadge) return;
+        const typeActive = typeFilterChips?.querySelector('.type-filter-chip.active:not([data-type-id=""])');
+        const prioritiesActive = document.querySelectorAll('.priority-chip.active[data-priority]').length;
+        const count = (typeActive ? 1 : 0) + prioritiesActive;
+        filtersCountBadge.hidden = count === 0;
+        filtersCountBadge.textContent = String(count);
+    }
+
     function applyFilters() {
         const assignees = activeIds('.member-avatar.active[data-user-id]', 'userId');
-        const selectedType = typeFilterSelect?.value || '';
+        const selectedType = typeFilterChips?.querySelector('.type-filter-chip.active')?.dataset.typeId || '';
         const priorities = activeIds('.priority-chip.active[data-priority]', 'priority');
 
         const filtered = allTasks.filter(task => {
@@ -158,6 +170,7 @@ export function initTasks(boardId) {
             return true;
         });
         renderTasks(filtered);
+        updateFiltersCountBadge();
     }
 
     // Single delegated listener: existing toggle handlers (on each chip/avatar) fire first
@@ -171,7 +184,25 @@ export function initTasks(boardId) {
         applyFilters();
     });
 
-    typeFilterSelect?.addEventListener('change', applyFilters);
+    // "Filtres" popover (type + priorité)
+    const filtersBtn = document.getElementById('filtersBtn');
+    const filtersPopover = document.getElementById('filtersPopover');
+    if (filtersBtn && filtersPopover) {
+        const popover = createPopover({panel: filtersPopover, trigger: filtersBtn});
+        filtersBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            popover.toggle();
+        });
+    }
+
+    // Type filter chips: single-select, clicking one selects it exclusively ("Tous" clears it).
+    typeFilterChips?.addEventListener('click', (e) => {
+        const chip = e.target.closest('.type-filter-chip');
+        if (!chip) return;
+        typeFilterChips.querySelectorAll('.type-filter-chip.active').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        applyFilters();
+    });
 
     // Wire toggle for priority chips (the only group not already wired elsewhere)
     document.querySelectorAll('.priority-chip[data-priority]').forEach(chip => {

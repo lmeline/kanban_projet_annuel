@@ -35,8 +35,7 @@
                 <button class="edit-board-btn" id="editBoardBtn" title="Modifier">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                          stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
                     </svg>
                 </button>
             </th:block>
@@ -267,23 +266,36 @@
                 </div>
             </div>
 
-            <div class="filter-group" th:if="${!#lists.isEmpty(board.taskTypes())}">
-                <span class="filter-label">Types</span>
-                <select class="type-filter-select" id="typeFilterSelect">
-                    <option value="">Tous les types</option>
-                    <option th:each="tt : ${board.taskTypes()}"
-                            th:value="${tt.id()}"
-                            th:text="${tt.label()}"
-                            th:attr="data-color=${tt.color()}">Type</option>
-                </select>
-            </div>
+            <div class="filter-group filters-popover-wrapper">
+                <button type="button" class="filters-trigger-btn" id="filtersBtn" title="Filtrer les tâches">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+                    </svg>
+                    <span>Filtres</span>
+                    <span class="filters-count-badge" id="filtersCountBadge" hidden>0</span>
+                </button>
+                <div class="filters-popover" id="filtersPopover">
+                    <div class="filters-popover-section" th:if="${!#lists.isEmpty(board.taskTypes())}">
+                        <span class="filter-label">Type</span>
+                        <div class="type-filters" id="typeFilterChips">
+                            <button type="button" class="type-filter-chip active" data-type-id="">Tous</button>
+                            <button type="button" class="type-filter-chip"
+                                    th:each="tt : ${board.taskTypes()}"
+                                    th:attr="data-type-id=${tt.id()},data-color=${tt.color()}"
+                                    th:style="'--chip-color:' + ${tt.color()}"
+                                    th:text="${tt.label()}">Type</button>
+                        </div>
+                    </div>
 
-            <div class="filter-group">
-                <span class="filter-label">Priorité</span>
-                <div class="priority-filters">
-                    <button type="button" class="priority-chip" data-priority="LOW">LOW</button>
-                    <button type="button" class="priority-chip" data-priority="MEDIUM">MEDIUM</button>
-                    <button type="button" class="priority-chip" data-priority="HIGH">HIGH</button>
+                    <div class="filters-popover-section">
+                        <span class="filter-label">Priorité</span>
+                        <div class="priority-filters">
+                            <button type="button" class="priority-chip" data-priority="LOW">LOW</button>
+                            <button type="button" class="priority-chip" data-priority="MEDIUM">MEDIUM</button>
+                            <button type="button" class="priority-chip" data-priority="HIGH">HIGH</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
