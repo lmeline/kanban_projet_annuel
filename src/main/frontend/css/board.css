@@ -136,6 +136,11 @@
         flex: none;
     }
 
+    .add-column-trigger span {
+        display: inline-block;
+        transform: translateY(1px);
+    }
+
     .rearrange-board-btn.active {
         border-color: var(--zen-btn);
         color: var(--zen-btn);
@@ -255,9 +260,15 @@
 
     .add-column-popover-actions {
         display: flex;
-        justify-content: flex-end;
+        align-items: center;
+        justify-content: space-between;
         gap: 8px;
         margin-top: 12px;
+    }
+
+    .add-column-popover-actions-buttons {
+        display: flex;
+        gap: 8px;
     }
 
     .save-board-btn,
@@ -528,13 +539,12 @@
         color: var(--zen-btn);
     }
 
-    /* ---------- toolbar divider (pushes whatever follows to the row's right edge) ---------- */
+    /* ---------- toolbar divider (visual separation, sits right after the icon group) ---------- */
     .board-toolbar-divider {
         width: 1px;
         align-self: stretch;
         min-height: 22px;
         background: var(--zen-border);
-        margin-left: auto;
     }
 
     /* ---------- icon button tooltip ---------- */
@@ -979,10 +989,11 @@
         display: grid;
     }
 
-    .add-column-popover-row .color-picker-popover {
-        top: auto;
-        bottom: calc(100% + 8px);
-        left: 0;
+    .add-column-popover-actions .color-picker-popover {
+        top: 50%;
+        left: auto;
+        right: calc(100% + 8px);
+        transform: translateY(-50%);
     }
 
     .board-edit-form .color-picker-popover {
@@ -1399,7 +1410,7 @@
         color: var(--zen-text);
         font-size: 11px;
         font-weight: 600;
-        padding: 0 10px;
+        padding: 0 10px 0 10px;
     }
 
     .task-panel-body {
