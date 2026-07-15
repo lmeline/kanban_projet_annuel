@@ -24,7 +24,7 @@ module.exports = {
         'zen-dark-bg': '#34302C',
         'zen-dark-card': '#48423D',
         'zen-dark-text': '#F6F3ED',
-        'zen-dark-btn': '#A87F5B',
+        'zen-dark-btn': '#96908C',
         'zen-dark-column': '#96908C',
 
         // Sidebar

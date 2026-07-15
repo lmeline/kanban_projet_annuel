@@ -121,7 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
         switchBg.style.left = "calc(50% - 4px)";
     }
 
-    switchBg.className = "absolute top-1 left-1 h-[calc(100%-8px)] w-[calc(50%-4px)] rounded-lg transition-all duration-300 bg-zen-light-btn dark:bg-zen-dark-btn";
+    switchBg.className = "absolute top-1 left-1 h-[calc(100%-8px)] w-[calc(50%-4px)] rounded-lg transition-all duration-300 bg-zen-light-btn dark:bg-zen-dark-column";
 
     loginForm.addEventListener("submit", submitLogin);
     signupForm.addEventListener("submit", submitRegister);
