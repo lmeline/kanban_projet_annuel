@@ -1708,7 +1708,7 @@
       loginBtn.classList.add("text-zen-light-text", "dark:text-zen-dark-text");
       switchBg.style.left = "calc(50% - 4px)";
     }
-    switchBg.className = "absolute top-1 left-1 h-[calc(100%-8px)] w-[calc(50%-4px)] rounded-lg transition-all duration-300 bg-zen-light-btn dark:bg-zen-dark-btn";
+    switchBg.className = "absolute top-1 left-1 h-[calc(100%-8px)] w-[calc(50%-4px)] rounded-lg transition-all duration-300 bg-zen-light-btn dark:bg-zen-dark-column";
     loginForm.addEventListener("submit", submitLogin);
     signupForm.addEventListener("submit", submitRegister);
     loginBtn.addEventListener("click", showLogin);
@@ -1738,7 +1738,7 @@
   }
   var MAX_VISIBLE_MEMBERS = 4;
   function diceBearAvatarUrl(seed) {
-    return `https://api.dicebear.com/10.x/croodles-neutral/svg?seed=${encodeURIComponent(seed)}`;
+    return `https://api.dicebear.com/10.x/lorelei-neutral/svg?seed=${encodeURIComponent(seed)}`;
   }
   function createMemberAvatar(seed, title) {
     const avatar = document.createElement("div");
@@ -2631,7 +2631,7 @@
 
   // src/main/frontend/js/board/avatar-color.js
   function diceBearAvatarUrl2(seed) {
-    return `https://api.dicebear.com/10.x/croodles-neutral/svg?seed=${encodeURIComponent(seed)}`;
+    return `https://api.dicebear.com/10.x/lorelei-neutral/svg?seed=${encodeURIComponent(seed)}`;
   }
 
   // src/main/frontend/js/board/members.js

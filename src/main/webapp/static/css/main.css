@@ -157,8 +157,8 @@ code.hljs {
     --zen-bg: #34302C;
     --zen-card: #48423D;
     --zen-text: #F6F3ED;
-    --zen-btn: #A87F5B;
-    --zen-btn-hover: #7d7267;
+    --zen-btn: #96908C;
+    --zen-btn-hover: #96908C;
     --zen-border: #544c44;
     --zen-muted: #a39485;
     --zen-danger: #F87171;
@@ -3868,12 +3868,17 @@ body.rearranging .\!column[data-column-id] {
 
   .dark\:bg-zen-dark-btn {
     --tw-bg-opacity: 1;
-    background-color: rgb(168 127 91 / var(--tw-bg-opacity, 1))
+    background-color: rgb(150 144 140 / var(--tw-bg-opacity, 1))
   }
 
   .dark\:bg-zen-dark-card {
     --tw-bg-opacity: 1;
     background-color: rgb(72 66 61 / var(--tw-bg-opacity, 1))
+  }
+
+  .dark\:bg-zen-dark-column {
+    --tw-bg-opacity: 1;
+    background-color: rgb(150 144 140 / var(--tw-bg-opacity, 1))
   }
 
   .dark\:text-\[\#a39485\] {
@@ -3903,7 +3908,7 @@ body.rearranging .\!column[data-column-id] {
 
   .dark\:text-zen-dark-btn {
     --tw-text-opacity: 1;
-    color: rgb(168 127 91 / var(--tw-text-opacity, 1))
+    color: rgb(150 144 140 / var(--tw-text-opacity, 1))
   }
 
   .dark\:text-zen-dark-text {
@@ -3924,8 +3929,8 @@ body.rearranging .\!column[data-column-id] {
     color: rgb(246 243 237 / 0.5)
   }
 
-  .dark\:accent-zen-dark-btn {
-    accent-color: #A87F5B
+  .dark\:accent-zen-dark-column {
+    accent-color: #96908C
   }
 
   .dark\:ring-zen-dark-card {
@@ -3935,17 +3940,12 @@ body.rearranging .\!column[data-column-id] {
 
   .dark\:hover\:border-zen-dark-btn:hover {
     --tw-border-opacity: 1;
-    border-color: rgb(168 127 91 / var(--tw-border-opacity, 1))
+    border-color: rgb(150 144 140 / var(--tw-border-opacity, 1))
   }
 
   .dark\:hover\:bg-\[\#544c44\]:hover {
     --tw-bg-opacity: 1;
     background-color: rgb(84 76 68 / var(--tw-bg-opacity, 1))
-  }
-
-  .dark\:hover\:bg-\[\#7d7267\]:hover {
-    --tw-bg-opacity: 1;
-    background-color: rgb(125 114 103 / var(--tw-bg-opacity, 1))
   }
 
   .dark\:hover\:bg-black\/40:hover {
@@ -3961,14 +3961,19 @@ body.rearranging .\!column[data-column-id] {
     background-color: rgb(52 48 44 / var(--tw-bg-opacity, 1))
   }
 
+  .dark\:hover\:bg-zen-dark-column:hover {
+    --tw-bg-opacity: 1;
+    background-color: rgb(150 144 140 / var(--tw-bg-opacity, 1))
+  }
+
   .dark\:hover\:text-white:hover {
     --tw-text-opacity: 1;
     color: rgb(255 255 255 / var(--tw-text-opacity, 1))
   }
 
-  .dark\:hover\:text-zen-dark-btn:hover {
+  .dark\:hover\:text-zen-dark-column:hover {
     --tw-text-opacity: 1;
-    color: rgb(168 127 91 / var(--tw-text-opacity, 1))
+    color: rgb(150 144 140 / var(--tw-text-opacity, 1))
   }
 
   .dark\:hover\:opacity-90:hover {
@@ -3977,6 +3982,16 @@ body.rearranging .\!column[data-column-id] {
 
   .dark\:focus\:border-zen-dark-btn:focus {
     --tw-border-opacity: 1;
-    border-color: rgb(168 127 91 / var(--tw-border-opacity, 1))
+    border-color: rgb(150 144 140 / var(--tw-border-opacity, 1))
+  }
+
+  .dark\:focus\:border-zen-dark-column:focus {
+    --tw-border-opacity: 1;
+    border-color: rgb(150 144 140 / var(--tw-border-opacity, 1))
+  }
+
+  .dark\:focus\:ring-zen-dark-column:focus {
+    --tw-ring-opacity: 1;
+    --tw-ring-color: rgb(150 144 140 / var(--tw-ring-opacity, 1))
   }
 }
