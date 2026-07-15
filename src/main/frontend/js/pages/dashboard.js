@@ -131,6 +131,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const newBoardCard = gridEl.querySelector('.card-new');
 
     let currentPage = 1;
+    let hasNext = false;
+    const extraCards = [];
 
     async function fetchBoards(page) {
         const response = await fetch(`${API_USER_BOARDS}?page=${page}`, {
@@ -141,22 +143,43 @@ document.addEventListener('DOMContentLoaded', () => {
         return response.json();
     }
 
-    function renderBoards(boards) {
+    function renderBoards(boards, track) {
         boards.forEach((board) => {
-            gridEl.insertBefore(createBoardCard(board, BOARD_LINK_PREFIX), newBoardCard);
+            const card = createBoardCard(board, BOARD_LINK_PREFIX);
+            gridEl.insertBefore(card, newBoardCard);
+            if (track) extraCards.push(card);
         });
     }
 
-    async function loadPage(page) {
+    function updateMoreButton() {
+        if (currentPage > 1) {
+            moreBtn.textContent = 'Voir moins';
+            moreEl.style.display = 'block';
+        } else if (hasNext) {
+            moreBtn.textContent = 'Voir plus';
+            moreEl.style.display = 'block';
+        } else {
+            moreEl.style.display = 'none';
+        }
+    }
+
+    async function loadMore() {
         moreBtn.disabled = true;
         try {
-            const result = await fetchBoards(page);
-            renderBoards(result.items);
-            moreEl.style.display = result.hasNext ? 'block' : 'none';
-            currentPage = page;
+            const result = await fetchBoards(currentPage + 1);
+            renderBoards(result.items, true);
+            hasNext = result.hasNext;
+            currentPage += 1;
+            updateMoreButton();
         } finally {
             moreBtn.disabled = false;
         }
+    }
+
+    function collapse() {
+        extraCards.splice(0).forEach((card) => card.remove());
+        currentPage = 1;
+        updateMoreButton();
     }
 
     async function init() {
@@ -170,8 +193,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             gridEl.style.display = 'grid';
-            renderBoards(result.items);
-            if (result.hasNext) moreEl.style.display = 'block';
+            renderBoards(result.items, false);
+            hasNext = result.hasNext;
+            updateMoreButton();
         } catch (error) {
             loadingEl.innerHTML = '<p>Erreur de chargement.</p>';
             console.error(error);
@@ -179,7 +203,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     moreBtn.addEventListener('click', () => {
-        loadPage(currentPage + 1).catch((error) => console.error(error));
+        if (currentPage > 1) {
+            collapse();
+        } else {
+            loadMore().catch((error) => console.error(error));
+        }
     });
 
     init();
@@ -202,6 +230,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const BOARD_LINK_PREFIX = `${cp}/boards/`;
 
     let currentPage = 1;
+    let hasNext = false;
+    const extraCards = [];
 
     async function fetchTasks(page) {
         const response = await fetch(`${API_USER_TASKS}?page=${page}`, {
@@ -212,22 +242,43 @@ document.addEventListener('DOMContentLoaded', () => {
         return response.json();
     }
 
-    function renderTasks(tasks) {
+    function renderTasks(tasks, track) {
         tasks.forEach((task) => {
-            gridEl.appendChild(createTaskCard(task, BOARD_LINK_PREFIX));
+            const card = createTaskCard(task, BOARD_LINK_PREFIX);
+            gridEl.appendChild(card);
+            if (track) extraCards.push(card);
         });
     }
 
-    async function loadPage(page) {
+    function updateMoreButton() {
+        if (currentPage > 1) {
+            moreBtn.textContent = 'Voir moins';
+            moreEl.style.display = 'block';
+        } else if (hasNext) {
+            moreBtn.textContent = 'Voir plus';
+            moreEl.style.display = 'block';
+        } else {
+            moreEl.style.display = 'none';
+        }
+    }
+
+    async function loadMore() {
         moreBtn.disabled = true;
         try {
-            const result = await fetchTasks(page);
-            renderTasks(result.items);
-            moreEl.style.display = result.hasNext ? 'block' : 'none';
-            currentPage = page;
+            const result = await fetchTasks(currentPage + 1);
+            renderTasks(result.items, true);
+            hasNext = result.hasNext;
+            currentPage += 1;
+            updateMoreButton();
         } finally {
             moreBtn.disabled = false;
         }
+    }
+
+    function collapse() {
+        extraCards.splice(0).forEach((card) => card.remove());
+        currentPage = 1;
+        updateMoreButton();
     }
 
     async function init() {
@@ -241,8 +292,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             gridEl.style.display = 'grid';
-            renderTasks(result.items);
-            if (result.hasNext) moreEl.style.display = 'block';
+            renderTasks(result.items, false);
+            hasNext = result.hasNext;
+            updateMoreButton();
         } catch (error) {
             loadingEl.innerHTML = '<p>Erreur de chargement.</p>';
             console.error(error);
@@ -250,7 +302,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     moreBtn.addEventListener('click', () => {
-        loadPage(currentPage + 1).catch((error) => console.error(error));
+        if (currentPage > 1) {
+            collapse();
+        } else {
+            loadMore().catch((error) => console.error(error));
+        }
     });
 
     init();
