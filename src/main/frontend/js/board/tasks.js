@@ -1,5 +1,5 @@
 import {postJSON, extractErrorMessage} from './http.js';
-import {hashBucket} from './avatar-color.js';
+import {diceBearAvatarUrl} from './avatar-color.js';
 import {createPopover} from './popover.js';
 
 function hexWithAlpha(hex, alpha) {
@@ -102,9 +102,13 @@ export function initTasks(boardId) {
         if (task.assigneeId) {
             const m = membersById.get(task.assigneeId);
             const a = document.createElement('div');
-            a.className = `task-assignee member-avatar c${hashBucket(task.assigneeId)}`;
+            a.className = 'task-assignee member-avatar';
             a.title = m?.name || task.assigneeId;
-            a.textContent = (m?.name || '?').charAt(0).toUpperCase();
+            const img = document.createElement('img');
+            img.src = diceBearAvatarUrl(task.assigneeId);
+            img.alt = '';
+            img.setAttribute('aria-hidden', 'true');
+            a.appendChild(img);
             footer.appendChild(a);
         }
 

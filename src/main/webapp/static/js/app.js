@@ -1736,22 +1736,20 @@
       return `il y a ${diffD} j`;
     return date.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
   }
-  var MEMBER_AVATAR_COLORS = [
-    "bg-red-400",
-    "bg-orange-400",
-    "bg-amber-500",
-    "bg-lime-500",
-    "bg-emerald-500",
-    "bg-sky-500",
-    "bg-violet-500",
-    "bg-pink-500"
-  ];
   var MAX_VISIBLE_MEMBERS = 4;
-  function createMemberAvatar(label, colorClass, title) {
+  function diceBearAvatarUrl(seed) {
+    return `https://api.dicebear.com/10.x/croodles-neutral/svg?seed=${encodeURIComponent(seed)}`;
+  }
+  function createMemberAvatar(seed, title) {
     const avatar = document.createElement("div");
-    avatar.className = `w-6 h-6 rounded-full ring-2 ring-zen-light-card dark:ring-zen-dark-card flex items-center justify-center text-[9px] font-bold text-white ${colorClass}`;
+    avatar.className = "w-6 h-6 rounded-full ring-2 ring-zen-light-card dark:ring-zen-dark-card overflow-hidden flex items-center justify-center";
     avatar.title = title;
-    avatar.textContent = label;
+    const img = document.createElement("img");
+    img.src = diceBearAvatarUrl(seed);
+    img.alt = "";
+    img.className = "w-full h-full object-cover";
+    img.setAttribute("aria-hidden", "true");
+    avatar.appendChild(img);
     return avatar;
   }
   function buildMemberAvatars(members) {
@@ -1760,9 +1758,7 @@
     if (!members || members.length === 0)
       return container;
     members.slice(0, MAX_VISIBLE_MEMBERS).forEach((member) => {
-      const initial = (member.username || "?").trim().charAt(0).toUpperCase() || "?";
-      const colorClass = MEMBER_AVATAR_COLORS[member.colorBucket % MEMBER_AVATAR_COLORS.length];
-      container.appendChild(createMemberAvatar(initial, colorClass, member.username));
+      container.appendChild(createMemberAvatar(member.id, member.username));
     });
     const remaining = members.length - MAX_VISIBLE_MEMBERS;
     if (remaining > 0) {
@@ -2634,12 +2630,8 @@
   }
 
   // src/main/frontend/js/board/avatar-color.js
-  var AVATAR_BUCKET_COLORS = ["#FF6B6B", "#4ECDC4", "#FFD166", "#95E1D3", "#A8DADC", "#F77F00", "#9B5DE5", "#06A77D"];
-  function hashBucket(id) {
-    let h = 0;
-    for (let i = 0; i < id.length; i++)
-      h = (h << 5) - h + id.charCodeAt(i) | 0;
-    return (h % 8 + 8) % 8;
+  function diceBearAvatarUrl2(seed) {
+    return `https://api.dicebear.com/10.x/croodles-neutral/svg?seed=${encodeURIComponent(seed)}`;
   }
 
   // src/main/frontend/js/board/members.js
@@ -2814,8 +2806,11 @@
         item.dataset.userId = user.id;
         const avatar = document.createElement("div");
         avatar.className = "avatar-mini";
-        avatar.style.background = AVATAR_BUCKET_COLORS[hashBucket(user.id)];
-        avatar.textContent = user.username.charAt(0).toUpperCase();
+        const avatarImg = document.createElement("img");
+        avatarImg.src = diceBearAvatarUrl2(user.id);
+        avatarImg.alt = "";
+        avatarImg.setAttribute("aria-hidden", "true");
+        avatar.appendChild(avatarImg);
         const info = document.createElement("div");
         info.className = "info";
         const name = document.createElement("span");
@@ -2847,14 +2842,16 @@
       const filtersBar = document.querySelector(".member-filters");
       const addWrapper = document.querySelector(".add-member-wrapper");
       const newAvatar = document.createElement("div");
-      newAvatar.className = `member-avatar c${hashBucket(user.id)}`;
+      newAvatar.className = "member-avatar";
       newAvatar.title = user.username;
       newAvatar.dataset.userId = user.id;
       newAvatar.dataset.role = "MEMBER";
       newAvatar.dataset.userName = user.username;
-      const initial = document.createElement("span");
-      initial.textContent = user.username.charAt(0).toUpperCase();
-      newAvatar.appendChild(initial);
+      const img = document.createElement("img");
+      img.src = diceBearAvatarUrl2(user.id);
+      img.alt = "";
+      img.setAttribute("aria-hidden", "true");
+      newAvatar.appendChild(img);
       newAvatar.addEventListener("click", (e) => {
         if (e.target.closest(".member-action-btn"))
           return;
@@ -2995,9 +2992,13 @@
       if (task.assigneeId) {
         const m = membersById.get(task.assigneeId);
         const a = document.createElement("div");
-        a.className = `task-assignee member-avatar c${hashBucket(task.assigneeId)}`;
+        a.className = "task-assignee member-avatar";
         a.title = m?.name || task.assigneeId;
-        a.textContent = (m?.name || "?").charAt(0).toUpperCase();
+        const img = document.createElement("img");
+        img.src = diceBearAvatarUrl2(task.assigneeId);
+        img.alt = "";
+        img.setAttribute("aria-hidden", "true");
+        a.appendChild(img);
         footer.appendChild(a);
       }
       card.appendChild(footer);
@@ -37309,15 +37310,6 @@ img.ProseMirror-separator {
         return `il y a ${Math.floor(secs / 86400)} j`;
       return d.toLocaleDateString();
     }
-    function hashBucket2(id) {
-      if (!id)
-        return 0;
-      let h = 0;
-      for (let i = 0; i < id.length; i++)
-        h = (h << 5) - h + id.charCodeAt(i) | 0;
-      return (h % 8 + 8) % 8;
-    }
-    const AVATAR_COLORS = ["#FF6B6B", "#4ECDC4", "#FFD166", "#95E1D3", "#A8DADC", "#F77F00", "#9B5DE5", "#06A77D"];
     function renderComments(comments) {
       commentsList.innerHTML = "";
       if (!comments || comments.length === 0) {
@@ -37333,8 +37325,11 @@ img.ProseMirror-separator {
         const avatar = document.createElement("div");
         avatar.className = "task-comment-avatar";
         const author = c2.authorUsername || "?";
-        avatar.style.background = AVATAR_COLORS[hashBucket2(c2.authorId || author)];
-        avatar.textContent = author.charAt(0).toUpperCase();
+        const avatarImg = document.createElement("img");
+        avatarImg.src = diceBearAvatarUrl2(c2.authorId || author);
+        avatarImg.alt = "";
+        avatarImg.setAttribute("aria-hidden", "true");
+        avatar.appendChild(avatarImg);
         const body = document.createElement("div");
         body.className = "task-comment-body";
         const meta = document.createElement("div");
