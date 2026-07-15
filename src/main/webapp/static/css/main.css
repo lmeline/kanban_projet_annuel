@@ -985,6 +985,10 @@ video {
   min-height: 600px
 }
 
+.min-h-\[calc\(100vh-1px\)\] {
+  min-height: calc(100vh - 1px)
+}
+
 .min-h-full {
   min-height: 100%
 }
@@ -1580,6 +1584,11 @@ video {
 .text-white {
   --tw-text-opacity: 1;
   color: rgb(255 255 255 / var(--tw-text-opacity, 1))
+}
+
+.text-zen-dark-column {
+  --tw-text-opacity: 1;
+  color: rgb(150 144 140 / var(--tw-text-opacity, 1))
 }
 
 .text-zen-dark-text {

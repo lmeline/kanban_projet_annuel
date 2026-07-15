@@ -81,22 +81,22 @@
       }
     }
     function showLogin() {
-      formTitle.textContent = "Login to your Account";
+      formTitle.textContent = "Connectez-vous ";
       signupForm.classList.add("hidden");
       loginForm.classList.remove("hidden");
-      loginBtn.classList.remove("text-zen-light-text", "dark:text-zen-dark-text");
-      loginBtn.classList.add("text-zen-dark-text", "dark:text-zen-light-text");
-      signupBtn.classList.remove("text-zen-dark-text", "dark:text-zen-light-text");
+      loginBtn.classList.remove("text-zen-light-text", "dark:text-zen-dark-text", "text-zen-dark-text", "dark:text-zen-light-text", "text-zen-dark-column");
+      loginBtn.classList.add("text-zen-dark-text");
+      signupBtn.classList.remove("text-zen-dark-text", "dark:text-zen-light-text", "text-zen-dark-column");
       signupBtn.classList.add("text-zen-light-text", "dark:text-zen-dark-text");
       switchBg.style.left = "4px";
     }
     function showSignup() {
-      formTitle.textContent = "Create your Account";
+      formTitle.textContent = "Cr\xE9ez votre compte";
       loginForm.classList.add("hidden");
       signupForm.classList.remove("hidden");
-      signupBtn.classList.remove("text-zen-light-text", "dark:text-zen-dark-text");
-      signupBtn.classList.add("text-zen-dark-text", "dark:text-zen-light-text");
-      loginBtn.classList.remove("text-zen-dark-text", "dark:text-zen-light-text");
+      signupBtn.classList.remove("text-zen-light-text", "dark:text-zen-dark-text", "text-zen-dark-text", "dark:text-zen-light-text", "text-zen-dark-column");
+      signupBtn.classList.add("text-zen-dark-text");
+      loginBtn.classList.remove("text-zen-dark-text", "dark:text-zen-light-text", "text-zen-dark-column");
       loginBtn.classList.add("text-zen-light-text", "dark:text-zen-dark-text");
       switchBg.style.left = "calc(50% - 4px)";
     }
