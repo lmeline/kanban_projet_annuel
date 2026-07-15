@@ -214,6 +214,7 @@ function initAddColumn(boardId) {
         kanbanContainer.appendChild(newCol);
         newCol.querySelectorAll('input[type="color"]').forEach(initColorPicker);
         wireUpColumnInlineEdit(newCol, boardId);
+        window.initColumnSortable?.(newCol.querySelector('.column-body'));
         popover.close();
     });
 
