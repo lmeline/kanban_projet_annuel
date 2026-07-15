@@ -234,7 +234,7 @@
                          th:classappend="'c' + ${m.colorBucket()}"
                          th:title="${m.userName()}"
                          th:attr="data-user-id=${m.userId()},data-role=${m.role()},data-user-name=${m.userName()}">
-                        <img th:src="'https://api.dicebear.com/10.x/croodles-neutral/svg?seed=' + ${#uris.escapeQueryParam(m.userId())}"
+                        <img th:src="'https://api.dicebear.com/10.x/lorelei-neutral/svg?seed=' + ${#uris.escapeQueryParam(m.userId())}"
                              alt="" aria-hidden="true">
 
                         <th:block th:each="vm : ${board.members()}"
