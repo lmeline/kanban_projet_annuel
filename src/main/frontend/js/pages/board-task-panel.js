@@ -236,6 +236,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let taskTypeAtOpen = '';
         let priorityAtOpen = '';
         let assigneeAtOpen = '';
+        let columnAtOpen = '';
 
         // ── Options from rendered DOM ────────────────────────────
         function readColumns() {
@@ -884,6 +885,7 @@ document.addEventListener('DOMContentLoaded', () => {
             taskTypeAtOpen = typeSelect.value;
             priorityAtOpen = prioSelect.value;
             assigneeAtOpen = memberSelect.value;
+            columnAtOpen = colSelect.value;
             commentsCount.textContent = `(${task.commentsCount ?? 0})`;
             activityOut.textContent = formatRelative(task.lastActivityAt);
             modifiedOut.textContent = formatRelative(task.lastModifiedAt);
@@ -932,11 +934,42 @@ document.addEventListener('DOMContentLoaded', () => {
             if (e.key === 'Escape' && panel.classList.contains('open')) closePanel();
         });
 
-        // Live sync of header label when column select changes
-        colSelect.addEventListener('change', () => {
-            if (activeTask) activeTask.columnId = colSelect.value;
-            colLabel.textContent = readColumns().find(c => c.id === colSelect.value)?.label || '—';
-        });
+        async function persistColumnIfChanged() {
+            if (!activeTask) return;
+            const newColumnId = colSelect.value;
+            if (newColumnId === columnAtOpen) return;
+
+            try {
+                const response = await fetch('/api/tasks/move', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTokenForApi},
+                    body: JSON.stringify({
+                        taskId: activeTask.id,
+                        columnId: newColumnId,
+                        beforeTaskId: null,
+                        afterTaskId: null
+                    })
+                });
+                if (!response.ok) {
+                    const body = await response.json().catch(() => null);
+                    const msg = body?.errors
+                        ? Object.entries(body.errors).map(([f, m]) => `${f} : ${m}`).join('\n')
+                        : (body?.message || `Erreur ${response.status}`);
+                    alert(msg);
+                    colSelect.value = columnAtOpen;
+                    return;
+                }
+                columnAtOpen = newColumnId;
+                activeTask.columnId = newColumnId;
+                colLabel.textContent = readColumns().find(c => c.id === newColumnId)?.label || '—';
+                window.refreshBoardTasks?.();
+            } catch (err) {
+                console.error('Move task failed', err);
+                colSelect.value = columnAtOpen;
+            }
+        }
+
+        colSelect.addEventListener('change', persistColumnIfChanged);
 
         async function persistTaskTypeIfChanged() {
             if (!activeTask) return;
