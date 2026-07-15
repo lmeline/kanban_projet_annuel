@@ -64,7 +64,8 @@
                         </svg>
                         <span>Valider</span>
                     </button>
-                    <button class="rearrange-cancel-btn icon-tooltip" id="rearrangeCancelBtn" type="button" aria-label="Annuler" data-tooltip="Annuler">
+                    <button class="rearrange-cancel-btn icon-tooltip" id="rearrangeCancelBtn" type="button"
+                            aria-label="Annuler" data-tooltip="Annuler">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                              stroke-width="3"
                              stroke-linecap="round" stroke-linejoin="round">
@@ -96,15 +97,19 @@
                                 <div class="type-chip-view">
                                     <span class="type-dot" th:style="'background:' + ${tt.color()}"></span>
                                     <span class="type-label" th:text="${tt.label()}">Type</span>
-                                    <button class="edit-type-btn icon-tooltip" type="button" aria-label="Modifier le type" data-tooltip="Modifier le type">
-                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    <button class="edit-type-btn icon-tooltip" type="button"
+                                            aria-label="Modifier le type" data-tooltip="Modifier le type">
+                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+                                             stroke="currentColor"
                                              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                                             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                                         </svg>
                                     </button>
-                                    <button class="delete-type-btn icon-tooltip" type="button" aria-label="Supprimer le type" data-tooltip="Supprimer le type">
-                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    <button class="delete-type-btn icon-tooltip" type="button"
+                                            aria-label="Supprimer le type" data-tooltip="Supprimer le type">
+                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+                                             stroke="currentColor"
                                              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                             <polyline points="3 6 5 6 21 6"/>
                                             <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
@@ -118,14 +123,18 @@
                                     <input type="color" class="input-edit-type-color" th:value="${tt.color()}">
                                     <input type="text" class="input-edit-type-label" th:value="${tt.label()}"
                                            maxlength="50">
-                                    <button class="save-type-btn icon-tooltip" type="button" aria-label="Valider" data-tooltip="Valider">
-                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    <button class="save-type-btn icon-tooltip" type="button" aria-label="Valider"
+                                            data-tooltip="Valider">
+                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+                                             stroke="currentColor"
                                              stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                                             <polyline points="20 6 9 17 4 12"/>
                                         </svg>
                                     </button>
-                                    <button class="cancel-type-btn icon-tooltip" type="button" aria-label="Annuler" data-tooltip="Annuler">
-                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    <button class="cancel-type-btn icon-tooltip" type="button" aria-label="Annuler"
+                                            data-tooltip="Annuler">
+                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+                                             stroke="currentColor"
                                              stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                                             <line x1="18" y1="6" x2="6" y2="18"/>
                                             <line x1="6" y1="6" x2="18" y2="18"/>
@@ -136,8 +145,10 @@
 
                             <div class="type-chip type-chip-add" data-mode="view">
                                 <div class="type-chip-view">
-                                    <button class="add-type-btn icon-tooltip" type="button" aria-label="Ajouter un type" data-tooltip="Ajouter un type">
-                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    <button class="add-type-btn icon-tooltip" type="button" aria-label="Ajouter un type"
+                                            data-tooltip="Ajouter un type">
+                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+                                             stroke="currentColor"
                                              stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                             <line x1="12" y1="5" x2="12" y2="19"/>
                                             <line x1="5" y1="12" x2="19" y2="12"/>
@@ -149,14 +160,18 @@
                                     <input type="color" class="input-add-type-color" value="#888888">
                                     <input type="text" class="input-add-type-label" placeholder="Nom du type"
                                            maxlength="50">
-                                    <button class="save-type-add-btn icon-tooltip" type="button" aria-label="Valider" data-tooltip="Valider">
-                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    <button class="save-type-add-btn icon-tooltip" type="button" aria-label="Valider"
+                                            data-tooltip="Valider">
+                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+                                             stroke="currentColor"
                                              stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                                             <polyline points="20 6 9 17 4 12"/>
                                         </svg>
                                     </button>
-                                    <button class="cancel-type-add-btn icon-tooltip" type="button" aria-label="Annuler" data-tooltip="Annuler">
-                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    <button class="cancel-type-add-btn icon-tooltip" type="button" aria-label="Annuler"
+                                            data-tooltip="Annuler">
+                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+                                             stroke="currentColor"
                                              stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                                             <line x1="18" y1="6" x2="6" y2="18"/>
                                             <line x1="6" y1="6" x2="18" y2="18"/>
@@ -173,7 +188,8 @@
                       th:if="${m.userId() == connectedUser.id() && (m.role() == 'ADMIN' || m.role() == 'OWNER')}">
                 <div class="board-toolbar-divider"></div>
                 <div class="add-column-wrapper">
-                    <button class="add-column-trigger icon-tooltip" id="addColumnBtn" type="button" aria-label="Ajouter une colonne" data-tooltip="Ajouter une colonne">
+                    <button class="add-column-trigger icon-tooltip" id="addColumnBtn" type="button"
+                            aria-label="Ajouter une colonne" data-tooltip="Ajouter une colonne">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                              stroke-width="2.5"
                              stroke-linecap="round" stroke-linejoin="round">
@@ -218,7 +234,8 @@
                          th:classappend="'c' + ${m.colorBucket()}"
                          th:title="${m.userName()}"
                          th:attr="data-user-id=${m.userId()},data-role=${m.role()},data-user-name=${m.userName()}">
-                        <span th:text="${#strings.toUpperCase(#strings.substring(m.userName(), 0, 1))}">U</span>
+                        <img th:src="'https://api.dicebear.com/10.x/croodles-neutral/svg?seed=' + ${#uris.escapeQueryParam(m.userId())}"
+                             alt="" aria-hidden="true">
 
                         <th:block th:each="vm : ${board.members()}"
                                   th:if="${vm.userId() == connectedUser.id() && vm.role() == 'OWNER' && m.role() != 'OWNER'}">
@@ -237,7 +254,8 @@
                     <th:block th:each="m : ${board.members()}"
                               th:if="${m.userId() == connectedUser.id() && (m.role() == 'ADMIN' || m.role() == 'OWNER')}">
                         <div class="add-member-wrapper">
-                            <button class="add-member-btn icon-tooltip" id="addMemberBtn" type="button" aria-label="Ajouter un membre" data-tooltip="Ajouter un membre">
+                            <button class="add-member-btn icon-tooltip" id="addMemberBtn" type="button"
+                                    aria-label="Ajouter un membre" data-tooltip="Ajouter un membre">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                      stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                     <line x1="12" y1="5" x2="12" y2="19"/>
@@ -270,7 +288,8 @@
             </div>
 
             <div class="filter-group filters-popover-wrapper">
-                <button type="button" class="filters-trigger-btn icon-tooltip" id="filtersBtn" aria-label="Filtrer les tâches" data-tooltip="Filtrer les tâches">
+                <button type="button" class="filters-trigger-btn icon-tooltip" id="filtersBtn"
+                        aria-label="Filtrer les tâches" data-tooltip="Filtrer les tâches">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                          stroke-linecap="round" stroke-linejoin="round">
                         <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
@@ -287,7 +306,8 @@
                                     th:each="tt : ${board.taskTypes()}"
                                     th:attr="data-type-id=${tt.id()},data-color=${tt.color()}"
                                     th:style="'--chip-color:' + ${tt.color()}"
-                                    th:text="${tt.label()}">Type</button>
+                                    th:text="${tt.label()}">Type
+                            </button>
                         </div>
                     </div>
 
@@ -318,7 +338,8 @@
                     <span class="column-count">0</span>
                     <th:block th:each="m : ${board.members()}"
                               th:if="${m.userId() == connectedUser.id() && (m.role() == 'ADMIN' || m.role() == 'OWNER')}">
-                        <button class="edit-column-btn icon-tooltip" type="button" aria-label="Modifier la colonne" data-tooltip="Modifier la colonne">
+                        <button class="edit-column-btn icon-tooltip" type="button" aria-label="Modifier la colonne"
+                                data-tooltip="Modifier la colonne">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
@@ -333,20 +354,23 @@
                     <div class="column-header-edit">
                         <input type="color" class="input-edit-column-color" th:value="${col.color()}">
                         <input type="text" class="input-edit-column-label" th:value="${col.label()}" maxlength="50">
-                        <button class="save-column-btn icon-tooltip" type="button" aria-label="Valider" data-tooltip="Valider">
+                        <button class="save-column-btn icon-tooltip" type="button" aria-label="Valider"
+                                data-tooltip="Valider">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                  stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="20 6 9 17 4 12"/>
                             </svg>
                         </button>
-                        <button class="cancel-column-btn icon-tooltip" type="button" aria-label="Annuler" data-tooltip="Annuler">
+                        <button class="cancel-column-btn icon-tooltip" type="button" aria-label="Annuler"
+                                data-tooltip="Annuler">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                  stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="18" y1="6" x2="6" y2="18"/>
                                 <line x1="6" y1="6" x2="18" y2="18"/>
                             </svg>
                         </button>
-                        <button class="delete-column-btn icon-tooltip" type="button" aria-label="Supprimer la colonne" data-tooltip="Supprimer la colonne">
+                        <button class="delete-column-btn icon-tooltip" type="button" aria-label="Supprimer la colonne"
+                                data-tooltip="Supprimer la colonne">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="3 6 5 6 21 6"/>
@@ -383,14 +407,16 @@
         <div class="type-chip-view">
             <span class="type-dot"></span>
             <span class="type-label"></span>
-            <button class="edit-type-btn icon-tooltip" type="button" aria-label="Modifier le type" data-tooltip="Modifier le type">
+            <button class="edit-type-btn icon-tooltip" type="button" aria-label="Modifier le type"
+                    data-tooltip="Modifier le type">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                      stroke-linecap="round" stroke-linejoin="round">
                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                 </svg>
             </button>
-            <button class="delete-type-btn icon-tooltip" type="button" aria-label="Supprimer le type" data-tooltip="Supprimer le type">
+            <button class="delete-type-btn icon-tooltip" type="button" aria-label="Supprimer le type"
+                    data-tooltip="Supprimer le type">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                      stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="3 6 5 6 21 6"/>
@@ -443,25 +469,44 @@
         <div class="editor-outer">
             <div class="editor-wrapper" id="editorWrapper">
                 <div class="editor-toolbar" id="editorToolbar">
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="bold" aria-label="Gras" data-tooltip="Gras"><b>B</b></button>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="italic" aria-label="Italique" data-tooltip="Italique"><i>I</i></button>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="strike" aria-label="Barré" data-tooltip="Barré"><s>S</s></button>
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="bold" aria-label="Gras"
+                            data-tooltip="Gras"><b>B</b></button>
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="italic" aria-label="Italique"
+                            data-tooltip="Italique"><i>I</i></button>
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="strike" aria-label="Barré"
+                            data-tooltip="Barré"><s>S</s></button>
                     <div class="toolbar-divider"></div>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="h1" aria-label="Titre 1" data-tooltip="Titre 1">H1</button>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="h2" aria-label="Titre 2" data-tooltip="Titre 2">H2</button>
-                    <div class="toolbar-divider"></div>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="bulletList" aria-label="Liste à puces" data-tooltip="Liste à puces">≡</button>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="orderedList" aria-label="Liste ordonnée" data-tooltip="Liste ordonnée">≔
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="h1" aria-label="Titre 1"
+                            data-tooltip="Titre 1">H1
+                    </button>
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="h2" aria-label="Titre 2"
+                            data-tooltip="Titre 2">H2
                     </button>
                     <div class="toolbar-divider"></div>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="blockquote" aria-label="Citation" data-tooltip="Citation">"</button>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="code" aria-label="Code inline" data-tooltip="Code inline">&lt;/&gt;</button>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="codeBlock" aria-label="Bloc code" data-tooltip="Bloc code"
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="bulletList"
+                            aria-label="Liste à puces" data-tooltip="Liste à puces">≡
+                    </button>
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="orderedList"
+                            aria-label="Liste ordonnée" data-tooltip="Liste ordonnée">≔
+                    </button>
+                    <div class="toolbar-divider"></div>
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="blockquote"
+                            aria-label="Citation" data-tooltip="Citation">"
+                    </button>
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="code" aria-label="Code inline"
+                            data-tooltip="Code inline">&lt;/&gt;
+                    </button>
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="codeBlock"
+                            aria-label="Bloc code" data-tooltip="Bloc code"
                             style="font-size:10px;">bloc
                     </button>
                     <div class="toolbar-divider"></div>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="undo" aria-label="Annuler" data-tooltip="Annuler">↩</button>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="redo" aria-label="Refaire" data-tooltip="Refaire">↪</button>
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="undo" aria-label="Annuler"
+                            data-tooltip="Annuler">↩
+                    </button>
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="redo" aria-label="Refaire"
+                            data-tooltip="Refaire">↪
+                    </button>
                 </div>
                 <div id="editor-zone"></div>
                 <div class="editor-actions" id="editorActions">
@@ -472,7 +517,8 @@
                     </div>
                 </div>
             </div>
-            <button class="edit-trigger-btn icon-tooltip" id="editTrigger" type="button" aria-label="Modifier la description" data-tooltip="Modifier la description">
+            <button class="edit-trigger-btn icon-tooltip" id="editTrigger" type="button"
+                    aria-label="Modifier la description" data-tooltip="Modifier la description">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                      stroke-linecap="round" stroke-linejoin="round">
                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
@@ -524,22 +570,40 @@
         <div class="editor-outer" style="margin-top: 14px;">
             <div class="editor-wrapper" id="commentEditorWrapper">
                 <div class="editor-toolbar" id="commentEditorToolbar">
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="bold" aria-label="Gras" data-tooltip="Gras"><b>B</b></button>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="italic" aria-label="Italique" data-tooltip="Italique"><i>I</i></button>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="strike" aria-label="Barré" data-tooltip="Barré"><s>S</s></button>
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="bold" aria-label="Gras"
+                            data-tooltip="Gras"><b>B</b></button>
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="italic" aria-label="Italique"
+                            data-tooltip="Italique"><i>I</i></button>
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="strike" aria-label="Barré"
+                            data-tooltip="Barré"><s>S</s></button>
                     <div class="toolbar-divider"></div>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="h1" aria-label="Titre 1" data-tooltip="Titre 1">H1</button>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="h2" aria-label="Titre 2" data-tooltip="Titre 2">H2</button>
-                    <div class="toolbar-divider"></div>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="bulletList" aria-label="Liste à puces" data-tooltip="Liste à puces">≡</button>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="orderedList" aria-label="Liste ordonnée" data-tooltip="Liste ordonnée">≔
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="h1" aria-label="Titre 1"
+                            data-tooltip="Titre 1">H1
+                    </button>
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="h2" aria-label="Titre 2"
+                            data-tooltip="Titre 2">H2
                     </button>
                     <div class="toolbar-divider"></div>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="blockquote" aria-label="Citation" data-tooltip="Citation">"</button>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="code" aria-label="Code inline" data-tooltip="Code inline">&lt;/&gt;</button>
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="bulletList"
+                            aria-label="Liste à puces" data-tooltip="Liste à puces">≡
+                    </button>
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="orderedList"
+                            aria-label="Liste ordonnée" data-tooltip="Liste ordonnée">≔
+                    </button>
                     <div class="toolbar-divider"></div>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="undo" aria-label="Annuler" data-tooltip="Annuler">↩</button>
-                    <button class="toolbar-btn icon-tooltip" type="button" data-action="redo" aria-label="Refaire" data-tooltip="Refaire">↪</button>
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="blockquote"
+                            aria-label="Citation" data-tooltip="Citation">"
+                    </button>
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="code" aria-label="Code inline"
+                            data-tooltip="Code inline">&lt;/&gt;
+                    </button>
+                    <div class="toolbar-divider"></div>
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="undo" aria-label="Annuler"
+                            data-tooltip="Annuler">↩
+                    </button>
+                    <button class="toolbar-btn icon-tooltip" type="button" data-action="redo" aria-label="Refaire"
+                            data-tooltip="Refaire">↪
+                    </button>
                 </div>
                 <div id="comment-editor-zone"></div>
                 <div class="editor-actions" id="commentEditorActions">

@@ -1,6 +1,6 @@
 import {postJSON, extractErrorMessage} from './http.js';
 import {createPopover} from './popover.js';
-import {hashBucket, AVATAR_BUCKET_COLORS} from './avatar-color.js';
+import {diceBearAvatarUrl} from './avatar-color.js';
 
 // Member filter chips: click toggles the active (filter) state.
 function initMemberFilterToggle() {
@@ -206,8 +206,11 @@ function initAddMember(boardId, bindMemberActionTrigger) {
 
             const avatar = document.createElement('div');
             avatar.className = 'avatar-mini';
-            avatar.style.background = AVATAR_BUCKET_COLORS[hashBucket(user.id)];
-            avatar.textContent = user.username.charAt(0).toUpperCase();
+            const avatarImg = document.createElement('img');
+            avatarImg.src = diceBearAvatarUrl(user.id);
+            avatarImg.alt = '';
+            avatarImg.setAttribute('aria-hidden', 'true');
+            avatar.appendChild(avatarImg);
 
             const info = document.createElement('div');
             info.className = 'info';
@@ -247,14 +250,16 @@ function initAddMember(boardId, bindMemberActionTrigger) {
         const addWrapper = document.querySelector('.add-member-wrapper');
 
         const newAvatar = document.createElement('div');
-        newAvatar.className = `member-avatar c${hashBucket(user.id)}`;
+        newAvatar.className = 'member-avatar';
         newAvatar.title = user.username;
         newAvatar.dataset.userId = user.id;
         newAvatar.dataset.role = 'MEMBER';
         newAvatar.dataset.userName = user.username;
-        const initial = document.createElement('span');
-        initial.textContent = user.username.charAt(0).toUpperCase();
-        newAvatar.appendChild(initial);
+        const img = document.createElement('img');
+        img.src = diceBearAvatarUrl(user.id);
+        img.alt = '';
+        img.setAttribute('aria-hidden', 'true');
+        newAvatar.appendChild(img);
         newAvatar.addEventListener('click', (e) => {
             if (e.target.closest('.member-action-btn')) return;
             newAvatar.classList.toggle('active');

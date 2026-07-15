@@ -620,6 +620,15 @@
         transition: opacity .15s ease, transform .15s ease;
     }
 
+    .member-avatar img,
+    .task-comment-avatar img {
+        width: 100%;
+        height: 100%;
+        border-radius: inherit;
+        object-fit: cover;
+        display: block;
+    }
+
     .member-avatar:hover {
         opacity: .85;
     }
@@ -659,6 +668,14 @@
 
     .member-avatar.c7 {
         background: #06A77D;
+    }
+
+    /* Board header member avatars now show a DiceBear illustration — drop the
+       color-bucket background so it doesn't peek through around the image.
+       (task-assignee reuses .member-avatar/.cN for its plain-initial badge,
+       so this only targets avatars that actually contain an <img>.) */
+    .member-avatar:has(img) {
+        background: none;
     }
 
     .member-action-btn {
@@ -724,10 +741,19 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        overflow: hidden;
         color: #fff;
         font-size: 11px;
         font-weight: 700;
         flex: none;
+    }
+
+    .avatar-mini img {
+        width: 100%;
+        height: 100%;
+        border-radius: inherit;
+        object-fit: cover;
+        display: block;
     }
 
     .member-search-result .info {
@@ -1788,6 +1814,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        overflow: hidden;
         color: #fff;
         font-size: 11px;
         font-weight: 700;

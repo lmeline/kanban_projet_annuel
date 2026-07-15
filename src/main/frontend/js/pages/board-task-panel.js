@@ -3,6 +3,7 @@ import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
 import {createLowlight, common} from 'lowlight';
+import {diceBearAvatarUrl} from '../board/avatar-color.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     if (!document.getElementById('taskPanel')) return; // not on a board page
@@ -473,15 +474,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return d.toLocaleDateString();
         }
 
-        function hashBucket(id) {
-            if (!id) return 0;
-            let h = 0;
-            for (let i = 0; i < id.length; i++) h = ((h << 5) - h + id.charCodeAt(i)) | 0;
-            return ((h % 8) + 8) % 8;
-        }
-
-        const AVATAR_COLORS = ['#FF6B6B', '#4ECDC4', '#FFD166', '#95E1D3', '#A8DADC', '#F77F00', '#9B5DE5', '#06A77D'];
-
         function renderComments(comments) {
             commentsList.innerHTML = '';
             if (!comments || comments.length === 0) {
@@ -498,8 +490,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const avatar = document.createElement('div');
                 avatar.className = 'task-comment-avatar';
                 const author = c.authorUsername || '?';
-                avatar.style.background = AVATAR_COLORS[hashBucket(c.authorId || author)];
-                avatar.textContent = author.charAt(0).toUpperCase();
+                const avatarImg = document.createElement('img');
+                avatarImg.src = diceBearAvatarUrl(c.authorId || author);
+                avatarImg.alt = '';
+                avatarImg.setAttribute('aria-hidden', 'true');
+                avatar.appendChild(avatarImg);
 
                 const body = document.createElement('div');
                 body.className = 'task-comment-body';

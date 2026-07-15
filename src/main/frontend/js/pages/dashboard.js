@@ -18,17 +18,22 @@ function formatRelative(raw) {
     return date.toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'});
 }
 
-const MEMBER_AVATAR_COLORS = [
-    'bg-red-400', 'bg-orange-400', 'bg-amber-500', 'bg-lime-500',
-    'bg-emerald-500', 'bg-sky-500', 'bg-violet-500', 'bg-pink-500'
-];
 const MAX_VISIBLE_MEMBERS = 4;
 
-function createMemberAvatar(label, colorClass, title) {
+function diceBearAvatarUrl(seed) {
+    return `https://api.dicebear.com/10.x/croodles-neutral/svg?seed=${encodeURIComponent(seed)}`;
+}
+
+function createMemberAvatar(seed, title) {
     const avatar = document.createElement('div');
-    avatar.className = `w-6 h-6 rounded-full ring-2 ring-zen-light-card dark:ring-zen-dark-card flex items-center justify-center text-[9px] font-bold text-white ${colorClass}`;
+    avatar.className = 'w-6 h-6 rounded-full ring-2 ring-zen-light-card dark:ring-zen-dark-card overflow-hidden flex items-center justify-center';
     avatar.title = title;
-    avatar.textContent = label;
+    const img = document.createElement('img');
+    img.src = diceBearAvatarUrl(seed);
+    img.alt = '';
+    img.className = 'w-full h-full object-cover';
+    img.setAttribute('aria-hidden', 'true');
+    avatar.appendChild(img);
     return avatar;
 }
 
@@ -38,9 +43,7 @@ function buildMemberAvatars(members) {
     if (!members || members.length === 0) return container;
 
     members.slice(0, MAX_VISIBLE_MEMBERS).forEach((member) => {
-        const initial = (member.username || '?').trim().charAt(0).toUpperCase() || '?';
-        const colorClass = MEMBER_AVATAR_COLORS[member.colorBucket % MEMBER_AVATAR_COLORS.length];
-        container.appendChild(createMemberAvatar(initial, colorClass, member.username));
+        container.appendChild(createMemberAvatar(member.id, member.username));
     });
 
     const remaining = members.length - MAX_VISIBLE_MEMBERS;
