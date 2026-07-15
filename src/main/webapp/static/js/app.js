@@ -2359,6 +2359,7 @@
       kanbanContainer.appendChild(newCol);
       newCol.querySelectorAll('input[type="color"]').forEach(initColorPicker);
       wireUpColumnInlineEdit(newCol, boardId);
+      window.initColumnSortable?.(newCol.querySelector(".column-body"));
       popover.close();
     });
     labelInput.addEventListener("keydown", (e) => {
@@ -3279,18 +3280,20 @@
         await loadTasks();
       }
     }
-    if (window.Sortable) {
-      document.querySelectorAll(".column-body").forEach((body) => {
-        window.Sortable.create(body, {
-          group: "kanban-tasks",
-          animation: 150,
-          filter: ".empty-state",
-          preventOnFilter: false,
-          ghostClass: "task-card-ghost",
-          onEnd: persistMove
-        });
+    function makeColumnBodySortable(body) {
+      if (!window.Sortable)
+        return;
+      window.Sortable.create(body, {
+        group: "kanban-tasks",
+        animation: 150,
+        filter: ".empty-state",
+        preventOnFilter: false,
+        ghostClass: "task-card-ghost",
+        onEnd: persistMove
       });
     }
+    document.querySelectorAll(".column-body").forEach(makeColumnBodySortable);
+    window.initColumnSortable = makeColumnBodySortable;
     loadTasks();
   }
 
