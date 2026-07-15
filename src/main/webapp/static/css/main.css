@@ -2794,6 +2794,10 @@ body.rearranging .\!column[data-column-id] {
   visibility: visible
 }
 
+.collapse {
+  visibility: collapse
+}
+
 .fixed {
   position: fixed
 }
