@@ -1,564 +1,172 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" th:content="${csrf}">
-  <title>Mon compte — Kanban</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" th:content="${csrf}">
+    <title>Mon compte — Kanban</title>
 
-  <!-- Tailwind CSS -->
-  <link th:href="@{/static/css/main.css}" rel="stylesheet">
-  <!-- Main JS -->
-  <script th:src="@{/static/js/app.js}" defer></script>
+    <script th:src="@{/static/js/app.js}" defer></script>
+    <link rel="stylesheet" th:href="@{/static/css/main.css}"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link
+            href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700&family=Zain:wght@300;400;700&display=swap"
+            rel="stylesheet"
+    />
 
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    <style>
+        .spinner {
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+            margin-right: 7px;
+            vertical-align: middle;
+        }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: #f5f5f3;
-      min-height: 100vh;
-      color: #1a1a1a;
-    }
-
-    .page {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 2rem;
-    }
-
-    /* ── Header ── */
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 2.5rem;
-      padding-bottom: 1.5rem;
-      border-bottom: 1px solid #e8e8e8;
-    }
-
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 15px;
-      font-weight: 600;
-      color: #1a1a1a;
-      text-decoration: none;
-    }
-
-    .user-menu { position: relative; }
-
-    .user-btn {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 12px;
-      background: #fff;
-      border: 1px solid #e0e0e0;
-      border-radius: 10px;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 500;
-      color: #1a1a1a;
-    }
-
-    .user-btn:hover { background: #fafafa; border-color: #ccc; }
-
-    .chevron {
-      width: 12px;
-      height: 12px;
-      color: #999;
-      transition: transform .2s;
-    }
-
-    .user-btn[aria-expanded="true"] .chevron { transform: rotate(180deg); }
-
-    .dropdown {
-      position: absolute;
-      top: calc(100% + 8px);
-      right: 0;
-      background: #fff;
-      border: 1px solid #e0e0e0;
-      border-radius: 10px;
-      padding: 6px;
-      min-width: 170px;
-      display: none;
-      z-index: 100;
-      box-shadow: 0 4px 16px rgba(0,0,0,.08);
-    }
-
-    .dropdown.open { display: block; }
-
-    .dropdown a,
-    .dropdown button {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      padding: 8px 10px;
-      font-size: 13px;
-      color: #1a1a1a;
-      background: none;
-      border: none;
-      border-radius: 7px;
-      cursor: pointer;
-      text-decoration: none;
-      font-family: inherit;
-    }
-
-    .dropdown a:hover,
-    .dropdown button:hover { background: #f5f5f3; }
-
-    .dropdown hr {
-      border: none;
-      border-top: 1px solid #f0f0f0;
-      margin: 4px 0;
-    }
-
-    .dropdown .danger { color: #c0392b; }
-
-    /* ── Layout ── */
-    .content {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      max-width: 560px;
-    }
-
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      color: #888;
-      text-decoration: none;
-      margin-bottom: .5rem;
-    }
-
-    .back-link:hover { color: #1a1a1a; }
-
-    .section-title {
-      font-size: 12px;
-      font-weight: 500;
-      color: #999;
-      text-transform: uppercase;
-      letter-spacing: .07em;
-      margin-bottom: 1rem;
-    }
-
-    /* ── Cards ── */
-    .card {
-      background: #fff;
-      border: 1px solid #e8e8e8;
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
-    .card-header {
-      padding: 1.25rem 1.5rem;
-      border-bottom: 1px solid #f0f0f0;
-    }
-
-    .card-header p {
-      font-size: 14px;
-      font-weight: 500;
-      color: #1a1a1a;
-    }
-
-    .card-header span {
-      font-size: 12px;
-      color: #aaa;
-      margin-top: 2px;
-      display: block;
-    }
-
-    .card-body { padding: 1.5rem; }
-
-    /* ── Champs ── */
-    .field { margin-bottom: 1.25rem; }
-    .field:last-of-type { margin-bottom: 0; }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 500;
-      color: #888;
-      margin-bottom: 6px;
-    }
-
-    .field input {
-      width: 100%;
-      padding: 8px 12px;
-      font-family: inherit;
-      font-size: 14px;
-      color: #1a1a1a;
-      background: #f9f9f8;
-      border: 1px solid #e8e8e8;
-      border-radius: 8px;
-      outline: none;
-      transition: border-color .15s, background .15s;
-    }
-
-    .field input:focus {
-      border-color: #bbb;
-      background: #fff;
-    }
-
-    .field input.has-error { border-color: #fca5a5; }
-
-    .field-error {
-      display: none;
-      font-size: 12px;
-      color: #dc2626;
-      margin-top: 4px;
-    }
-
-    /* ── Notifications génériques ── */
-    .notif {
-      display: none;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      margin-bottom: 1.25rem;
-    }
-
-    .notif.success { background: #f0faf5; color: #2d6a4f; border: 1px solid #b7dfc9; }
-    .notif.error   { background: #fdf0f0; color: #7b2d2d; border: 1px solid #f0b8b8; }
-
-    /* ── Boutons ── */
-    .btn-row {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 1.25rem;
-    }
-
-    .btn {
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 500;
-      padding: 8px 16px;
-      border-radius: 8px;
-      border: none;
-      cursor: pointer;
-      transition: background .15s;
-    }
-
-    .btn-primary { background: #1a1a1a; color: #fff; }
-    .btn-primary:hover { background: #333; }
-    .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
-
-    .btn-danger { background: #fff; color: #c0392b; border: 1px solid #f0c0c0; }
-    .btn-danger:hover { background: #fdf0f0; }
-
-    .spinner {
-      display: inline-block;
-      width: 11px; height: 11px;
-      border: 2px solid rgba(255,255,255,0.35);
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin .7s linear infinite;
-      margin-right: 7px;
-      vertical-align: middle;
-    }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* ── Danger card ── */
-    .card.card-danger { border-color: #f5d0d0; }
-    .card.card-danger .card-header { border-bottom-color: #fae8e8; }
-    .card.card-danger .card-header p { color: #c0392b; }
-
-    .card-danger-text {
-      font-size: 13px;
-      color: #999;
-      line-height: 1.6;
-      margin-bottom: 1.25rem;
-    }
-  </style>
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
 </head>
-<body>
+<body
+        class="bg-zen-light-bg text-zen-light-text dark:bg-zen-dark-bg dark:text-zen-dark-text font-sans flex transition-colors duration-300"
+>
 
-<div class="page">
+<main class="flex-1 flex flex-col min-w-0 h-full">
+    <div th:replace="fragments/header :: header"></div>
 
-  <header class="header">
-    <a th:href="@{/}" href="/" class="logo">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="3" y="3" width="7" height="7" rx="1"/>
-        <rect x="14" y="3" width="7" height="7" rx="1"/>
-        <rect x="3" y="14" width="7" height="7" rx="1"/>
-        <rect x="14" y="14" width="7" height="7" rx="1"/>
-      </svg>
-      Kanban
-    </a>
+    <div class="p-8 md:p-12 flex-1 flex justify-center">
+        <div class="w-full max-w-xl space-y-6">
 
-    <div class="user-menu">
-      <button class="user-btn" id="userBtn" type="button" aria-haspopup="true" aria-expanded="false">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="8" r="4"/>
-          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-        </svg>
-        <span th:text="${connectedUser.userName}">Utilisateur</span>
-        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
-      </button>
+            <a th:href="@{/}" href="/"
+               class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#8c7e6d] dark:text-[#a39485] hover:text-zen-light-text dark:hover:text-white transition">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"/>
+                </svg>
+                Retour au tableau de bord
+            </a>
 
-      <div class="dropdown" id="dropdown" role="menu">
-        <a th:href="@{/user/account}" href="/user/account" role="menuitem">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="8" r="4"/>
-            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-          </svg>
-          Mon compte
-        </a>
-        <hr>
-        <form th:action="@{/auth/logout}" action="/auth/logout" method="POST" style="display: contents;">
-          <input type="hidden" name="_csrf" th:value="${csrf}" />
-          <button type="submit" class="danger" role="menuitem">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-              <polyline points="16 17 21 12 16 7"/>
-              <line x1="21" y1="12" x2="9" y2="12"/>
-            </svg>
-            Déconnecter
-          </button>
-        </form>
-      </div>
+            <h2 class="text-2xl md:text-3xl font-light tracking-tight text-zen-light-text dark:text-white">
+                Mon compte
+            </h2>
+
+            <!-- Informations personnelles -->
+            <div class="bg-zen-light-card dark:bg-zen-dark-card rounded-2xl shadow-sm border border-[#e6e1d6] dark:border-[#544c44] overflow-hidden">
+                <div class="px-6 py-5 border-b border-[#e6e1d6] dark:border-[#544c44]">
+                    <p class="text-sm font-semibold text-zen-light-text dark:text-white">Informations personnelles</p>
+                    <span class="text-[10px] uppercase tracking-widest text-[#8c7e6d] dark:text-[#a39485]">Nom d'utilisateur et adresse email</span>
+                </div>
+                <div class="p-6">
+                    <div id="notif-profile"
+                         class="hidden mb-4 px-3 py-2 rounded-lg text-xs"></div>
+                    <form id="profileForm" class="space-y-4">
+                        <div>
+                            <label for="userName"
+                                   class="block text-xs font-bold text-zen-light-text dark:text-zen-dark-text uppercase tracking-wider mb-1">Nom
+                                d'utilisateur</label>
+                            <input type="text" id="userName" name="userName"
+                                   th:value="${connectedUser.userName}" required
+                                   class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                            <span class="hidden mt-1 text-xs text-red-500" id="err-profile-username"></span>
+                        </div>
+                        <div>
+                            <label for="email"
+                                   class="block text-xs font-bold text-zen-light-text dark:text-zen-dark-text uppercase tracking-wider mb-1">Adresse
+                                email</label>
+                            <input type="email" id="email" name="email"
+                                   th:value="${connectedUser.email}" required
+                                   class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                            <span class="hidden mt-1 text-xs text-red-500" id="err-profile-email"></span>
+                        </div>
+                        <div class="flex justify-end pt-2">
+                            <button type="submit" id="btn-profile"
+                                    class="bg-zen-light-btn hover:opacity-90 dark:bg-zen-dark-btn dark:hover:opacity-90 text-white text-xs font-semibold py-2.5 px-5 rounded-xl shadow-md transition-all disabled:opacity-50">
+                                Enregistrer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Mot de passe -->
+            <div class="bg-zen-light-card dark:bg-zen-dark-card rounded-2xl shadow-sm border border-[#e6e1d6] dark:border-[#544c44] overflow-hidden">
+                <div class="px-6 py-5 border-b border-[#e6e1d6] dark:border-[#544c44]">
+                    <p class="text-sm font-semibold text-zen-light-text dark:text-white">Mot de passe</p>
+                    <span class="text-[10px] uppercase tracking-widest text-[#8c7e6d] dark:text-[#a39485]">Modifier votre mot de passe de connexion</span>
+                </div>
+                <div class="p-6">
+                    <div id="notif-password"
+                         class="hidden mb-4 px-3 py-2 rounded-lg text-xs"></div>
+                    <form id="passwordForm" class="space-y-4">
+                        <div>
+                            <label for="currentPassword"
+                                   class="block text-xs font-bold text-zen-light-text dark:text-zen-dark-text uppercase tracking-wider mb-1">Mot
+                                de passe actuel</label>
+                            <input type="password" id="currentPassword" name="currentPassword" required
+                                   class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                            <span class="hidden mt-1 text-xs text-red-500" id="err-password-currentPassword"></span>
+                        </div>
+                        <div>
+                            <label for="newPassword"
+                                   class="block text-xs font-bold text-zen-light-text dark:text-zen-dark-text uppercase tracking-wider mb-1">Nouveau
+                                mot de passe</label>
+                            <input type="password" id="newPassword" name="newPassword" required
+                                   class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                            <span class="hidden mt-1 text-xs text-red-500" id="err-password-newPassword"></span>
+                        </div>
+                        <div>
+                            <label for="newPasswordConfirmation"
+                                   class="block text-xs font-bold text-zen-light-text dark:text-zen-dark-text uppercase tracking-wider mb-1">Confirmer
+                                le nouveau mot de passe</label>
+                            <input type="password" id="newPasswordConfirmation" name="newPasswordConfirmation"
+                                   required
+                                   class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                            <span class="hidden mt-1 text-xs text-red-500"
+                                  id="err-password-newPasswordConfirmation"></span>
+                        </div>
+                        <div class="flex justify-end pt-2">
+                            <button type="submit" id="btn-password"
+                                    class="bg-zen-light-btn hover:opacity-90 dark:bg-zen-dark-btn dark:hover:opacity-90 text-white text-xs font-semibold py-2.5 px-5 rounded-xl shadow-md transition-all disabled:opacity-50">
+                                Mettre à jour
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Zone de danger -->
+            <div class="bg-zen-light-card dark:bg-zen-dark-card rounded-2xl shadow-sm border border-red-200 dark:border-red-900/40 overflow-hidden">
+                <div class="px-6 py-5 border-b border-red-100 dark:border-red-900/30">
+                    <p class="text-sm font-semibold text-red-600 dark:text-red-400">Supprimer le compte</p>
+                    <span class="text-[10px] uppercase tracking-widest text-[#8c7e6d] dark:text-[#a39485]">Action irréversible</span>
+                </div>
+                <div class="p-6">
+                    <p class="text-xs text-[#8c7e6d] dark:text-[#a39485] leading-relaxed mb-4">
+                        Toutes vos données, tableaux et tâches seront définitivement supprimés. Cette action ne peut
+                        pas être annulée.
+                    </p>
+                    <form th:action="@{/user/delete-account}" action="/user/delete-account" method="POST"
+                          onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.');">
+                        <input type="hidden" name="_csrf" th:value="${csrf}"/>
+                        <button type="submit"
+                                class="bg-white dark:bg-transparent text-red-600 dark:text-red-400 border border-red-300 dark:border-red-900/50 hover:bg-red-50 dark:hover:bg-red-950/30 text-xs font-semibold py-2.5 px-5 rounded-xl transition-all">
+                            Supprimer mon compte
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
     </div>
-  </header>
-
-  <div class="content">
-    <a th:href="@{/}" href="/" class="back-link">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="15 18 9 12 15 6"/>
-      </svg>
-      Retour au tableau de bord
-    </a>
-
-    <p class="section-title">Mon compte</p>
-
-    <!-- Informations personnelles -->
-    <div class="card">
-      <div class="card-header">
-        <p>Informations personnelles</p>
-        <span>Nom d'utilisateur et adresse email</span>
-      </div>
-      <div class="card-body">
-        <div id="notif-profile" class="notif"></div>
-        <form id="profileForm">
-          <div class="field">
-            <label for="userName">Nom d'utilisateur</label>
-            <input type="text" id="userName" name="userName"
-                   th:value="${connectedUser.userName}" required />
-            <span class="field-error" id="err-profile-username"></span>
-          </div>
-          <div class="field">
-            <label for="email">Adresse email</label>
-            <input type="email" id="email" name="email"
-                   th:value="${connectedUser.email}" required />
-            <span class="field-error" id="err-profile-email"></span>
-          </div>
-          <div class="btn-row">
-            <button type="submit" class="btn btn-primary" id="btn-profile">Enregistrer</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- Mot de passe -->
-    <div class="card">
-      <div class="card-header">
-        <p>Mot de passe</p>
-        <span>Modifier votre mot de passe de connexion</span>
-      </div>
-      <div class="card-body">
-        <div id="notif-password" class="notif"></div>
-        <form id="passwordForm">
-          <div class="field">
-            <label for="currentPassword">Mot de passe actuel</label>
-            <input type="password" id="currentPassword" name="currentPassword" required />
-            <span class="field-error" id="err-password-currentPassword"></span>
-          </div>
-          <div class="field">
-            <label for="newPassword">Nouveau mot de passe</label>
-            <input type="password" id="newPassword" name="newPassword" required />
-            <span class="field-error" id="err-password-newPassword"></span>
-          </div>
-          <div class="field">
-            <label for="newPasswordConfirmation">Confirmer le nouveau mot de passe</label>
-            <input type="password" id="newPasswordConfirmation" name="newPasswordConfirmation" required />
-            <span class="field-error" id="err-password-newPasswordConfirmation"></span>
-          </div>
-          <div class="btn-row">
-            <button type="submit" class="btn btn-primary" id="btn-password">Mettre à jour</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- Zone de danger -->
-    <div class="card card-danger">
-      <div class="card-header">
-        <p>Supprimer le compte</p>
-        <span>Action irréversible</span>
-      </div>
-      <div class="card-body">
-        <p class="card-danger-text">
-          Toutes vos données, tableaux et tâches seront définitivement supprimés. Cette action ne peut pas être annulée.
-        </p>
-        <form th:action="@{/user/delete-account}" action="/user/delete-account" method="POST"
-              onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.');">
-          <input type="hidden" name="_csrf" th:value="${csrf}" />
-          <button type="submit" class="btn btn-danger">Supprimer mon compte</button>
-        </form>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-<script th:inline="javascript">
-  var paths = {
-    profile:  /*[[@{/api/user/update-infos}]]*/ '/api/user/update-infos',
-    password: /*[[@{/api/user/change-password}]]*/ '/api/user/change-password'
-  };
-
-  // Read the CSRF token injected by the server in the page <head>.
-  var csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-
-  // ── Dropdown ──
-  var btn = document.getElementById('userBtn');
-  var dd  = document.getElementById('dropdown');
-  btn.addEventListener('click', function() {
-    var open = dd.classList.toggle('open');
-    btn.setAttribute('aria-expanded', String(open));
-  });
-  document.addEventListener('click', function(e) {
-    if (!btn.contains(e.target) && !dd.contains(e.target)) {
-      dd.classList.remove('open');
-      btn.setAttribute('aria-expanded', 'false');
-    }
-  });
-
-  // ── Helpers erreurs par champ ──
-  // prefix = 'profile' | 'password', errors = { fieldName: 'message', ... }
-  function showFieldErrors(prefix, errors) {
-    Object.keys(errors).forEach(function(key) {
-      var span  = document.getElementById('err-' + prefix + '-' + key);
-      var input = span ? span.closest('.field').querySelector('input') : null;
-      if (span) {
-        span.textContent = errors[key];
-        span.style.display = 'block';
-      }
-      if (input) input.classList.add('has-error');
-    });
-  }
-
-  function clearFieldErrors(prefix) {
-    document.querySelectorAll('[id^="err-' + prefix + '-"]').forEach(function(span) {
-      span.style.display = 'none';
-      span.textContent = '';
-      var input = span.closest('.field').querySelector('input');
-      if (input) input.classList.remove('has-error');
-    });
-  }
-
-  // ── Notification générique (succès ou erreur non liée à un champ) ──
-  function notify(id, message, type) {
-    var el = document.getElementById(id);
-    el.textContent = message;
-    el.className = 'notif ' + type;
-    el.style.display = 'block';
-    setTimeout(function() { el.style.display = 'none'; }, 5000);
-  }
-
-  // ── Helper bouton loading ──
-  function setLoading(btnId, loading, originalText) {
-    var el = document.getElementById(btnId);
-    el.disabled = loading;
-    el.innerHTML = loading
-            ? '<span class="spinner"></span>Envoi...'
-            : originalText;
-  }
-
-  // ── Profil ──
-  document.getElementById('profileForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    clearFieldErrors('profile');
-    setLoading('btn-profile', true);
-
-    try {
-      var resp = await fetch(paths.profile, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-Token': csrfToken
-        },
-        body: JSON.stringify({
-          userName: document.getElementById('userName').value,
-          email:    document.getElementById('email').value
-        })
-      });
-      var data = await resp.json().catch(function() { return {}; });
-      if (resp.ok) {
-        notify('notif-profile', 'Profil mis à jour.', 'success');
-      } else if (data.errors) {
-        showFieldErrors('profile', data.errors);
-      } else {
-        notify('notif-profile', data.error || 'Erreur inconnue.', 'error');
-      }
-    } catch(ex) {
-      notify('notif-profile', 'Erreur réseau.', 'error');
-    } finally {
-      setLoading('btn-profile', false, 'Enregistrer');
-    }
-  });
-
-  // ── Mot de passe ──
-  document.getElementById('passwordForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    clearFieldErrors('password');
-
-    var newPwd  = document.getElementById('newPassword').value;
-    var confirm = document.getElementById('newPasswordConfirmation').value;
-    if (newPwd !== confirm) {
-      showFieldErrors('password', { newPasswordConfirmation: 'Les mots de passe ne correspondent pas.' });
-      return;
-    }
-
-    setLoading('btn-password', true);
-
-    try {
-      var resp = await fetch(paths.password, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-Token': csrfToken
-        },
-        body: JSON.stringify({
-          currentPassword:         document.getElementById('currentPassword').value,
-          newPassword:             newPwd,
-          newPasswordConfirmation: confirm
-        })
-      });
-      var data = await resp.json().catch(function() { return {}; });
-      if (resp.ok) {
-        notify('notif-password', 'Mot de passe modifié.', 'success');
-        e.target.reset();
-      } else if (data.errors) {
-        showFieldErrors('password', data.errors);
-      } else {
-        notify('notif-password', data.error || 'Erreur inconnue.', 'error');
-      }
-    } catch(ex) {
-      notify('notif-password', 'Erreur réseau.', 'error');
-    } finally {
-      setLoading('btn-password', false, 'Mettre à jour');
-    }
-  });
-</script>
+    <div th:replace="fragments/footer :: footer"></div>
+</main>
 
 </body>
 </html>

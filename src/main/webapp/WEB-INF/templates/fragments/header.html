@@ -39,14 +39,14 @@
 
             <div class="absolute right-0 top-full pt-2 w-48 hidden group-hover:block" id="dropdown" role="menu">
                 <div class="bg-zen-light-card dark:bg-zen-dark-card border border-[#e6e1d6] dark:border-[#544c44] rounded-2xl shadow-xl py-2">
-                    <a href="user/account"
-                       class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-zen-light-text dark:text-zen-dark-text hover:bg-zen-light-bg dark:hover:bg-zen-dark-input transition-colors"
+                    <a th:href="@{/user/account}" href="/user/account"
+                       class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-zen-light-text dark:text-zen-dark-text hover:bg-zen-light-bg dark:hover:bg-zen-dark-bg transition-colors"
                        role="menuitem">
                         <i class="fa-regular fa-user w-4 text-center"></i>
                         Mon compte
                     </a>
                     <hr class="my-1 border-[#e6e1d6] dark:border-[#544c44]"/>
-                    <form method="POST" action="auth/logout" style="display: contents">
+                    <form th:action="@{/auth/logout}" action="/auth/logout" method="POST" style="display: contents">
                         <input type="hidden" name="_csrf" th:value="${csrf}"/>
                         <button type="submit"
                                 class="w-full flex items-center gap-3 px-4 py-2 text-xs font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"

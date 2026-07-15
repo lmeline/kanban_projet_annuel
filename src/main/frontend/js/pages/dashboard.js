@@ -254,59 +254,8 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // --- NEW BOARD MODAL (create + Stripe checkout) ---
-const COLOR_PALETTE = [
-    '#EF4444', '#F97316', '#F59E0B', '#EAB308', '#84CC16',
-    '#22C55E', '#10B981', '#14B8A6', '#06B6D4', '#0EA5E9',
-    '#3B82F6', '#6366F1', '#8B5CF6', '#A855F7', '#D946EF',
-    '#EC4899', '#92400E', '#6B7280', '#1F2937', '#9CA3AF'
-];
-
-function initColorPicker(input) {
-    const wrapper = document.createElement('div');
-    wrapper.className = 'color-picker';
-    input.parentNode.insertBefore(wrapper, input);
-    wrapper.appendChild(input);
-
-    const initial = (input.value || '#3B82F6').toLowerCase();
-
-    const swatch = document.createElement('button');
-    swatch.type = 'button';
-    swatch.className = 'color-picker-swatch';
-    input.className.split(/\s+/).filter(Boolean).forEach((c) => swatch.classList.add(c));
-    swatch.style.background = initial;
-    wrapper.appendChild(swatch);
-
-    const popover = document.createElement('div');
-    popover.className = 'color-picker-popover';
-    for (const color of COLOR_PALETTE) {
-        const option = document.createElement('button');
-        option.type = 'button';
-        option.className = 'color-picker-option';
-        option.dataset.color = color;
-        option.style.background = color;
-        if (color.toLowerCase() === initial) option.classList.add('selected');
-        popover.appendChild(option);
-    }
-    wrapper.appendChild(popover);
-
-    swatch.addEventListener('click', (e) => {
-        e.stopPropagation();
-        popover.classList.toggle('open');
-    });
-    popover.addEventListener('click', (e) => {
-        const opt = e.target.closest('.color-picker-option');
-        if (!opt) return;
-        input.value = opt.dataset.color;
-        swatch.style.background = opt.dataset.color;
-        popover.querySelectorAll('.selected').forEach((s) => s.classList.remove('selected'));
-        opt.classList.add('selected');
-        popover.classList.remove('open');
-    });
-}
-
-document.addEventListener('click', () => {
-    document.querySelectorAll('.color-picker-popover.open').forEach((p) => p.classList.remove('open'));
-});
+// Color input is turned into a swatch + palette by board/color-picker.js's
+// own global DOMContentLoaded init (bundled on every page), so it isn't wired up here.
 
 document.addEventListener('DOMContentLoaded', () => {
     const modal = document.getElementById('newBoardModal');
@@ -323,8 +272,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const errorEl = document.getElementById('nbError');
     const continueBtn = document.getElementById('nbContinue');
     const cancelBtn = document.getElementById('nbCancel');
-
-    initColorPicker(colorInput);
 
     function openModal(e) {
         if (e) e.preventDefault();
