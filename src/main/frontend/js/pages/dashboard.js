@@ -21,7 +21,7 @@ function formatRelative(raw) {
 const MAX_VISIBLE_MEMBERS = 4;
 
 function diceBearAvatarUrl(seed) {
-    return `https://api.dicebear.com/10.x/croodles-neutral/svg?seed=${encodeURIComponent(seed)}`;
+    return `https://api.dicebear.com/10.x/lorelei-neutral/svg?seed=${encodeURIComponent(seed)}`;
 }
 
 function createMemberAvatar(seed, title) {

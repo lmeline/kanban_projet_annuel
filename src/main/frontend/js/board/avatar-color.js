@@ -8,7 +8,7 @@ export function hashBucket(id) {
     return ((h % 8) + 8) % 8;
 }
 
-// DiceBear "croodles" character avatar, deterministic per seed (user id).
+
 export function diceBearAvatarUrl(seed) {
-    return `https://api.dicebear.com/10.x/croodles-neutral/svg?seed=${encodeURIComponent(seed)}`;
+    return `https://api.dicebear.com/10.x/lorelei-neutral/svg?seed=${encodeURIComponent(seed)}`;
 }
