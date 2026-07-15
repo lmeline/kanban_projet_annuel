@@ -97,11 +97,11 @@ document.addEventListener("DOMContentLoaded", () => {
         signupForm.classList.add("hidden");
         loginForm.classList.remove("hidden");
 
-        loginBtn.classList.remove("text-zen-light-text", "dark:text-zen-dark-text");
-        loginBtn.classList.add("text-zen-dark-text", "dark:text-zen-light-text");
+        loginBtn.classList.remove("text-zen-light-text", "dark:text-zen-dark-text", "text-zen-dark-text", "dark:text-zen-light-text");
+        loginBtn.classList.add("text-zen-dark-text");
 
-        signupBtn.classList.remove("text-zen-dark-text", "dark:text-zen-light-text");
-        signupBtn.classList.add("text-zen-light-text", "dark:text-zen-dark-text");
+        signupBtn.classList.remove("text-zen-dark-text", "dark:text-zen-light-text", "text-zen-light-text", "dark:text-zen-dark-text");
+        signupBtn.classList.add("text-zen-light-text");
 
         switchBg.style.left = "4px";
     }
@@ -112,11 +112,11 @@ document.addEventListener("DOMContentLoaded", () => {
         loginForm.classList.add("hidden");
         signupForm.classList.remove("hidden");
 
-        signupBtn.classList.remove("text-zen-light-text", "dark:text-zen-dark-text");
-        signupBtn.classList.add("text-zen-dark-text", "dark:text-zen-light-text");
+        signupBtn.classList.remove("text-zen-light-text", "dark:text-zen-dark-text", "text-zen-dark-text", "dark:text-zen-light-text");
+        signupBtn.classList.add("text-zen-dark-text");
 
-        loginBtn.classList.remove("text-zen-dark-text", "dark:text-zen-light-text");
-        loginBtn.classList.add("text-zen-light-text", "dark:text-zen-dark-text");
+        loginBtn.classList.remove("text-zen-dark-text", "dark:text-zen-light-text", "text-zen-light-text", "dark:text-zen-dark-text");
+        loginBtn.classList.add("text-zen-light-text");
 
         switchBg.style.left = "calc(50% - 4px)";
     }
