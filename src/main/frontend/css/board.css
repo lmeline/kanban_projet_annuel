@@ -91,6 +91,7 @@
     }
 
     .edit-board-btn,
+    .rearrange-board-btn,
     .edit-column-btn,
     .edit-type-btn,
     .delete-type-btn,
@@ -120,7 +121,6 @@
         gap: 6px;
     }
 
-    .rearrange-board-btn,
     .add-column-trigger {
         height: 30px;
         padding: 0 12px;
@@ -129,6 +129,11 @@
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: .06em;
+        line-height: 1;
+    }
+
+    .add-column-trigger svg {
+        flex: none;
     }
 
     .rearrange-board-btn.active {
@@ -500,23 +505,19 @@
 
     .manage-types-wrapper {
         position: relative;
-        margin-left: 8px;
     }
 
     .manage-types-btn {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        height: 28px;
-        padding: 0 10px;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        padding: 0;
         border-radius: 999px;
         border: 1px solid var(--zen-border);
         background: color-mix(in srgb, var(--zen-card) 60%, transparent);
         color: var(--zen-muted);
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: .04em;
         cursor: pointer;
         transition: all .15s ease;
     }
@@ -525,6 +526,45 @@
     .manage-types-btn.active {
         border-color: var(--zen-btn);
         color: var(--zen-btn);
+    }
+
+    /* ---------- toolbar divider (pushes whatever follows to the row's right edge) ---------- */
+    .board-toolbar-divider {
+        width: 1px;
+        align-self: stretch;
+        min-height: 22px;
+        background: var(--zen-border);
+        margin-left: auto;
+    }
+
+    /* ---------- icon button tooltip ---------- */
+    .icon-tooltip {
+        position: relative;
+    }
+
+    .icon-tooltip::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%) translateY(-4px);
+        background: var(--zen-text);
+        color: var(--zen-card);
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+        padding: 5px 9px;
+        border-radius: 6px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .15s ease, transform .15s ease;
+        z-index: 40;
+    }
+
+    .icon-tooltip:hover::after,
+    .icon-tooltip:focus-visible::after {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
     }
 
     .manage-types-popover {
@@ -1548,6 +1588,10 @@
 
     .editor-actions.visible {
         display: flex;
+    }
+
+    .inline-comment-actions {
+        justify-content: flex-start;
     }
 
     .edit-trigger-btn {
