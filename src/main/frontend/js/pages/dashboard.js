@@ -49,7 +49,7 @@ function buildMemberAvatars(members) {
     const remaining = members.length - MAX_VISIBLE_MEMBERS;
     if (remaining > 0) {
         const extra = document.createElement('div');
-        extra.className = 'w-6 h-6 rounded-full ring-2 ring-zen-light-card dark:ring-zen-dark-card flex items-center justify-center text-[9px] font-bold text-zen-light-text dark:text-white bg-[#e6e1d6] dark:bg-[#544c44]';
+        extra.className = 'w-6 h-6 rounded-full ring-2 ring-zen-light-card dark:ring-zen-dark-card flex items-center justify-center text-[9px] font-bold text-zen-light-text dark:text-zen-dark-text bg-[#e6e1d6] dark:bg-[#544c44]';
         extra.textContent = `+${remaining}`;
         container.appendChild(extra);
     }
@@ -64,7 +64,7 @@ function createBoardCard(board, linkPrefix) {
     if (board.color) card.style.borderColor = board.color;
 
     card.innerHTML = `
-        <p class="card-title text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-white truncate"></p>
+        <p class="card-title text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-zen-dark-text truncate"></p>
         <div class="card-bottom-row flex items-center justify-between mt-3">
             <div class="flex items-center gap-3 text-[#8c7e6d] dark:text-[#a39485] text-[10px]">
                 <span class="flex items-center space-x-1"><i class="fa-solid fa-list-check"></i> <span class="card-tasks-count"></span></span>
@@ -92,7 +92,7 @@ function createTaskCard(task, boardLinkPrefix) {
     card.href = `${boardLinkPrefix}${task.boardId}?openTask=${encodeURIComponent(task.id)}`;
 
     card.innerHTML = `
-        <h3 class="task-title text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-white"></h3>
+        <h3 class="task-title text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-zen-dark-text"></h3>
         <div class="flex items-center justify-between text-[#8c7e6d] dark:text-[#a39485] text-[10px] mt-4">
             <span class="task-priority text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full whitespace-nowrap"></span>
             <div class="flex items-center gap-3">
