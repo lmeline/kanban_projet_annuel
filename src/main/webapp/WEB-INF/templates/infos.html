@@ -45,7 +45,7 @@
         <div class="w-full max-w-xl space-y-6">
 
             <a th:href="@{/}" href="/"
-               class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#8c7e6d] dark:text-[#a39485] hover:text-zen-light-text dark:hover:text-zen-dark-text transition">
+               class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-zen-dark-text transition">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                      stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="15 18 9 12 15 6"/>
@@ -58,10 +58,10 @@
             </h2>
 
             <!-- Informations personnelles -->
-            <div class="bg-zen-light-card dark:bg-zen-dark-card rounded-2xl shadow-sm border border-[#e6e1d6] dark:border-[#544c44] overflow-hidden">
-                <div class="px-6 py-5 border-b border-[#e6e1d6] dark:border-[#544c44]">
+            <div class="bg-zen-light-card dark:bg-zen-dark-card rounded-2xl shadow-sm border border-zen-light-border dark:border-zen-dark-border overflow-hidden">
+                <div class="px-6 py-5 border-b border-zen-light-border dark:border-zen-dark-border">
                     <p class="text-sm font-semibold text-zen-light-text dark:text-zen-dark-text">Informations personnelles</p>
-                    <span class="text-[10px] uppercase tracking-widest text-[#8c7e6d] dark:text-[#a39485]">Nom d'utilisateur et adresse email</span>
+                    <span class="text-[10px] uppercase tracking-widest text-zen-light-text dark:text-zen-dark-text">Nom d'utilisateur et adresse email</span>
                 </div>
                 <div class="p-6">
                     <div id="notif-profile"
@@ -73,7 +73,7 @@
                                 d'utilisateur</label>
                             <input type="text" id="userName" name="userName"
                                    th:value="${connectedUser.userName}" required
-                                   class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                                   class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-border dark:border-zen-dark-border rounded-lg text-zen-light-text dark:text-zen-dark-text text-sm focus:outline-none focus:border-zen-light-border dark:focus:border-zen-dark-border focus:ring-1 focus:ring-zen-light-btn transition"/>
                             <span class="hidden mt-1 text-xs text-red-500" id="err-profile-username"></span>
                         </div>
                         <div>
@@ -82,7 +82,7 @@
                                 email</label>
                             <input type="email" id="email" name="email"
                                    th:value="${connectedUser.email}" required
-                                   class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                                   class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-border dark:border-zen-dark-border rounded-lg text-zen-light-text dark:text-zen-dark-text text-sm focus:outline-none focus:border-zen-light-border dark:focus:border-zen-dark-border focus:ring-1 focus:ring-zen-light-btn transition"/>
                             <span class="hidden mt-1 text-xs text-red-500" id="err-profile-email"></span>
                         </div>
                         <div class="flex justify-end pt-2">
@@ -96,10 +96,10 @@
             </div>
 
             <!-- Mot de passe -->
-            <div class="bg-zen-light-card dark:bg-zen-dark-card rounded-2xl shadow-sm border border-[#e6e1d6] dark:border-[#544c44] overflow-hidden">
-                <div class="px-6 py-5 border-b border-[#e6e1d6] dark:border-[#544c44]">
+            <div class="bg-zen-light-card dark:bg-zen-dark-card rounded-2xl shadow-sm border border-zen-light-border dark:border-zen-dark-border overflow-hidden">
+                <div class="px-6 py-5 border-b border-zen-light-border dark:border-zen-dark-border">
                     <p class="text-sm font-semibold text-zen-light-text dark:text-zen-dark-text">Mot de passe</p>
-                    <span class="text-[10px] uppercase tracking-widest text-[#8c7e6d] dark:text-[#a39485]">Modifier votre mot de passe de connexion</span>
+                    <span class="text-[10px] uppercase tracking-widest text-zen-light-text dark:text-zen-dark-text">Modifier votre mot de passe de connexion</span>
                 </div>
                 <div class="p-6">
                     <div id="notif-password"
@@ -110,7 +110,7 @@
                                    class="block text-xs font-bold text-zen-light-text dark:text-zen-dark-text uppercase tracking-wider mb-1">Mot
                                 de passe actuel</label>
                             <input type="password" id="currentPassword" name="currentPassword" required
-                                   class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                                   class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-border dark:border-zen-dark-border rounded-lg text-zen-light-text dark:text-zen-dark-text text-sm focus:outline-none focus:border-zen-light-border dark:focus:border-zen-dark-border focus:ring-1 focus:ring-zen-light-btn transition"/>
                             <span class="hidden mt-1 text-xs text-red-500" id="err-password-currentPassword"></span>
                         </div>
                         <div>
@@ -118,7 +118,7 @@
                                    class="block text-xs font-bold text-zen-light-text dark:text-zen-dark-text uppercase tracking-wider mb-1">Nouveau
                                 mot de passe</label>
                             <input type="password" id="newPassword" name="newPassword" required
-                                   class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                                   class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-border dark:border-zen-dark-border rounded-lg text-zen-light-text dark:text-zen-dark-text text-sm focus:outline-none focus:border-zen-light-border dark:focus:border-zen-dark-border focus:ring-1 focus:ring-zen-light-btn transition"/>
                             <span class="hidden mt-1 text-xs text-red-500" id="err-password-newPassword"></span>
                         </div>
                         <div>
@@ -127,7 +127,7 @@
                                 le nouveau mot de passe</label>
                             <input type="password" id="newPasswordConfirmation" name="newPasswordConfirmation"
                                    required
-                                   class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                                   class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-border dark:border-zen-dark-border rounded-lg text-zen-light-text dark:text-zen-dark-text text-sm focus:outline-none focus:border-zen-light-border dark:focus:border-zen-dark-border focus:ring-1 focus:ring-zen-light-btn transition"/>
                             <span class="hidden mt-1 text-xs text-red-500"
                                   id="err-password-newPasswordConfirmation"></span>
                         </div>
@@ -145,10 +145,10 @@
             <div class="bg-zen-light-card dark:bg-zen-dark-card rounded-2xl shadow-sm border border-red-200 dark:border-red-900/40 overflow-hidden">
                 <div class="px-6 py-5 border-b border-red-100 dark:border-red-900/30">
                     <p class="text-sm font-semibold text-red-600 dark:text-red-400">Supprimer le compte</p>
-                    <span class="text-[10px] uppercase tracking-widest text-[#8c7e6d] dark:text-[#a39485]">Action irréversible</span>
+                    <span class="text-[10px] uppercase tracking-widest text-zen-light-text dark:text-zen-dark-text">Action irréversible</span>
                 </div>
                 <div class="p-6">
-                    <p class="text-xs text-[#8c7e6d] dark:text-[#a39485] leading-relaxed mb-4">
+                    <p class="text-xs text-zen-light-text dark:text-zen-dark-text leading-relaxed mb-4">
                         Toutes vos données, tableaux et tâches seront définitivement supprimés. Cette action ne peut
                         pas être annulée.
                     </p>

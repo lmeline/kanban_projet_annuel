@@ -49,7 +49,7 @@ function buildMemberAvatars(members) {
     const remaining = members.length - MAX_VISIBLE_MEMBERS;
     if (remaining > 0) {
         const extra = document.createElement('div');
-        extra.className = 'w-6 h-6 rounded-full ring-2 ring-zen-light-card dark:ring-zen-dark-card flex items-center justify-center text-[9px] font-bold text-zen-light-text dark:text-zen-dark-text bg-[#e6e1d6] dark:bg-[#544c44]';
+        extra.className = 'w-6 h-6 rounded-full ring-2 ring-zen-light-card dark:ring-zen-dark-card flex items-center justify-center text-[9px] font-bold text-zen-light-text dark:text-zen-dark-text bg-zen-light-bg dark:bg-zen-dark-bg';
         extra.textContent = `+${remaining}`;
         container.appendChild(extra);
     }
@@ -59,14 +59,14 @@ function buildMemberAvatars(members) {
 
 function createBoardCard(board, linkPrefix) {
     const card = document.createElement('a');
-    card.className = 'bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-[#e6e1d6] dark:border-[#544c44] hover:shadow-md dark:hover:border-zen-dark-btn transition-all cursor-pointer flex flex-col justify-between min-h-[140px]';
+    card.className = 'bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-zen-light-border dark:border-zen-dark-border hover:shadow-md dark:hover:border-zen-dark-border transition-all cursor-pointer flex flex-col justify-between min-h-[140px]';
     card.href = linkPrefix + board.id;
     if (board.color) card.style.borderColor = board.color;
 
     card.innerHTML = `
         <p class="card-title text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-zen-dark-text truncate"></p>
         <div class="card-bottom-row flex items-center justify-between mt-3">
-            <div class="flex items-center gap-3 text-[#8c7e6d] dark:text-[#a39485] text-[10px]">
+            <div class="flex items-center gap-3 text-zen-light-text dark:text-zen-dark-text text-[10px]">
                 <span class="flex items-center space-x-1"><i class="fa-solid fa-list-check"></i> <span class="card-tasks-count"></span></span>
                 <span class="flex items-center space-x-1"><i class="fa-regular fa-clock"></i> <span class="card-sub"></span></span>
             </div>
@@ -88,12 +88,12 @@ const PRIORITY_BADGE_CLASSES = {
 
 function createTaskCard(task, boardLinkPrefix) {
     const card = document.createElement('a');
-    card.className = 'bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-[#e6e1d6] dark:border-[#544c44] hover:shadow-md transition cursor-pointer flex flex-col justify-between min-h-[140px]';
+    card.className = 'bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-zen-light-border dark:border-zen-dark-border hover:shadow-md transition cursor-pointer flex flex-col justify-between min-h-[140px]';
     card.href = `${boardLinkPrefix}${task.boardId}?openTask=${encodeURIComponent(task.id)}`;
 
     card.innerHTML = `
         <h3 class="task-title text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-zen-dark-text"></h3>
-        <div class="flex items-center justify-between text-[#8c7e6d] dark:text-[#a39485] text-[10px] mt-4">
+        <div class="flex items-center justify-between text-zen-light-text dark:text-zen-dark-text text-[10px] mt-4">
             <span class="task-priority text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full whitespace-nowrap"></span>
             <div class="flex items-center gap-3">
                 <span class="flex items-center space-x-1"><i class="fa-regular fa-comment"></i> <span class="task-comments"></span></span>
@@ -108,7 +108,7 @@ function createTaskCard(task, boardLinkPrefix) {
     const priorityEl = card.querySelector('.task-priority');
     if (task.priority) {
         priorityEl.textContent = task.priority;
-        priorityEl.className += ` ${PRIORITY_BADGE_CLASSES[task.priority] || 'bg-[#e6e1d6] dark:bg-[#544c44] text-[#8c7e6d] dark:text-[#a39485]'}`;
+        priorityEl.className += ` ${PRIORITY_BADGE_CLASSES[task.priority] || 'bg-zen-light-bg dark:bg-zen-dark-bg text-zen-light-text dark:text-zen-dark-text'}`;
     }
 
     return card;
