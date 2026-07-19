@@ -1,6 +1,6 @@
 <header
         th:fragment="header"
-        class="w-full h-20 bg-zen-light-card dark:bg-zen-dark-card border-b border-[#e6e1d6] dark:border-[#544c44] flex items-center justify-between px-12 shadow-sm transition-colors duration-300"
+        class="w-full h-20 bg-zen-light-card dark:bg-zen-dark-card border-b border-zen-light-border dark:border-zen-dark-border flex items-center justify-between px-12 shadow-sm transition-colors duration-300"
 >
     <div class="flex-1 flex items-center justify-start">
         <a th:href="@{/home}">
@@ -18,7 +18,7 @@
     <div class="flex-1 flex items-center pl-5 justify-end ">
         <div class="user-menu relative group">
             <button
-                    class="flex items-center gap-2 bg-white/50 dark:bg-black/20 hover:bg-white/80 dark:hover:bg-black/40 backdrop-blur-sm border border-[#e6e1d6] dark:border-[#544c44] text-zen-light-text dark:text-zen-dark-text text-xs font-bold p-2 rounded-full shadow-sm transition-all active:scale-95"
+                    class="flex items-center gap-2 bg-white/50 dark:bg-black/20 hover:bg-white/80 dark:hover:bg-black/40 backdrop-blur-sm border border-zen-light-border dark:border-zen-dark-border text-zen-light-text dark:text-zen-dark-text text-xs font-bold p-2 rounded-full shadow-sm transition-all active:scale-95"
                     id="userBtn"
                     type="button"
             >
@@ -38,14 +38,14 @@
             </button>
 
             <div class="absolute right-0 top-full pt-2 w-48 hidden group-hover:block" id="dropdown" role="menu">
-                <div class="bg-zen-light-card dark:bg-zen-dark-card border border-[#e6e1d6] dark:border-[#544c44] rounded-2xl shadow-xl py-2">
+                <div class="bg-zen-light-card dark:bg-zen-dark-card border border-zen-light-border dark:border-zen-dark-border rounded-2xl shadow-xl py-2">
                     <a th:href="@{/user/account}" href="/user/account"
                        class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-zen-light-text dark:text-zen-dark-text hover:bg-zen-light-bg dark:hover:bg-zen-dark-bg transition-colors"
                        role="menuitem">
                         <i class="fa-regular fa-user w-4 text-center"></i>
                         Mon compte
                     </a>
-                    <hr class="my-1 border-[#e6e1d6] dark:border-[#544c44]"/>
+                    <hr class="my-1 border-zen-light-border dark:border-zen-dark-border"/>
                     <form th:action="@{/auth/logout}" action="/auth/logout" method="POST" style="display: contents">
                         <input type="hidden" name="_csrf" th:value="${csrf}"/>
                         <button type="submit"

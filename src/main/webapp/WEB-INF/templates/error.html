@@ -13,13 +13,13 @@
 </head>
 <body class="bg-zen-light-bg text-zen-light-text dark:bg-zen-dark-bg dark:text-zen-dark-text font-sans min-h-screen flex flex-col items-center justify-center p-4 transition-colors duration-300">
 
-<div class="w-full max-w-md bg-zen-light-card dark:bg-zen-dark-card border border-zen-light-btn dark:border-zen-dark-column rounded-xl shadow-2xl p-8 text-center transition-colors duration-300">
+<div class="w-full max-w-md bg-zen-light-card dark:bg-zen-dark-card border border-zen-light-border dark:border-zen-dark-border rounded-xl shadow-2xl p-8 text-center transition-colors duration-300">
     <p class="font-title text-5xl font-bold text-zen-light-btn dark:text-zen-dark-btn tracking-tight mb-4"
        th:text="${status} ?: '500'">500</p>
 
     <p class="text-lg font-semibold mb-2" th:text="${title} ?: 'Erreur interne'">Erreur interne</p>
 
-    <p class="text-sm text-[#8c7e6d] dark:text-[#a39485] mb-6"
+    <p class="text-sm text-zen-light-text dark:text-zen-dark-text mb-6"
        th:text="${message} ?: 'Une erreur inattendue s\'est produite.'">
         Une erreur inattendue s'est produite.
     </p>

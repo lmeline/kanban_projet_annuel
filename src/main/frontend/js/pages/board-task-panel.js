@@ -619,8 +619,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     from.style.color = fromColor;
                     from.textContent = t.fromColumnLabel;
                 } else {
-                    from.style.background = '#eee';
-                    from.style.color = '#999';
+                    from.style.background = 'var(--zen-bg)';
+                    from.style.color = 'var(--zen-text)';
                     from.textContent = 'supprimée';
                 }
                 li.appendChild(from);
@@ -645,8 +645,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 to.style.color = toColor;
                 to.textContent = t.toColumnLabel;
             } else {
-                to.style.background = '#eee';
-                to.style.color = '#999';
+                to.style.background = 'var(--zen-bg)';
+                to.style.color = 'var(--zen-text)';
                 to.textContent = 'supprimée';
             }
             li.appendChild(to);
@@ -726,7 +726,7 @@ document.addEventListener('DOMContentLoaded', () => {
             actions.className = 'editor-actions visible inline-comment-actions';
             const status = document.createElement('span');
             status.style.fontSize = '11px';
-            status.style.color = '#999';
+            status.style.color = 'var(--zen-text)';
             status.textContent = 'Édition';
             const btns = document.createElement('div');
             btns.style.display = 'flex';
@@ -886,7 +886,7 @@ document.addEventListener('DOMContentLoaded', () => {
             modifiedOut.textContent = formatRelative(task.lastModifiedAt);
 
             // Content + comments + attachments come from the detail endpoint (lazy)
-            editor.commands.setContent('<p><em style="color:#999">Chargement…</em></p>');
+            editor.commands.setContent('<p><em style="color:var(--zen-text)">Chargement…</em></p>');
             commentsList.innerHTML = '<div class="task-comments-loading">Chargement…</div>';
             historyExpanded = false;
             historyData = [];
