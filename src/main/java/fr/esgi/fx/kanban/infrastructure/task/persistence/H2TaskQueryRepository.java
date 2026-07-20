@@ -3,6 +3,7 @@ package fr.esgi.fx.kanban.infrastructure.task.persistence;
 import fr.esgi.fx.kanban.application.shared.readmodels.Paginator;
 import fr.esgi.fx.kanban.application.task.ports.TaskQueryRepository;
 import fr.esgi.fx.kanban.application.task.queries.RetrieveUserTasksQuery;
+import fr.esgi.fx.kanban.application.task.readmodels.AssignedTaskSummary;
 import fr.esgi.fx.kanban.application.task.readmodels.TaskReadModel;
 import fr.esgi.fx.kanban.application.task.readmodels.TaskSummary;
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
@@ -21,19 +22,19 @@ public final class H2TaskQueryRepository extends H2Repository implements TaskQue
     }
 
     @Override
-    public Paginator<TaskSummary> retrieveUserTasks(RetrieveUserTasksQuery query) {
+    public Paginator<AssignedTaskSummary> retrieveUserTasks(RetrieveUserTasksQuery query) {
         try {
-            List<TaskSummary> tasks = database.queryMany(
+            List<AssignedTaskSummary> tasks = database.queryMany(
                     """
                                 SELECT
                                     *
                                 FROM
-                                    list_tasks
+                                    list_user_tasks
                                 WHERE
                                     assignee_id = ?
                                 ORDER BY last_activity_at DESC, id DESC LIMIT (?+1) OFFSET ?;
                             """,
-                    TaskReadModelRowMapper::toSummary,
+                    TaskReadModelRowMapper::toAssignedSummary,
                     query.connectedUser().value(),
                     query.pagination().size(),
                     query.pagination().size() * (query.pagination().page() - 1)

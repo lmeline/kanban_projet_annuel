@@ -2,6 +2,7 @@ package fr.esgi.fx.kanban.infrastructure.task.persistence;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
+import fr.esgi.fx.kanban.application.task.readmodels.AssignedTaskSummary;
 import fr.esgi.fx.kanban.application.task.readmodels.AttachmentReadModel;
 import fr.esgi.fx.kanban.application.task.readmodels.CommentReadModel;
 import fr.esgi.fx.kanban.application.task.readmodels.TaskColumnTransitionReadModel;
@@ -30,6 +31,19 @@ public final class TaskReadModelRowMapper extends RowMapper {
                 assignee != null ? assignee.toString() : null,
                 rs.getTimestamp("last_activity_at").toLocalDateTime().toString(),
                 rs.getObject("board_id", UUID.class).toString()
+        );
+    }
+
+    public static AssignedTaskSummary toAssignedSummary(ResultSet rs) throws SQLException {
+        return new AssignedTaskSummary(
+                rs.getObject("id", UUID.class).toString(),
+                rs.getString("title"),
+                rs.getString("priority"),
+                rs.getInt("comments_count"),
+                rs.getTimestamp("last_activity_at").toLocalDateTime().toString(),
+                rs.getObject("board_id", UUID.class).toString(),
+                rs.getString("board_name"),
+                rs.getString("task_type_name")
         );
     }
 

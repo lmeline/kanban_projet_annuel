@@ -2,6 +2,7 @@ package fr.esgi.fx.kanban.application.task.ports;
 
 import fr.esgi.fx.kanban.application.shared.readmodels.Paginator;
 import fr.esgi.fx.kanban.application.task.queries.RetrieveUserTasksQuery;
+import fr.esgi.fx.kanban.application.task.readmodels.AssignedTaskSummary;
 import fr.esgi.fx.kanban.application.task.readmodels.TaskReadModel;
 import fr.esgi.fx.kanban.application.task.readmodels.TaskSummary;
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
@@ -21,9 +22,9 @@ public interface TaskQueryRepository {
      * Retrieves the paginated list of tasks assigned to the connected user.
      *
      * @param query the query carrying the connected user id and pagination parameters.
-     * @return a paginator of task summaries.
+     * @return a paginator of assigned task summaries, enriched with board and type names.
      */
-    Paginator<TaskSummary> retrieveUserTasks(RetrieveUserTasksQuery query);
+    Paginator<AssignedTaskSummary> retrieveUserTasks(RetrieveUserTasksQuery query);
 
     /**
      * Retrieves the light summaries of all tasks belonging to a board.

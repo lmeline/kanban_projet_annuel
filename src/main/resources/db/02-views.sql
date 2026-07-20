@@ -94,6 +94,22 @@ CREATE VIEW list_tasks AS (
   FROM tasks t
 );
 
+CREATE VIEW list_user_tasks AS (
+  SELECT
+      lt.id,
+      lt.title,
+      lt.priority,
+      lt.last_activity_at,
+      lt.board_id,
+      lt.assignee_id,
+      lt.comments_count,
+      b.title  AS board_name,
+      tt.label AS task_type_name
+  FROM list_tasks lt
+           JOIN boards b      ON lt.board_id = b.id
+           JOIN task_types tt ON lt.task_type_id = tt.id
+);
+
 CREATE VIEW task_details AS
 SELECT
     t.id,
