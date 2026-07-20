@@ -20,7 +20,6 @@ module.exports = {
                 'zen-light-text': '#47413D',
                 'zen-light-btn': '#A87F5B',
                 'zen-light-border': '#A87F5B',
-
                 // Mode Sombre
                 'zen-dark-bg': '#34302C',
                 'zen-dark-card': '#48423D',
