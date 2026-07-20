@@ -61,7 +61,7 @@
 @media (prefers-color-scheme: dark) {
     .color-picker-swatch {
         border-color: theme('colors.zen-dark-card');
-        box-shadow: 0 0 0 1px theme('colors.zen-dark-column');
+        box-shadow: 0 0 0 1px theme('colors.zen-dark-border');
     }
 
     .color-picker-swatch:hover {
@@ -70,7 +70,7 @@
 
     .color-picker-popover {
         background: theme('colors.zen-dark-card');
-        border-color: theme('colors.zen-dark-column');
+        border-color: theme('colors.zen-dark-border');
         box-shadow: 0 6px 20px rgba(0, 0, 0, .4);
     }
 

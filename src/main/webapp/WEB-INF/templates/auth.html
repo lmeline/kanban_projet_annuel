@@ -18,21 +18,21 @@
 >
 <main class="flex-1 flex items-center justify-center p-4 md:p-8">
     <div
-            class="w-full max-w-5xl bg-zen-light-card dark:bg-zen-dark-card rounded-xl shadow-2xl border border-zen-light-btn dark:border-zen-dark-column overflow-hidden grid grid-cols-1 md:grid-cols-5 min-h-[600px] transition-colors duration-300"
+            class="w-full max-w-5xl bg-zen-light-card dark:bg-zen-dark-card rounded-xl shadow-2xl border border-zen-light-border dark:border-zen-dark-border overflow-hidden grid grid-cols-1 md:grid-cols-5 min-h-[600px] transition-colors duration-300"
     >
         <div class="relative hidden md:block md:col-span-3 m-1">
             <img
                     id="lightImg"
                     th:src="@{/static/img/image-login-light.png}"
                     alt="Illustration jardin zen"
-                    class="w-full h-full rounded-lg object-cover dark:hidden border border-zen-light-btn"
+                    class="w-full h-full rounded-lg object-cover dark:hidden border border-zen-light-border dark:border-zen-dark-border"
             />
 
             <img
                     id="darkImg"
                     th:src="@{/static/img/image-login-dark.png}"
                     alt="Illustration jardin zen"
-                    class="w-full h-full object-cover rounded-lg hidden dark:block border dark:border-zen-dark-column"
+                    class="w-full h-full object-cover rounded-lg hidden dark:block border dark:border-zen-dark-border"
             />
         </div>
 
@@ -100,26 +100,26 @@
                         <label for="login-username"
                                class="block text-xs font-bold text-zen-light-text dark:text-zen-dark-text tracking-wider mb-1">Nom d'utilisateur</label>
                         <input type="text" id="login-username" name="username" required placeholder="jeandupont"
-                               class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text placeholder-zen-light-text/50 dark:placeholder-zen-dark-text/50 text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                               class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-border dark:border-zen-dark-border rounded-lg text-zen-light-text dark:text-zen-dark-text placeholder-zen-light-text/50 dark:placeholder-zen-dark-text/50 text-sm focus:outline-none focus:border-zen-light-border dark:focus:border-zen-dark-border focus:ring-1 focus:ring-zen-light-btn dark:focus:ring-zen-dark-column transition"/>
                     </div>
                     <div>
                         <label for="login-password"
                                class="block text-xs font-bold text-zen-light-text dark:text-zen-dark-text tracking-wider mb-1">Mot de passe</label>
                         <input type="password" id="login-password" name="password" required placeholder="••••••••"
-                               class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text placeholder-zen-light-text/50 dark:placeholder-zen-dark-text/50 text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                               class="w-full px-4 py-2.5 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-border dark:border-zen-dark-border rounded-lg text-zen-light-text dark:text-zen-dark-text placeholder-zen-light-text/50 dark:placeholder-zen-dark-text/50 text-sm focus:outline-none focus:border-zen-light-border dark:focus:border-zen-dark-border focus:ring-1 focus:ring-zen-light-btn dark:focus:ring-zen-dark-column transition"/>
                     </div>
                     <div class="flex items-center justify-between text-xs font-medium text-zen-light-text dark:text-zen-dark-text">
                         <label class="flex items-center space-x-2 cursor-pointer select-none">
                             <input type="checkbox" name="remember-me"
-                                   class="w-3.5 h-3.5 accent-zen-light-btn dark:accent-zen-dark-btn rounded border-zen-light-btn dark:border-zen-dark-column"/>
+                                   class="w-3.5 h-3.5 accent-zen-light-btn dark:accent-zen-dark-column rounded border-zen-light-border dark:border-zen-dark-border"/>
                             <span>Se souvenir de moi</span>
                         </label>
-                        <a href="#"
-                           class="hover:text-zen-light-btn dark:hover:text-zen-dark-btn hover:underline transition">Mot de passe
+                        <a th:href="@{/forgot-password}"
+                           class="hover:text-zen-light-btn dark:hover:text-zen-dark-column hover:underline transition">Mot de passe
                             oublié ?</a>
                     </div>
                     <button type="submit"
-                            class="w-full mt-2 bg-zen-light-btn hover:opacity-90 dark:bg-zen-dark-btn dark:hover:opacity-90 text-white font-semibold py-3 px-4 rounded-xl shadow-md transition-all duration-200 text-sm active:scale-[0.99] transform">
+                            class="w-full mt-2 bg-zen-light-btn hover:opacity-90 dark:bg-zen-dark-column dark:hover:opacity-90 text-white font-semibold py-3 px-4 rounded-xl shadow-md transition-all duration-200 text-sm active:scale-[0.99] transform">
                         Se connecter
                     </button>
                 </form>
@@ -133,19 +133,19 @@
                             <label for="signup-username"
                                    class="block text-xs font-bold text-zen-light-text dark:text-zen-dark-text tracking-wider mb-1">Nom d'utilisateur</label>
                             <input type="text" id="signup-username" name="username" required placeholder="jeandupont"
-                                   class="w-full px-4 py-2 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text placeholder-zen-light-text/50 dark:placeholder-zen-dark-text/50 text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                                   class="w-full px-4 py-2 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-border dark:border-zen-dark-border rounded-lg text-zen-light-text dark:text-zen-dark-text placeholder-zen-light-text/50 dark:placeholder-zen-dark-text/50 text-sm focus:outline-none focus:border-zen-light-border dark:focus:border-zen-dark-border focus:ring-1 focus:ring-zen-light-btn dark:focus:ring-zen-dark-column transition"/>
                         </div>
                         <div>
                             <label for="signup-email"
                                    class="block text-xs font-bold text-zen-light-text dark:text-zen-dark-text tracking-wider mb-1">Adresse email</label>
                             <input type="email" id="signup-email" name="email" required placeholder="name@okina.com"
-                                   class="w-full px-4 py-2 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text placeholder-zen-light-text/50 dark:placeholder-zen-dark-text/50 text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                                   class="w-full px-4 py-2 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-border dark:border-zen-dark-border rounded-lg text-zen-light-text dark:text-zen-dark-text placeholder-zen-light-text/50 dark:placeholder-zen-dark-text/50 text-sm focus:outline-none focus:border-zen-light-border dark:focus:border-zen-dark-border focus:ring-1 focus:ring-zen-light-btn dark:focus:ring-zen-dark-column transition"/>
                         </div>
                         <div>
                             <label for="signup-password"
                                    class="block text-xs font-bold text-zen-light-text dark:text-zen-dark-text tracking-wider mb-1">Mot de passe</label>
                             <input type="password" id="signup-password" name="password" required placeholder="••••••••"
-                                   class="w-full px-4 py-2 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text placeholder-zen-light-text/50 dark:placeholder-zen-dark-text/50 text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                                   class="w-full px-4 py-2 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-border dark:border-zen-dark-border rounded-lg text-zen-light-text dark:text-zen-dark-text placeholder-zen-light-text/50 dark:placeholder-zen-dark-text/50 text-sm focus:outline-none focus:border-zen-light-border dark:focus:border-zen-dark-border focus:ring-1 focus:ring-zen-light-btn dark:focus:ring-zen-dark-column transition"/>
                         </div>
                         <div>
                             <label for="signup-passwordConfirmation"
@@ -153,11 +153,11 @@
                                 mot de passe</label>
                             <input type="password" id="signup-passwordConfirmation" name="passwordConfirmation" required
                                    placeholder="••••••••"
-                                   class="w-full px-4 py-2 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-btn dark:border-zen-dark-column rounded-lg text-zen-light-text dark:text-zen-dark-text placeholder-zen-light-text/50 dark:placeholder-zen-dark-text/50 text-sm focus:outline-none focus:border-zen-light-btn dark:focus:border-zen-dark-btn focus:ring-1 focus:ring-zen-light-btn transition"/>
+                                   class="w-full px-4 py-2 bg-zen-light-bg dark:bg-zen-dark-bg border border-zen-light-border dark:border-zen-dark-border rounded-lg text-zen-light-text dark:text-zen-dark-text placeholder-zen-light-text/50 dark:placeholder-zen-dark-text/50 text-sm focus:outline-none focus:border-zen-light-border dark:focus:border-zen-dark-border focus:ring-1 focus:ring-zen-light-btn dark:focus:ring-zen-dark-column transition"/>
                         </div>
                     </div>
                     <button type="submit"
-                            class="w-full mt-4 bg-zen-light-btn hover:opacity-90 dark:bg-zen-dark-btn dark:hover:opacity-90 text-white font-semibold py-3 px-4 rounded-xl shadow-md transition-all duration-200 text-sm active:scale-[0.99] transform">
+                            class="w-full mt-4 bg-zen-light-btn hover:opacity-90 dark:bg-zen-dark-column dark:hover:opacity-90 text-white font-semibold py-3 px-4 rounded-xl shadow-md transition-all duration-200 text-sm active:scale-[0.99] transform">
                         S'inscrire
                     </button>
                 </form>

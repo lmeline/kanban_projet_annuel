@@ -18,17 +18,22 @@ function formatRelative(raw) {
     return date.toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'});
 }
 
-const MEMBER_AVATAR_COLORS = [
-    'bg-red-400', 'bg-orange-400', 'bg-amber-500', 'bg-lime-500',
-    'bg-emerald-500', 'bg-sky-500', 'bg-violet-500', 'bg-pink-500'
-];
 const MAX_VISIBLE_MEMBERS = 4;
 
-function createMemberAvatar(label, colorClass, title) {
+function diceBearAvatarUrl(seed) {
+    return `https://api.dicebear.com/10.x/lorelei-neutral/svg?seed=${encodeURIComponent(seed)}`;
+}
+
+function createMemberAvatar(seed, title) {
     const avatar = document.createElement('div');
-    avatar.className = `w-6 h-6 rounded-full ring-2 ring-zen-light-card dark:ring-zen-dark-card flex items-center justify-center text-[9px] font-bold text-white ${colorClass}`;
+    avatar.className = 'w-6 h-6 rounded-full ring-2 ring-zen-light-card dark:ring-zen-dark-card overflow-hidden flex items-center justify-center';
     avatar.title = title;
-    avatar.textContent = label;
+    const img = document.createElement('img');
+    img.src = diceBearAvatarUrl(seed);
+    img.alt = '';
+    img.className = 'w-full h-full object-cover';
+    img.setAttribute('aria-hidden', 'true');
+    avatar.appendChild(img);
     return avatar;
 }
 
@@ -38,15 +43,13 @@ function buildMemberAvatars(members) {
     if (!members || members.length === 0) return container;
 
     members.slice(0, MAX_VISIBLE_MEMBERS).forEach((member) => {
-        const initial = (member.username || '?').trim().charAt(0).toUpperCase() || '?';
-        const colorClass = MEMBER_AVATAR_COLORS[member.colorBucket % MEMBER_AVATAR_COLORS.length];
-        container.appendChild(createMemberAvatar(initial, colorClass, member.username));
+        container.appendChild(createMemberAvatar(member.id, member.username));
     });
 
     const remaining = members.length - MAX_VISIBLE_MEMBERS;
     if (remaining > 0) {
         const extra = document.createElement('div');
-        extra.className = 'w-6 h-6 rounded-full ring-2 ring-zen-light-card dark:ring-zen-dark-card flex items-center justify-center text-[9px] font-bold text-zen-light-text dark:text-white bg-[#e6e1d6] dark:bg-[#544c44]';
+        extra.className = 'w-6 h-6 rounded-full ring-2 ring-zen-light-card dark:ring-zen-dark-card flex items-center justify-center text-[9px] font-bold text-zen-light-text dark:text-zen-dark-text bg-zen-light-bg dark:bg-zen-dark-bg';
         extra.textContent = `+${remaining}`;
         container.appendChild(extra);
     }
@@ -56,14 +59,14 @@ function buildMemberAvatars(members) {
 
 function createBoardCard(board, linkPrefix) {
     const card = document.createElement('a');
-    card.className = 'bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-[#e6e1d6] dark:border-[#544c44] hover:shadow-md dark:hover:border-zen-dark-btn transition-all cursor-pointer flex flex-col justify-between min-h-[140px]';
+    card.className = 'bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-zen-light-border dark:border-zen-dark-border hover:shadow-md dark:hover:border-zen-dark-border transition-all cursor-pointer flex flex-col justify-between min-h-[140px]';
     card.href = linkPrefix + board.id;
     if (board.color) card.style.borderColor = board.color;
 
     card.innerHTML = `
-        <p class="card-title text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-white truncate"></p>
+        <p class="card-title text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-zen-dark-text truncate"></p>
         <div class="card-bottom-row flex items-center justify-between mt-3">
-            <div class="flex items-center gap-3 text-[#8c7e6d] dark:text-[#a39485] text-[10px]">
+            <div class="flex items-center gap-3 text-zen-light-text dark:text-zen-dark-text text-[10px]">
                 <span class="flex items-center space-x-1"><i class="fa-solid fa-list-check"></i> <span class="card-tasks-count"></span></span>
                 <span class="flex items-center space-x-1"><i class="fa-regular fa-clock"></i> <span class="card-sub"></span></span>
             </div>
@@ -85,12 +88,12 @@ const PRIORITY_BADGE_CLASSES = {
 
 function createTaskCard(task, boardLinkPrefix) {
     const card = document.createElement('a');
-    card.className = 'bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-[#e6e1d6] dark:border-[#544c44] hover:shadow-md transition cursor-pointer flex flex-col justify-between min-h-[140px]';
+    card.className = 'bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-zen-light-border dark:border-zen-dark-border hover:shadow-md transition cursor-pointer flex flex-col justify-between min-h-[140px]';
     card.href = `${boardLinkPrefix}${task.boardId}?openTask=${encodeURIComponent(task.id)}`;
 
     card.innerHTML = `
-        <h3 class="task-title text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-white"></h3>
-        <div class="flex items-center justify-between text-[#8c7e6d] dark:text-[#a39485] text-[10px] mt-4">
+        <h3 class="task-title text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-zen-dark-text"></h3>
+        <div class="flex items-center justify-between text-zen-light-text dark:text-zen-dark-text text-[10px] mt-4">
             <span class="task-priority text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full whitespace-nowrap"></span>
             <div class="flex items-center gap-3">
                 <span class="flex items-center space-x-1"><i class="fa-regular fa-comment"></i> <span class="task-comments"></span></span>
@@ -105,7 +108,7 @@ function createTaskCard(task, boardLinkPrefix) {
     const priorityEl = card.querySelector('.task-priority');
     if (task.priority) {
         priorityEl.textContent = task.priority;
-        priorityEl.className += ` ${PRIORITY_BADGE_CLASSES[task.priority] || 'bg-[#e6e1d6] dark:bg-[#544c44] text-[#8c7e6d] dark:text-[#a39485]'}`;
+        priorityEl.className += ` ${PRIORITY_BADGE_CLASSES[task.priority] || 'bg-zen-light-bg dark:bg-zen-dark-bg text-zen-light-text dark:text-zen-dark-text'}`;
     }
 
     return card;
@@ -128,6 +131,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const newBoardCard = gridEl.querySelector('.card-new');
 
     let currentPage = 1;
+    let hasNext = false;
+    const extraCards = [];
 
     async function fetchBoards(page) {
         const response = await fetch(`${API_USER_BOARDS}?page=${page}`, {
@@ -138,22 +143,43 @@ document.addEventListener('DOMContentLoaded', () => {
         return response.json();
     }
 
-    function renderBoards(boards) {
+    function renderBoards(boards, track) {
         boards.forEach((board) => {
-            gridEl.insertBefore(createBoardCard(board, BOARD_LINK_PREFIX), newBoardCard);
+            const card = createBoardCard(board, BOARD_LINK_PREFIX);
+            gridEl.insertBefore(card, newBoardCard);
+            if (track) extraCards.push(card);
         });
     }
 
-    async function loadPage(page) {
+    function updateMoreButton() {
+        if (currentPage > 1) {
+            moreBtn.textContent = 'Voir moins';
+            moreEl.style.display = 'block';
+        } else if (hasNext) {
+            moreBtn.textContent = 'Voir plus';
+            moreEl.style.display = 'block';
+        } else {
+            moreEl.style.display = 'none';
+        }
+    }
+
+    async function loadMore() {
         moreBtn.disabled = true;
         try {
-            const result = await fetchBoards(page);
-            renderBoards(result.items);
-            moreEl.style.display = result.hasNext ? 'block' : 'none';
-            currentPage = page;
+            const result = await fetchBoards(currentPage + 1);
+            renderBoards(result.items, true);
+            hasNext = result.hasNext;
+            currentPage += 1;
+            updateMoreButton();
         } finally {
             moreBtn.disabled = false;
         }
+    }
+
+    function collapse() {
+        extraCards.splice(0).forEach((card) => card.remove());
+        currentPage = 1;
+        updateMoreButton();
     }
 
     async function init() {
@@ -167,8 +193,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             gridEl.style.display = 'grid';
-            renderBoards(result.items);
-            if (result.hasNext) moreEl.style.display = 'block';
+            renderBoards(result.items, false);
+            hasNext = result.hasNext;
+            updateMoreButton();
         } catch (error) {
             loadingEl.innerHTML = '<p>Erreur de chargement.</p>';
             console.error(error);
@@ -176,7 +203,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     moreBtn.addEventListener('click', () => {
-        loadPage(currentPage + 1).catch((error) => console.error(error));
+        if (currentPage > 1) {
+            collapse();
+        } else {
+            loadMore().catch((error) => console.error(error));
+        }
     });
 
     init();
@@ -199,6 +230,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const BOARD_LINK_PREFIX = `${cp}/boards/`;
 
     let currentPage = 1;
+    let hasNext = false;
+    const extraCards = [];
 
     async function fetchTasks(page) {
         const response = await fetch(`${API_USER_TASKS}?page=${page}`, {
@@ -209,22 +242,43 @@ document.addEventListener('DOMContentLoaded', () => {
         return response.json();
     }
 
-    function renderTasks(tasks) {
+    function renderTasks(tasks, track) {
         tasks.forEach((task) => {
-            gridEl.appendChild(createTaskCard(task, BOARD_LINK_PREFIX));
+            const card = createTaskCard(task, BOARD_LINK_PREFIX);
+            gridEl.appendChild(card);
+            if (track) extraCards.push(card);
         });
     }
 
-    async function loadPage(page) {
+    function updateMoreButton() {
+        if (currentPage > 1) {
+            moreBtn.textContent = 'Voir moins';
+            moreEl.style.display = 'block';
+        } else if (hasNext) {
+            moreBtn.textContent = 'Voir plus';
+            moreEl.style.display = 'block';
+        } else {
+            moreEl.style.display = 'none';
+        }
+    }
+
+    async function loadMore() {
         moreBtn.disabled = true;
         try {
-            const result = await fetchTasks(page);
-            renderTasks(result.items);
-            moreEl.style.display = result.hasNext ? 'block' : 'none';
-            currentPage = page;
+            const result = await fetchTasks(currentPage + 1);
+            renderTasks(result.items, true);
+            hasNext = result.hasNext;
+            currentPage += 1;
+            updateMoreButton();
         } finally {
             moreBtn.disabled = false;
         }
+    }
+
+    function collapse() {
+        extraCards.splice(0).forEach((card) => card.remove());
+        currentPage = 1;
+        updateMoreButton();
     }
 
     async function init() {
@@ -238,8 +292,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             gridEl.style.display = 'grid';
-            renderTasks(result.items);
-            if (result.hasNext) moreEl.style.display = 'block';
+            renderTasks(result.items, false);
+            hasNext = result.hasNext;
+            updateMoreButton();
         } catch (error) {
             loadingEl.innerHTML = '<p>Erreur de chargement.</p>';
             console.error(error);
@@ -247,7 +302,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     moreBtn.addEventListener('click', () => {
-        loadPage(currentPage + 1).catch((error) => console.error(error));
+        if (currentPage > 1) {
+            collapse();
+        } else {
+            loadMore().catch((error) => console.error(error));
+        }
     });
 
     init();

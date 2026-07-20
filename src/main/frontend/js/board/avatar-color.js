@@ -7,3 +7,8 @@ export function hashBucket(id) {
     for (let i = 0; i < id.length; i++) h = ((h << 5) - h + id.charCodeAt(i)) | 0;
     return ((h % 8) + 8) % 8;
 }
+
+
+export function diceBearAvatarUrl(seed) {
+    return `https://api.dicebear.com/10.x/lorelei-neutral/svg?seed=${encodeURIComponent(seed)}`;
+}

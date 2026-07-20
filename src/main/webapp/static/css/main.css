@@ -147,7 +147,6 @@ code.hljs {
   --zen-btn: #A87F5B;
   --zen-btn-hover: #8c7e6d;
   --zen-border: #e6e1d6;
-  --zen-muted: #8c7e6d;
   --zen-danger: #EF4444;
   --zen-danger-bg: rgba(239, 68, 68, 0.08);
 }
@@ -157,10 +156,9 @@ code.hljs {
     --zen-bg: #34302C;
     --zen-card: #48423D;
     --zen-text: #F6F3ED;
-    --zen-btn: #A87F5B;
-    --zen-btn-hover: #7d7267;
+    --zen-btn: #96908C;
+    --zen-btn-hover: #96908C;
     --zen-border: #544c44;
-    --zen-muted: #a39485;
     --zen-danger: #F87171;
     --zen-danger-bg: rgba(248, 113, 113, 0.12);
   }
@@ -914,7 +912,7 @@ video {
   gap: 6px;
   border: 1px solid var(--zen-border);
   background: color-mix(in srgb, var(--zen-card) 60%, transparent);
-  color: var(--zen-muted);
+  color: var(--zen-text);
   cursor: pointer;
   transition: all .15s ease;
 }
@@ -1003,7 +1001,7 @@ video {
 
 .rearrange-cancel-btn {
   background: transparent;
-  color: var(--zen-muted);
+  color: var(--zen-text);
   border: 1px solid var(--zen-border);
 }
 
@@ -1145,7 +1143,7 @@ body.rearranging .\!column[data-column-id] {
     .new-task-inline-cancel,
     .btn-ghost {
   background: transparent;
-  color: var(--zen-muted);
+  color: var(--zen-text);
   border: 1px solid var(--zen-border);
   border-radius: 999px;
   padding: 7px 16px;
@@ -1224,7 +1222,7 @@ body.rearranging .\!column[data-column-id] {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .08em;
-  color: var(--zen-muted);
+  color: var(--zen-text);
 }
 
 .member-filters,
@@ -1250,7 +1248,7 @@ body.rearranging .\!column[data-column-id] {
   border-radius: 999px;
   border: 1px solid var(--zen-border);
   background: color-mix(in srgb, var(--zen-card) 60%, transparent);
-  color: var(--zen-muted);
+  color: var(--zen-text);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -1274,7 +1272,7 @@ body.rearranging .\!column[data-column-id] {
   padding: 0 4px;
   border-radius: 999px;
   background: var(--zen-bg);
-  color: var(--zen-muted);
+  color: var(--zen-text);
   font-size: 10px;
   font-weight: 700;
 }
@@ -1334,7 +1332,7 @@ body.rearranging .\!column[data-column-id] {
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: var(--chip-color, var(--zen-muted));
+  background: var(--chip-color, var(--zen-text));
   flex: none;
 }
 
@@ -1365,7 +1363,7 @@ body.rearranging .\!column[data-column-id] {
   border-radius: 999px;
   border: 1px solid var(--zen-border);
   background: color-mix(in srgb, var(--zen-card) 60%, transparent);
-  color: var(--zen-muted);
+  color: var(--zen-text);
   cursor: pointer;
   transition: all .15s ease;
 }
@@ -1460,6 +1458,16 @@ body.rearranging .\!column[data-column-id] {
   transition: opacity .15s ease, transform .15s ease;
 }
 
+.member-avatar img,
+    .task-comment-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  -o-object-fit: cover;
+     object-fit: cover;
+  display: block;
+}
+
 .member-avatar:hover {
   opacity: .85;
 }
@@ -1501,6 +1509,15 @@ body.rearranging .\!column[data-column-id] {
   background: #06A77D;
 }
 
+/* Board header member avatars now show a DiceBear illustration — drop the
+       color-bucket background so it doesn't peek through around the image.
+       (task-assignee reuses .member-avatar/.cN for its plain-initial badge,
+       so this only targets avatars that actually contain an <img>.) */
+
+.member-avatar:has(img) {
+  background: none;
+}
+
 .member-action-btn {
   position: absolute;
   bottom: -4px;
@@ -1540,7 +1557,7 @@ body.rearranging .\!column[data-column-id] {
 .member-search-hint,
     .member-search-empty {
   font-size: 12px;
-  color: var(--zen-muted);
+  color: var(--zen-text);
   padding: 8px 4px;
 }
 
@@ -1564,10 +1581,20 @@ body.rearranging .\!column[data-column-id] {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   color: #fff;
   font-size: 11px;
   font-weight: 700;
   flex: none;
+}
+
+.avatar-mini img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  -o-object-fit: cover;
+     object-fit: cover;
+  display: block;
 }
 
 .member-search-result .info {
@@ -1596,7 +1623,7 @@ body.rearranging .\!column[data-column-id] {
 
 .member-search-result .email {
   font-size: 10px;
-  color: var(--zen-muted);
+  color: var(--zen-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1605,7 +1632,7 @@ body.rearranging .\!column[data-column-id] {
 .member-action-header {
   font-size: 11px;
   font-weight: 700;
-  color: var(--zen-muted);
+  color: var(--zen-text);
   text-transform: uppercase;
   letter-spacing: .05em;
   margin-bottom: 10px;
@@ -1614,7 +1641,7 @@ body.rearranging .\!column[data-column-id] {
 .member-action-section-label {
   font-size: 10px;
   font-weight: 700;
-  color: var(--zen-muted);
+  color: var(--zen-text);
   text-transform: uppercase;
   letter-spacing: .05em;
   margin-bottom: 6px;
@@ -1764,7 +1791,7 @@ body.rearranging .\!column[data-column-id] {
   border-radius: 999px;
   border: 1px solid var(--zen-border);
   background: var(--zen-card);
-  color: var(--zen-muted);
+  color: var(--zen-text);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -1933,7 +1960,7 @@ body.rearranging .\!column[data-column-id] {
 .column-count {
   font-size: 11px;
   font-weight: 700;
-  color: var(--zen-muted);
+  color: var(--zen-text);
   background: var(--zen-bg);
   border-radius: 999px;
   padding: 1px 8px;
@@ -2006,7 +2033,7 @@ body.rearranging .\!column[data-column-id] {
     .delete-column-btn {
   background: transparent;
   border: 1px solid var(--zen-border);
-  color: var(--zen-muted);
+  color: var(--zen-text);
 }
 
 .column-body {
@@ -2018,7 +2045,7 @@ body.rearranging .\!column[data-column-id] {
 
 .empty-state {
   font-size: 12px;
-  color: var(--zen-muted);
+  color: var(--zen-text);
   text-align: center;
   padding: 18px 0;
   border: 1px dashed var(--zen-border);
@@ -2034,7 +2061,7 @@ body.rearranging .\!column[data-column-id] {
   border-radius: 10px;
   border: 1px dashed var(--zen-border);
   background: transparent;
-  color: var(--zen-muted);
+  color: var(--zen-text);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -2098,7 +2125,7 @@ body.rearranging .\!column[data-column-id] {
   align-items: center;
   gap: 10px;
   font-size: 11px;
-  color: var(--zen-muted);
+  color: var(--zen-text);
 }
 
 .task-priority {
@@ -2238,7 +2265,7 @@ body.rearranging .\!column[data-column-id] {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .08em;
-  color: var(--zen-muted);
+  color: var(--zen-text);
 }
 
 .task-panel-close {
@@ -2250,7 +2277,7 @@ body.rearranging .\!column[data-column-id] {
   border-radius: 999px;
   border: 1px solid var(--zen-border);
   background: transparent;
-  color: var(--zen-muted);
+  color: var(--zen-text);
   cursor: pointer;
   font-size: 12px;
 }
@@ -2304,7 +2331,7 @@ body.rearranging .\!column[data-column-id] {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .08em;
-  color: var(--zen-muted);
+  color: var(--zen-text);
   margin: 0 0 8px;
 }
 
@@ -2357,7 +2384,7 @@ body.rearranging .\!column[data-column-id] {
   border-radius: 6px;
   border: none;
   background: transparent;
-  color: var(--zen-muted);
+  color: var(--zen-text);
   font-size: 11px;
   cursor: pointer;
 }
@@ -2453,7 +2480,7 @@ body.rearranging .\!column[data-column-id] {
 .editor-wrapper blockquote {
   border-left: 3px solid var(--zen-btn);
   padding-left: 10px;
-  color: var(--zen-muted);
+  color: var(--zen-text);
 }
 
 .editor-actions {
@@ -2465,7 +2492,7 @@ body.rearranging .\!column[data-column-id] {
   border-top: 1px solid var(--zen-border);
   background: var(--zen-card);
   font-size: 11px;
-  color: var(--zen-muted);
+  color: var(--zen-text);
 }
 
 .editor-actions.visible {
@@ -2488,7 +2515,7 @@ body.rearranging .\!column[data-column-id] {
   border-radius: 999px;
   border: 1px solid var(--zen-border);
   background: var(--zen-card);
-  color: var(--zen-muted);
+  color: var(--zen-text);
   cursor: pointer;
 }
 
@@ -2537,7 +2564,7 @@ body.rearranging .\!column[data-column-id] {
     .task-comments-empty,
     .task-comments-loading {
   font-size: 12px;
-  color: var(--zen-muted);
+  color: var(--zen-text);
   padding: 10px 0;
 }
 
@@ -2593,7 +2620,7 @@ body.rearranging .\!column[data-column-id] {
 
 .task-attachments-status {
   font-size: 11px;
-  color: var(--zen-muted);
+  color: var(--zen-text);
   margin-top: 8px;
 }
 
@@ -2632,11 +2659,11 @@ body.rearranging .\!column[data-column-id] {
 }
 
 .task-history-arrow {
-  color: var(--zen-muted);
+  color: var(--zen-text);
 }
 
 .task-history-meta {
-  color: var(--zen-muted);
+  color: var(--zen-text);
   margin-left: auto;
 }
 
@@ -2662,6 +2689,7 @@ body.rearranging .\!column[data-column-id] {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   color: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -2681,7 +2709,7 @@ body.rearranging .\!column[data-column-id] {
   gap: 8px;
   align-items: baseline;
   font-size: 11px;
-  color: var(--zen-muted);
+  color: var(--zen-text);
   margin-bottom: 4px;
 }
 
@@ -2749,7 +2777,7 @@ body.rearranging .\!column[data-column-id] {
   display: flex;
   justify-content: space-between;
   font-size: 11px;
-  color: var(--zen-muted);
+  color: var(--zen-text);
 }
 
 .task-panel-info .label {
@@ -2762,6 +2790,10 @@ body.rearranging .\!column[data-column-id] {
 
 .visible {
   visibility: visible
+}
+
+.collapse {
+  visibility: collapse
 }
 
 .fixed {
@@ -2859,6 +2891,10 @@ body.rearranging .\!column[data-column-id] {
 
 .mt-6 {
   margin-top: 1.5rem
+}
+
+.mt-8 {
+  margin-top: 2rem
 }
 
 .block {
@@ -3155,14 +3191,14 @@ body.rearranging .\!column[data-column-id] {
   border-bottom-width: 1px
 }
 
-.border-\[\#e6e1d6\] {
-  --tw-border-opacity: 1;
-  border-color: rgb(230 225 214 / var(--tw-border-opacity, 1))
-}
-
 .border-emerald-200 {
   --tw-border-opacity: 1;
   border-color: rgb(167 243 208 / var(--tw-border-opacity, 1))
+}
+
+.border-green-200 {
+  --tw-border-opacity: 1;
+  border-color: rgb(187 247 208 / var(--tw-border-opacity, 1))
 }
 
 .border-red-100 {
@@ -3185,19 +3221,9 @@ body.rearranging .\!column[data-column-id] {
   border-color: rgb(248 113 113 / var(--tw-border-opacity, 1))
 }
 
-.border-zen-light-btn {
+.border-zen-light-border {
   --tw-border-opacity: 1;
   border-color: rgb(168 127 91 / var(--tw-border-opacity, 1))
-}
-
-.bg-\[\#e6e1d6\] {
-  --tw-bg-opacity: 1;
-  background-color: rgb(230 225 214 / var(--tw-bg-opacity, 1))
-}
-
-.bg-amber-500 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(245 158 11 / var(--tw-bg-opacity, 1))
 }
 
 .bg-amber-500\/15 {
@@ -3213,38 +3239,18 @@ body.rearranging .\!column[data-column-id] {
   background-color: rgb(236 253 245 / var(--tw-bg-opacity, 1))
 }
 
-.bg-emerald-500 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(16 185 129 / var(--tw-bg-opacity, 1))
-}
-
 .bg-emerald-500\/15 {
   background-color: rgb(16 185 129 / 0.15)
 }
 
-.bg-lime-500 {
+.bg-green-100 {
   --tw-bg-opacity: 1;
-  background-color: rgb(132 204 22 / var(--tw-bg-opacity, 1))
-}
-
-.bg-orange-400 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(251 146 60 / var(--tw-bg-opacity, 1))
-}
-
-.bg-pink-500 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(236 72 153 / var(--tw-bg-opacity, 1))
+  background-color: rgb(220 252 231 / var(--tw-bg-opacity, 1))
 }
 
 .bg-red-100 {
   --tw-bg-opacity: 1;
   background-color: rgb(254 226 226 / var(--tw-bg-opacity, 1))
-}
-
-.bg-red-400 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(248 113 113 / var(--tw-bg-opacity, 1))
 }
 
 .bg-red-50 {
@@ -3256,18 +3262,8 @@ body.rearranging .\!column[data-column-id] {
   background-color: rgb(239 68 68 / 0.15)
 }
 
-.bg-sky-500 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(14 165 233 / var(--tw-bg-opacity, 1))
-}
-
 .bg-transparent {
   background-color: transparent
-}
-
-.bg-violet-500 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(139 92 246 / var(--tw-bg-opacity, 1))
 }
 
 .bg-white {
@@ -3497,11 +3493,6 @@ body.rearranging .\!column[data-column-id] {
   letter-spacing: 0.1em
 }
 
-.text-\[\#8c7e6d\] {
-  --tw-text-opacity: 1;
-  color: rgb(140 126 109 / var(--tw-text-opacity, 1))
-}
-
 .text-amber-600 {
   --tw-text-opacity: 1;
   color: rgb(217 119 6 / var(--tw-text-opacity, 1))
@@ -3515,6 +3506,11 @@ body.rearranging .\!column[data-column-id] {
 .text-emerald-700 {
   --tw-text-opacity: 1;
   color: rgb(4 120 87 / var(--tw-text-opacity, 1))
+}
+
+.text-green-800 {
+  --tw-text-opacity: 1;
+  color: rgb(22 101 52 / var(--tw-text-opacity, 1))
 }
 
 .text-red-500 {
@@ -3560,6 +3556,10 @@ body.rearranging .\!column[data-column-id] {
 .text-zen-light-text {
   --tw-text-opacity: 1;
   color: rgb(71 65 61 / var(--tw-text-opacity, 1))
+}
+
+.text-zen-light-text\/70 {
+  color: rgb(71 65 61 / 0.7)
 }
 
 .placeholder-zen-light-text\/50::-moz-placeholder {
@@ -3670,7 +3670,7 @@ body.rearranging .\!column[data-column-id] {
   }
 }
 
-.hover\:border-zen-light-btn:hover {
+.hover\:border-zen-light-border:hover {
   --tw-border-opacity: 1;
   border-color: rgb(168 127 91 / var(--tw-border-opacity, 1))
 }
@@ -3699,11 +3699,6 @@ body.rearranging .\!column[data-column-id] {
   color: rgb(168 127 91 / var(--tw-text-opacity, 1))
 }
 
-.hover\:text-zen-light-text:hover {
-  --tw-text-opacity: 1;
-  color: rgb(71 65 61 / var(--tw-text-opacity, 1))
-}
-
 .hover\:underline:hover {
   text-decoration-line: underline
 }
@@ -3718,7 +3713,7 @@ body.rearranging .\!column[data-column-id] {
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
 }
 
-.focus\:border-zen-light-btn:focus {
+.focus\:border-zen-light-border:focus {
   --tw-border-opacity: 1;
   border-color: rgb(168 127 91 / var(--tw-border-opacity, 1))
 }
@@ -3815,13 +3810,13 @@ body.rearranging .\!column[data-column-id] {
     display: none
   }
 
-  .dark\:border-\[\#544c44\] {
-    --tw-border-opacity: 1;
-    border-color: rgb(84 76 68 / var(--tw-border-opacity, 1))
-  }
-
   .dark\:border-emerald-900\/50 {
     border-color: rgb(6 78 59 / 0.5)
+  }
+
+  .dark\:border-green-800 {
+    --tw-border-opacity: 1;
+    border-color: rgb(22 101 52 / var(--tw-border-opacity, 1))
   }
 
   .dark\:border-red-800 {
@@ -3841,14 +3836,9 @@ body.rearranging .\!column[data-column-id] {
     border-color: rgb(127 29 29 / 0.5)
   }
 
-  .dark\:border-zen-dark-column {
+  .dark\:border-zen-dark-border {
     --tw-border-opacity: 1;
     border-color: rgb(150 144 140 / var(--tw-border-opacity, 1))
-  }
-
-  .dark\:bg-\[\#544c44\] {
-    --tw-bg-opacity: 1;
-    background-color: rgb(84 76 68 / var(--tw-bg-opacity, 1))
   }
 
   .dark\:bg-black\/20 {
@@ -3857,6 +3847,10 @@ body.rearranging .\!column[data-column-id] {
 
   .dark\:bg-emerald-950\/30 {
     background-color: rgb(2 44 34 / 0.3)
+  }
+
+  .dark\:bg-green-900\/30 {
+    background-color: rgb(20 83 45 / 0.3)
   }
 
   .dark\:bg-red-900\/30 {
@@ -3878,7 +3872,7 @@ body.rearranging .\!column[data-column-id] {
 
   .dark\:bg-zen-dark-btn {
     --tw-bg-opacity: 1;
-    background-color: rgb(168 127 91 / var(--tw-bg-opacity, 1))
+    background-color: rgb(150 144 140 / var(--tw-bg-opacity, 1))
   }
 
   .dark\:bg-zen-dark-card {
@@ -3886,9 +3880,9 @@ body.rearranging .\!column[data-column-id] {
     background-color: rgb(72 66 61 / var(--tw-bg-opacity, 1))
   }
 
-  .dark\:text-\[\#a39485\] {
-    --tw-text-opacity: 1;
-    color: rgb(163 148 133 / var(--tw-text-opacity, 1))
+  .dark\:bg-zen-dark-column {
+    --tw-bg-opacity: 1;
+    background-color: rgb(150 144 140 / var(--tw-bg-opacity, 1))
   }
 
   .dark\:text-amber-400 {
@@ -3901,24 +3895,28 @@ body.rearranging .\!column[data-column-id] {
     color: rgb(52 211 153 / var(--tw-text-opacity, 1))
   }
 
+  .dark\:text-green-400 {
+    --tw-text-opacity: 1;
+    color: rgb(74 222 128 / var(--tw-text-opacity, 1))
+  }
+
   .dark\:text-red-400 {
     --tw-text-opacity: 1;
     color: rgb(248 113 113 / var(--tw-text-opacity, 1))
   }
 
-  .dark\:text-white {
-    --tw-text-opacity: 1;
-    color: rgb(255 255 255 / var(--tw-text-opacity, 1))
-  }
-
   .dark\:text-zen-dark-btn {
     --tw-text-opacity: 1;
-    color: rgb(168 127 91 / var(--tw-text-opacity, 1))
+    color: rgb(150 144 140 / var(--tw-text-opacity, 1))
   }
 
   .dark\:text-zen-dark-text {
     --tw-text-opacity: 1;
     color: rgb(246 243 237 / var(--tw-text-opacity, 1))
+  }
+
+  .dark\:text-zen-dark-text\/70 {
+    color: rgb(246 243 237 / 0.7)
   }
 
   .dark\:text-zen-light-text {
@@ -3934,8 +3932,8 @@ body.rearranging .\!column[data-column-id] {
     color: rgb(246 243 237 / 0.5)
   }
 
-  .dark\:accent-zen-dark-btn {
-    accent-color: #A87F5B
+  .dark\:accent-zen-dark-column {
+    accent-color: #96908C
   }
 
   .dark\:ring-zen-dark-card {
@@ -3943,19 +3941,9 @@ body.rearranging .\!column[data-column-id] {
     --tw-ring-color: rgb(72 66 61 / var(--tw-ring-opacity, 1))
   }
 
-  .dark\:hover\:border-zen-dark-btn:hover {
+  .dark\:hover\:border-zen-dark-border:hover {
     --tw-border-opacity: 1;
-    border-color: rgb(168 127 91 / var(--tw-border-opacity, 1))
-  }
-
-  .dark\:hover\:bg-\[\#544c44\]:hover {
-    --tw-bg-opacity: 1;
-    background-color: rgb(84 76 68 / var(--tw-bg-opacity, 1))
-  }
-
-  .dark\:hover\:bg-\[\#7d7267\]:hover {
-    --tw-bg-opacity: 1;
-    background-color: rgb(125 114 103 / var(--tw-bg-opacity, 1))
+    border-color: rgb(150 144 140 / var(--tw-border-opacity, 1))
   }
 
   .dark\:hover\:bg-black\/40:hover {
@@ -3971,22 +3959,27 @@ body.rearranging .\!column[data-column-id] {
     background-color: rgb(52 48 44 / var(--tw-bg-opacity, 1))
   }
 
-  .dark\:hover\:text-white:hover {
-    --tw-text-opacity: 1;
-    color: rgb(255 255 255 / var(--tw-text-opacity, 1))
+  .dark\:hover\:bg-zen-dark-column:hover {
+    --tw-bg-opacity: 1;
+    background-color: rgb(150 144 140 / var(--tw-bg-opacity, 1))
   }
 
-  .dark\:hover\:text-zen-dark-btn:hover {
+  .dark\:hover\:text-zen-dark-column:hover {
     --tw-text-opacity: 1;
-    color: rgb(168 127 91 / var(--tw-text-opacity, 1))
+    color: rgb(150 144 140 / var(--tw-text-opacity, 1))
   }
 
   .dark\:hover\:opacity-90:hover {
     opacity: 0.9
   }
 
-  .dark\:focus\:border-zen-dark-btn:focus {
+  .dark\:focus\:border-zen-dark-border:focus {
     --tw-border-opacity: 1;
-    border-color: rgb(168 127 91 / var(--tw-border-opacity, 1))
+    border-color: rgb(150 144 140 / var(--tw-border-opacity, 1))
+  }
+
+  .dark\:focus\:ring-zen-dark-column:focus {
+    --tw-ring-opacity: 1;
+    --tw-ring-color: rgb(150 144 140 / var(--tw-ring-opacity, 1))
   }
 }

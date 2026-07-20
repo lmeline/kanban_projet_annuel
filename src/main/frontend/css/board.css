@@ -11,7 +11,6 @@
     --zen-btn: #A87F5B;
     --zen-btn-hover: #8c7e6d;
     --zen-border: #e6e1d6;
-    --zen-muted: #8c7e6d;
     --zen-danger: #EF4444;
     --zen-danger-bg: rgba(239, 68, 68, 0.08);
 }
@@ -21,10 +20,9 @@
         --zen-bg: #34302C;
         --zen-card: #48423D;
         --zen-text: #F6F3ED;
-        --zen-btn: #A87F5B;
-        --zen-btn-hover: #7d7267;
+        --zen-btn: #96908C;
+        --zen-btn-hover: #96908C;
         --zen-border: #544c44;
-        --zen-muted: #a39485;
         --zen-danger: #F87171;
         --zen-danger-bg: rgba(248, 113, 113, 0.12);
     }
@@ -85,7 +83,7 @@
         gap: 6px;
         border: 1px solid var(--zen-border);
         background: color-mix(in srgb, var(--zen-card) 60%, transparent);
-        color: var(--zen-muted);
+        color: var(--zen-text);
         cursor: pointer;
         transition: all .15s ease;
     }
@@ -174,7 +172,7 @@
 
     .rearrange-cancel-btn {
         background: transparent;
-        color: var(--zen-muted);
+        color: var(--zen-text);
         border: 1px solid var(--zen-border);
     }
 
@@ -311,7 +309,7 @@
     .new-task-inline-cancel,
     .btn-ghost {
         background: transparent;
-        color: var(--zen-muted);
+        color: var(--zen-text);
         border: 1px solid var(--zen-border);
         border-radius: 999px;
         padding: 7px 16px;
@@ -388,7 +386,7 @@
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: .08em;
-        color: var(--zen-muted);
+        color: var(--zen-text);
     }
 
     .member-filters,
@@ -413,7 +411,7 @@
         border-radius: 999px;
         border: 1px solid var(--zen-border);
         background: color-mix(in srgb, var(--zen-card) 60%, transparent);
-        color: var(--zen-muted);
+        color: var(--zen-text);
         font-size: 11px;
         font-weight: 700;
         text-transform: uppercase;
@@ -437,7 +435,7 @@
         padding: 0 4px;
         border-radius: 999px;
         background: var(--zen-bg);
-        color: var(--zen-muted);
+        color: var(--zen-text);
         font-size: 10px;
         font-weight: 700;
     }
@@ -497,7 +495,7 @@
         width: 8px;
         height: 8px;
         border-radius: 999px;
-        background: var(--chip-color, var(--zen-muted));
+        background: var(--chip-color, var(--zen-text));
         flex: none;
     }
 
@@ -528,7 +526,7 @@
         border-radius: 999px;
         border: 1px solid var(--zen-border);
         background: color-mix(in srgb, var(--zen-card) 60%, transparent);
-        color: var(--zen-muted);
+        color: var(--zen-text);
         cursor: pointer;
         transition: all .15s ease;
     }
@@ -620,6 +618,15 @@
         transition: opacity .15s ease, transform .15s ease;
     }
 
+    .member-avatar img,
+    .task-comment-avatar img {
+        width: 100%;
+        height: 100%;
+        border-radius: inherit;
+        object-fit: cover;
+        display: block;
+    }
+
     .member-avatar:hover {
         opacity: .85;
     }
@@ -661,6 +668,14 @@
         background: #06A77D;
     }
 
+    /* Board header member avatars now show a DiceBear illustration — drop the
+       color-bucket background so it doesn't peek through around the image.
+       (task-assignee reuses .member-avatar/.cN for its plain-initial badge,
+       so this only targets avatars that actually contain an <img>.) */
+    .member-avatar:has(img) {
+        background: none;
+    }
+
     .member-action-btn {
         position: absolute;
         bottom: -4px;
@@ -700,7 +715,7 @@
     .member-search-hint,
     .member-search-empty {
         font-size: 12px;
-        color: var(--zen-muted);
+        color: var(--zen-text);
         padding: 8px 4px;
     }
 
@@ -724,10 +739,19 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        overflow: hidden;
         color: #fff;
         font-size: 11px;
         font-weight: 700;
         flex: none;
+    }
+
+    .avatar-mini img {
+        width: 100%;
+        height: 100%;
+        border-radius: inherit;
+        object-fit: cover;
+        display: block;
     }
 
     .member-search-result .info {
@@ -747,7 +771,7 @@
 
     .member-search-result .email {
         font-size: 10px;
-        color: var(--zen-muted);
+        color: var(--zen-text);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -756,7 +780,7 @@
     .member-action-header {
         font-size: 11px;
         font-weight: 700;
-        color: var(--zen-muted);
+        color: var(--zen-text);
         text-transform: uppercase;
         letter-spacing: .05em;
         margin-bottom: 10px;
@@ -765,7 +789,7 @@
     .member-action-section-label {
         font-size: 10px;
         font-weight: 700;
-        color: var(--zen-muted);
+        color: var(--zen-text);
         text-transform: uppercase;
         letter-spacing: .05em;
         margin-bottom: 6px;
@@ -913,7 +937,7 @@
         border-radius: 999px;
         border: 1px solid var(--zen-border);
         background: var(--zen-card);
-        color: var(--zen-muted);
+        color: var(--zen-text);
         font-size: 11px;
         font-weight: 700;
         text-transform: uppercase;
@@ -1066,7 +1090,7 @@
     .column-count {
         font-size: 11px;
         font-weight: 700;
-        color: var(--zen-muted);
+        color: var(--zen-text);
         background: var(--zen-bg);
         border-radius: 999px;
         padding: 1px 8px;
@@ -1130,7 +1154,7 @@
     .delete-column-btn {
         background: transparent;
         border: 1px solid var(--zen-border);
-        color: var(--zen-muted);
+        color: var(--zen-text);
     }
 
     .column-body {
@@ -1142,7 +1166,7 @@
 
     .empty-state {
         font-size: 12px;
-        color: var(--zen-muted);
+        color: var(--zen-text);
         text-align: center;
         padding: 18px 0;
         border: 1px dashed var(--zen-border);
@@ -1158,7 +1182,7 @@
         border-radius: 10px;
         border: 1px dashed var(--zen-border);
         background: transparent;
-        color: var(--zen-muted);
+        color: var(--zen-text);
         font-size: 12px;
         font-weight: 600;
         cursor: pointer;
@@ -1221,7 +1245,7 @@
         align-items: center;
         gap: 10px;
         font-size: 11px;
-        color: var(--zen-muted);
+        color: var(--zen-text);
     }
 
     .task-priority {
@@ -1359,7 +1383,7 @@
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: .08em;
-        color: var(--zen-muted);
+        color: var(--zen-text);
     }
 
     .task-panel-close {
@@ -1371,7 +1395,7 @@
         border-radius: 999px;
         border: 1px solid var(--zen-border);
         background: transparent;
-        color: var(--zen-muted);
+        color: var(--zen-text);
         cursor: pointer;
         font-size: 12px;
     }
@@ -1425,7 +1449,7 @@
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: .08em;
-        color: var(--zen-muted);
+        color: var(--zen-text);
         margin: 0 0 8px;
     }
 
@@ -1477,7 +1501,7 @@
         border-radius: 6px;
         border: none;
         background: transparent;
-        color: var(--zen-muted);
+        color: var(--zen-text);
         font-size: 11px;
         cursor: pointer;
     }
@@ -1517,7 +1541,7 @@
 
     #editor-zone .ProseMirror p.is-editor-empty:first-child::before,
     #comment-editor-zone .ProseMirror p.is-editor-empty:first-child::before {
-        color: var(--zen-muted);
+        color: var(--zen-text);
         content: attr(data-placeholder);
         float: left;
         height: 0;
@@ -1582,7 +1606,7 @@
     .editor-wrapper blockquote {
         border-left: 3px solid var(--zen-btn);
         padding-left: 10px;
-        color: var(--zen-muted);
+        color: var(--zen-text);
     }
 
     .editor-actions {
@@ -1594,7 +1618,7 @@
         border-top: 1px solid var(--zen-border);
         background: var(--zen-card);
         font-size: 11px;
-        color: var(--zen-muted);
+        color: var(--zen-text);
     }
 
     .editor-actions.visible {
@@ -1617,7 +1641,7 @@
         border-radius: 999px;
         border: 1px solid var(--zen-border);
         background: var(--zen-card);
-        color: var(--zen-muted);
+        color: var(--zen-text);
         cursor: pointer;
     }
 
@@ -1665,7 +1689,7 @@
     .task-comments-empty,
     .task-comments-loading {
         font-size: 12px;
-        color: var(--zen-muted);
+        color: var(--zen-text);
         padding: 10px 0;
     }
 
@@ -1721,7 +1745,7 @@
 
     .task-attachments-status {
         font-size: 11px;
-        color: var(--zen-muted);
+        color: var(--zen-text);
         margin-top: 8px;
     }
 
@@ -1759,11 +1783,11 @@
     }
 
     .task-history-arrow {
-        color: var(--zen-muted);
+        color: var(--zen-text);
     }
 
     .task-history-meta {
-        color: var(--zen-muted);
+        color: var(--zen-text);
         margin-left: auto;
     }
 
@@ -1788,6 +1812,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        overflow: hidden;
         color: #fff;
         font-size: 11px;
         font-weight: 700;
@@ -1807,7 +1832,7 @@
         gap: 8px;
         align-items: baseline;
         font-size: 11px;
-        color: var(--zen-muted);
+        color: var(--zen-text);
         margin-bottom: 4px;
     }
 
@@ -1874,7 +1899,7 @@
         display: flex;
         justify-content: space-between;
         font-size: 11px;
-        color: var(--zen-muted);
+        color: var(--zen-text);
     }
 
     .task-panel-info .label {

@@ -1708,7 +1708,7 @@
       loginBtn.classList.add("text-zen-light-text", "dark:text-zen-dark-text");
       switchBg.style.left = "calc(50% - 4px)";
     }
-    switchBg.className = "absolute top-1 left-1 h-[calc(100%-8px)] w-[calc(50%-4px)] rounded-lg transition-all duration-300 bg-zen-light-btn dark:bg-zen-dark-btn";
+    switchBg.className = "absolute top-1 left-1 h-[calc(100%-8px)] w-[calc(50%-4px)] rounded-lg transition-all duration-300 bg-zen-light-btn dark:bg-zen-dark-column";
     loginForm.addEventListener("submit", submitLogin);
     signupForm.addEventListener("submit", submitRegister);
     loginBtn.addEventListener("click", showLogin);
@@ -1736,22 +1736,20 @@
       return `il y a ${diffD} j`;
     return date.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
   }
-  var MEMBER_AVATAR_COLORS = [
-    "bg-red-400",
-    "bg-orange-400",
-    "bg-amber-500",
-    "bg-lime-500",
-    "bg-emerald-500",
-    "bg-sky-500",
-    "bg-violet-500",
-    "bg-pink-500"
-  ];
   var MAX_VISIBLE_MEMBERS = 4;
-  function createMemberAvatar(label, colorClass, title) {
+  function diceBearAvatarUrl(seed) {
+    return `https://api.dicebear.com/10.x/lorelei-neutral/svg?seed=${encodeURIComponent(seed)}`;
+  }
+  function createMemberAvatar(seed, title) {
     const avatar = document.createElement("div");
-    avatar.className = `w-6 h-6 rounded-full ring-2 ring-zen-light-card dark:ring-zen-dark-card flex items-center justify-center text-[9px] font-bold text-white ${colorClass}`;
+    avatar.className = "w-6 h-6 rounded-full ring-2 ring-zen-light-card dark:ring-zen-dark-card overflow-hidden flex items-center justify-center";
     avatar.title = title;
-    avatar.textContent = label;
+    const img = document.createElement("img");
+    img.src = diceBearAvatarUrl(seed);
+    img.alt = "";
+    img.className = "w-full h-full object-cover";
+    img.setAttribute("aria-hidden", "true");
+    avatar.appendChild(img);
     return avatar;
   }
   function buildMemberAvatars(members) {
@@ -1760,14 +1758,12 @@
     if (!members || members.length === 0)
       return container;
     members.slice(0, MAX_VISIBLE_MEMBERS).forEach((member) => {
-      const initial = (member.username || "?").trim().charAt(0).toUpperCase() || "?";
-      const colorClass = MEMBER_AVATAR_COLORS[member.colorBucket % MEMBER_AVATAR_COLORS.length];
-      container.appendChild(createMemberAvatar(initial, colorClass, member.username));
+      container.appendChild(createMemberAvatar(member.id, member.username));
     });
     const remaining = members.length - MAX_VISIBLE_MEMBERS;
     if (remaining > 0) {
       const extra = document.createElement("div");
-      extra.className = "w-6 h-6 rounded-full ring-2 ring-zen-light-card dark:ring-zen-dark-card flex items-center justify-center text-[9px] font-bold text-zen-light-text dark:text-white bg-[#e6e1d6] dark:bg-[#544c44]";
+      extra.className = "w-6 h-6 rounded-full ring-2 ring-zen-light-card dark:ring-zen-dark-card flex items-center justify-center text-[9px] font-bold text-zen-light-text dark:text-zen-dark-text bg-zen-light-bg dark:bg-zen-dark-bg";
       extra.textContent = `+${remaining}`;
       container.appendChild(extra);
     }
@@ -1775,14 +1771,14 @@
   }
   function createBoardCard(board, linkPrefix) {
     const card = document.createElement("a");
-    card.className = "bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-[#e6e1d6] dark:border-[#544c44] hover:shadow-md dark:hover:border-zen-dark-btn transition-all cursor-pointer flex flex-col justify-between min-h-[140px]";
+    card.className = "bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-zen-light-border dark:border-zen-dark-border hover:shadow-md dark:hover:border-zen-dark-border transition-all cursor-pointer flex flex-col justify-between min-h-[140px]";
     card.href = linkPrefix + board.id;
     if (board.color)
       card.style.borderColor = board.color;
     card.innerHTML = `
-        <p class="card-title text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-white truncate"></p>
+        <p class="card-title text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-zen-dark-text truncate"></p>
         <div class="card-bottom-row flex items-center justify-between mt-3">
-            <div class="flex items-center gap-3 text-[#8c7e6d] dark:text-[#a39485] text-[10px]">
+            <div class="flex items-center gap-3 text-zen-light-text dark:text-zen-dark-text text-[10px]">
                 <span class="flex items-center space-x-1"><i class="fa-solid fa-list-check"></i> <span class="card-tasks-count"></span></span>
                 <span class="flex items-center space-x-1"><i class="fa-regular fa-clock"></i> <span class="card-sub"></span></span>
             </div>
@@ -1801,11 +1797,11 @@
   };
   function createTaskCard(task, boardLinkPrefix) {
     const card = document.createElement("a");
-    card.className = "bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-[#e6e1d6] dark:border-[#544c44] hover:shadow-md transition cursor-pointer flex flex-col justify-between min-h-[140px]";
+    card.className = "bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-zen-light-border dark:border-zen-dark-border hover:shadow-md transition cursor-pointer flex flex-col justify-between min-h-[140px]";
     card.href = `${boardLinkPrefix}${task.boardId}?openTask=${encodeURIComponent(task.id)}`;
     card.innerHTML = `
-        <h3 class="task-title text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-white"></h3>
-        <div class="flex items-center justify-between text-[#8c7e6d] dark:text-[#a39485] text-[10px] mt-4">
+        <h3 class="task-title text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-zen-dark-text"></h3>
+        <div class="flex items-center justify-between text-zen-light-text dark:text-zen-dark-text text-[10px] mt-4">
             <span class="task-priority text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full whitespace-nowrap"></span>
             <div class="flex items-center gap-3">
                 <span class="flex items-center space-x-1"><i class="fa-regular fa-comment"></i> <span class="task-comments"></span></span>
@@ -1819,7 +1815,7 @@
     const priorityEl = card.querySelector(".task-priority");
     if (task.priority) {
       priorityEl.textContent = task.priority;
-      priorityEl.className += ` ${PRIORITY_BADGE_CLASSES[task.priority] || "bg-[#e6e1d6] dark:bg-[#544c44] text-[#8c7e6d] dark:text-[#a39485]"}`;
+      priorityEl.className += ` ${PRIORITY_BADGE_CLASSES[task.priority] || "bg-zen-light-bg dark:bg-zen-dark-bg text-zen-light-text dark:text-zen-dark-text"}`;
     }
     return card;
   }
@@ -1837,6 +1833,8 @@
     const BOARD_LINK_PREFIX = `${cp}/boards/`;
     const newBoardCard = gridEl.querySelector(".card-new");
     let currentPage = 1;
+    let hasNext = false;
+    const extraCards = [];
     async function fetchBoards(page) {
       const response = await fetch(`${API_USER_BOARDS}?page=${page}`, {
         credentials: "same-origin",
@@ -1846,21 +1844,41 @@
         throw new Error(`HTTP ${response.status}`);
       return response.json();
     }
-    function renderBoards(boards) {
+    function renderBoards(boards, track) {
       boards.forEach((board) => {
-        gridEl.insertBefore(createBoardCard(board, BOARD_LINK_PREFIX), newBoardCard);
+        const card = createBoardCard(board, BOARD_LINK_PREFIX);
+        gridEl.insertBefore(card, newBoardCard);
+        if (track)
+          extraCards.push(card);
       });
     }
-    async function loadPage(page) {
+    function updateMoreButton() {
+      if (currentPage > 1) {
+        moreBtn.textContent = "Voir moins";
+        moreEl.style.display = "block";
+      } else if (hasNext) {
+        moreBtn.textContent = "Voir plus";
+        moreEl.style.display = "block";
+      } else {
+        moreEl.style.display = "none";
+      }
+    }
+    async function loadMore() {
       moreBtn.disabled = true;
       try {
-        const result = await fetchBoards(page);
-        renderBoards(result.items);
-        moreEl.style.display = result.hasNext ? "block" : "none";
-        currentPage = page;
+        const result = await fetchBoards(currentPage + 1);
+        renderBoards(result.items, true);
+        hasNext = result.hasNext;
+        currentPage += 1;
+        updateMoreButton();
       } finally {
         moreBtn.disabled = false;
       }
+    }
+    function collapse() {
+      extraCards.splice(0).forEach((card) => card.remove());
+      currentPage = 1;
+      updateMoreButton();
     }
     async function init() {
       try {
@@ -1871,16 +1889,20 @@
           return;
         }
         gridEl.style.display = "grid";
-        renderBoards(result.items);
-        if (result.hasNext)
-          moreEl.style.display = "block";
+        renderBoards(result.items, false);
+        hasNext = result.hasNext;
+        updateMoreButton();
       } catch (error2) {
         loadingEl.innerHTML = "<p>Erreur de chargement.</p>";
         console.error(error2);
       }
     }
     moreBtn.addEventListener("click", () => {
-      loadPage(currentPage + 1).catch((error2) => console.error(error2));
+      if (currentPage > 1) {
+        collapse();
+      } else {
+        loadMore().catch((error2) => console.error(error2));
+      }
     });
     init();
   });
@@ -1897,6 +1919,8 @@
     const API_USER_TASKS = `${cp}/api/user-tasks`;
     const BOARD_LINK_PREFIX = `${cp}/boards/`;
     let currentPage = 1;
+    let hasNext = false;
+    const extraCards = [];
     async function fetchTasks(page) {
       const response = await fetch(`${API_USER_TASKS}?page=${page}`, {
         credentials: "same-origin",
@@ -1906,21 +1930,41 @@
         throw new Error(`HTTP ${response.status}`);
       return response.json();
     }
-    function renderTasks(tasks) {
+    function renderTasks(tasks, track) {
       tasks.forEach((task) => {
-        gridEl.appendChild(createTaskCard(task, BOARD_LINK_PREFIX));
+        const card = createTaskCard(task, BOARD_LINK_PREFIX);
+        gridEl.appendChild(card);
+        if (track)
+          extraCards.push(card);
       });
     }
-    async function loadPage(page) {
+    function updateMoreButton() {
+      if (currentPage > 1) {
+        moreBtn.textContent = "Voir moins";
+        moreEl.style.display = "block";
+      } else if (hasNext) {
+        moreBtn.textContent = "Voir plus";
+        moreEl.style.display = "block";
+      } else {
+        moreEl.style.display = "none";
+      }
+    }
+    async function loadMore() {
       moreBtn.disabled = true;
       try {
-        const result = await fetchTasks(page);
-        renderTasks(result.items);
-        moreEl.style.display = result.hasNext ? "block" : "none";
-        currentPage = page;
+        const result = await fetchTasks(currentPage + 1);
+        renderTasks(result.items, true);
+        hasNext = result.hasNext;
+        currentPage += 1;
+        updateMoreButton();
       } finally {
         moreBtn.disabled = false;
       }
+    }
+    function collapse() {
+      extraCards.splice(0).forEach((card) => card.remove());
+      currentPage = 1;
+      updateMoreButton();
     }
     async function init() {
       try {
@@ -1931,16 +1975,20 @@
           return;
         }
         gridEl.style.display = "grid";
-        renderTasks(result.items);
-        if (result.hasNext)
-          moreEl.style.display = "block";
+        renderTasks(result.items, false);
+        hasNext = result.hasNext;
+        updateMoreButton();
       } catch (error2) {
         loadingEl.innerHTML = "<p>Erreur de chargement.</p>";
         console.error(error2);
       }
     }
     moreBtn.addEventListener("click", () => {
-      loadPage(currentPage + 1).catch((error2) => console.error(error2));
+      if (currentPage > 1) {
+        collapse();
+      } else {
+        loadMore().catch((error2) => console.error(error2));
+      }
     });
     init();
   });
@@ -2634,12 +2682,8 @@
   }
 
   // src/main/frontend/js/board/avatar-color.js
-  var AVATAR_BUCKET_COLORS = ["#FF6B6B", "#4ECDC4", "#FFD166", "#95E1D3", "#A8DADC", "#F77F00", "#9B5DE5", "#06A77D"];
-  function hashBucket(id) {
-    let h = 0;
-    for (let i = 0; i < id.length; i++)
-      h = (h << 5) - h + id.charCodeAt(i) | 0;
-    return (h % 8 + 8) % 8;
+  function diceBearAvatarUrl2(seed) {
+    return `https://api.dicebear.com/10.x/lorelei-neutral/svg?seed=${encodeURIComponent(seed)}`;
   }
 
   // src/main/frontend/js/board/members.js
@@ -2814,8 +2858,11 @@
         item.dataset.userId = user.id;
         const avatar = document.createElement("div");
         avatar.className = "avatar-mini";
-        avatar.style.background = AVATAR_BUCKET_COLORS[hashBucket(user.id)];
-        avatar.textContent = user.username.charAt(0).toUpperCase();
+        const avatarImg = document.createElement("img");
+        avatarImg.src = diceBearAvatarUrl2(user.id);
+        avatarImg.alt = "";
+        avatarImg.setAttribute("aria-hidden", "true");
+        avatar.appendChild(avatarImg);
         const info = document.createElement("div");
         info.className = "info";
         const name = document.createElement("span");
@@ -2847,14 +2894,16 @@
       const filtersBar = document.querySelector(".member-filters");
       const addWrapper = document.querySelector(".add-member-wrapper");
       const newAvatar = document.createElement("div");
-      newAvatar.className = `member-avatar c${hashBucket(user.id)}`;
+      newAvatar.className = "member-avatar";
       newAvatar.title = user.username;
       newAvatar.dataset.userId = user.id;
       newAvatar.dataset.role = "MEMBER";
       newAvatar.dataset.userName = user.username;
-      const initial = document.createElement("span");
-      initial.textContent = user.username.charAt(0).toUpperCase();
-      newAvatar.appendChild(initial);
+      const img = document.createElement("img");
+      img.src = diceBearAvatarUrl2(user.id);
+      img.alt = "";
+      img.setAttribute("aria-hidden", "true");
+      newAvatar.appendChild(img);
       newAvatar.addEventListener("click", (e) => {
         if (e.target.closest(".member-action-btn"))
           return;
@@ -2995,9 +3044,13 @@
       if (task.assigneeId) {
         const m = membersById.get(task.assigneeId);
         const a = document.createElement("div");
-        a.className = `task-assignee member-avatar c${hashBucket(task.assigneeId)}`;
+        a.className = "task-assignee member-avatar";
         a.title = m?.name || task.assigneeId;
-        a.textContent = (m?.name || "?").charAt(0).toUpperCase();
+        const img = document.createElement("img");
+        img.src = diceBearAvatarUrl2(task.assigneeId);
+        img.alt = "";
+        img.setAttribute("aria-hidden", "true");
+        a.appendChild(img);
         footer.appendChild(a);
       }
       card.appendChild(footer);
@@ -37309,15 +37362,6 @@ img.ProseMirror-separator {
         return `il y a ${Math.floor(secs / 86400)} j`;
       return d.toLocaleDateString();
     }
-    function hashBucket2(id) {
-      if (!id)
-        return 0;
-      let h = 0;
-      for (let i = 0; i < id.length; i++)
-        h = (h << 5) - h + id.charCodeAt(i) | 0;
-      return (h % 8 + 8) % 8;
-    }
-    const AVATAR_COLORS = ["#FF6B6B", "#4ECDC4", "#FFD166", "#95E1D3", "#A8DADC", "#F77F00", "#9B5DE5", "#06A77D"];
     function renderComments(comments) {
       commentsList.innerHTML = "";
       if (!comments || comments.length === 0) {
@@ -37333,8 +37377,11 @@ img.ProseMirror-separator {
         const avatar = document.createElement("div");
         avatar.className = "task-comment-avatar";
         const author = c2.authorUsername || "?";
-        avatar.style.background = AVATAR_COLORS[hashBucket2(c2.authorId || author)];
-        avatar.textContent = author.charAt(0).toUpperCase();
+        const avatarImg = document.createElement("img");
+        avatarImg.src = diceBearAvatarUrl2(c2.authorId || author);
+        avatarImg.alt = "";
+        avatarImg.setAttribute("aria-hidden", "true");
+        avatar.appendChild(avatarImg);
         const body = document.createElement("div");
         body.className = "task-comment-body";
         const meta = document.createElement("div");
@@ -37439,8 +37486,8 @@ img.ProseMirror-separator {
           from2.style.color = fromColor;
           from2.textContent = t.fromColumnLabel;
         } else {
-          from2.style.background = "#eee";
-          from2.style.color = "#999";
+          from2.style.background = "var(--zen-bg)";
+          from2.style.color = "var(--zen-text)";
           from2.textContent = "supprim\xE9e";
         }
         li.appendChild(from2);
@@ -37462,8 +37509,8 @@ img.ProseMirror-separator {
         to.style.color = toColor;
         to.textContent = t.toColumnLabel;
       } else {
-        to.style.background = "#eee";
-        to.style.color = "#999";
+        to.style.background = "var(--zen-bg)";
+        to.style.color = "var(--zen-text)";
         to.textContent = "supprim\xE9e";
       }
       li.appendChild(to);
@@ -37533,7 +37580,7 @@ img.ProseMirror-separator {
       actions2.className = "editor-actions visible inline-comment-actions";
       const status = document.createElement("span");
       status.style.fontSize = "11px";
-      status.style.color = "#999";
+      status.style.color = "var(--zen-text)";
       status.textContent = "\xC9dition";
       const btns = document.createElement("div");
       btns.style.display = "flex";
@@ -37678,7 +37725,7 @@ img.ProseMirror-separator {
       commentsCount.textContent = `(${task.commentsCount ?? 0})`;
       activityOut.textContent = formatRelative3(task.lastActivityAt);
       modifiedOut.textContent = formatRelative3(task.lastModifiedAt);
-      editor.commands.setContent('<p><em style="color:#999">Chargement\u2026</em></p>');
+      editor.commands.setContent('<p><em style="color:var(--zen-text)">Chargement\u2026</em></p>');
       commentsList.innerHTML = '<div class="task-comments-loading">Chargement\u2026</div>';
       historyExpanded = false;
       historyData = [];
