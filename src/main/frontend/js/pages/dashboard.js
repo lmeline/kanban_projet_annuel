@@ -92,9 +92,15 @@ function createTaskCard(task, boardLinkPrefix) {
     card.href = `${boardLinkPrefix}${task.boardId}?openTask=${encodeURIComponent(task.id)}`;
 
     card.innerHTML = `
-        <h3 class="task-title text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-zen-dark-text"></h3>
+        <div>
+            <h3 class="task-title text-xs font-bold uppercase tracking-widest text-zen-light-text dark:text-zen-dark-text"></h3>
+            <span class="task-board flex items-center gap-1 text-[10px] text-zen-light-text dark:text-zen-dark-text opacity-70 mt-1"><span class="task-board-name truncate min-w-0"></span></span>
+        </div>
         <div class="flex items-center justify-between text-zen-light-text dark:text-zen-dark-text text-[10px] mt-4">
-            <span class="task-priority text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full whitespace-nowrap"></span>
+            <div class="flex items-center gap-1.5">
+                <span class="task-priority text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full whitespace-nowrap"></span>
+                <span class="task-type text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full whitespace-nowrap bg-zen-light-bg dark:bg-zen-dark-bg text-zen-light-text dark:text-zen-dark-text"></span>
+            </div>
             <div class="flex items-center gap-3">
                 <span class="flex items-center space-x-1"><i class="fa-regular fa-comment"></i> <span class="task-comments"></span></span>
                 <span class="flex items-center space-x-1"><i class="fa-regular fa-clock"></i> <span class="task-activity"></span></span>
@@ -104,6 +110,20 @@ function createTaskCard(task, boardLinkPrefix) {
     card.querySelector('.task-title').textContent = task.title;
     card.querySelector('.task-comments').textContent = task.commentsCount ?? 0;
     card.querySelector('.task-activity').textContent = formatRelative(task.lastActivityAt);
+
+    const typeEl = card.querySelector('.task-type');
+    if (task.taskTypeName) {
+        typeEl.textContent = task.taskTypeName;
+    } else {
+        typeEl.remove();
+    }
+
+    const boardEl = card.querySelector('.task-board');
+    if (task.boardName) {
+        boardEl.querySelector('.task-board-name').textContent = task.boardName;
+    } else {
+        boardEl.remove();
+    }
 
     const priorityEl = card.querySelector('.task-priority');
     if (task.priority) {
