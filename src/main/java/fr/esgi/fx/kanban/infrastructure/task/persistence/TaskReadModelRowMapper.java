@@ -43,7 +43,10 @@ public final class TaskReadModelRowMapper extends RowMapper {
                 rs.getTimestamp("last_activity_at").toLocalDateTime().toString(),
                 rs.getObject("board_id", UUID.class).toString(),
                 rs.getString("board_name"),
-                rs.getString("task_type_name")
+                rs.getString("task_type_name"),
+                rs.getString("task_type_color"),
+                rs.getString("column_name"),
+                rs.getString("column_color")
         );
     }
 

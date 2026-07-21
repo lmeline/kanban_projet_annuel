@@ -27,7 +27,10 @@ public class FakeTaskQueryRepository implements TaskQueryRepository {
                         t.lastModifiedAt(),
                         t.boardId(),
                         "Board " + t.boardId(),
-                        "Type " + t.taskTypeId()
+                        "Type " + t.taskTypeId(),
+                        "#000000",
+                        "Column " + t.columnId(),
+                        "#ffffff"
                 ))
                 .sorted(Comparator.comparing(AssignedTaskSummary::lastActivityAt).reversed())
                 .skip((long) (query.pagination().page() - 1) * query.pagination().size())

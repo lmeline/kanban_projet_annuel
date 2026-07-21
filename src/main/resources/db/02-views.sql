@@ -104,10 +104,14 @@ CREATE VIEW list_user_tasks AS (
       lt.assignee_id,
       lt.comments_count,
       b.title  AS board_name,
-      tt.label AS task_type_name
+      tt.label AS task_type_name,
+      tt.color AS task_type_color,
+      c.label  AS column_name,
+      c.color  AS column_color
   FROM list_tasks lt
            JOIN boards b      ON lt.board_id = b.id
            JOIN task_types tt ON lt.task_type_id = tt.id
+           JOIN `columns` c   ON lt.column_id = c.id
 );
 
 CREATE VIEW task_details AS
