@@ -152,6 +152,7 @@
                         Toutes vos données, tableaux et tâches seront définitivement supprimés. Cette action ne peut
                         pas être annulée.
                     </p>
+                    <div id="notif-delete" class="hidden"></div>
                     <form th:action="@{/user/delete-account}" action="/user/delete-account" method="POST"
                           onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.');">
                         <input type="hidden" name="_csrf" th:value="${csrf}"/>

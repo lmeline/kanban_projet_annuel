@@ -41,6 +41,8 @@ public class UserDeleteAccountServlet extends BaseHtmlServlet {
         e.printStackTrace();
         switch (e) {
             case UserException.NotFound ex -> sendError(resp, Status.NOT_FOUND, ex.getMessage());
+            case UserException.OwnsBoards ignored ->
+                    redirect(resp, req.getContextPath() + "/user/account?error=owns-boards");
             default -> super.handleException(req, resp, e);
         }
     }

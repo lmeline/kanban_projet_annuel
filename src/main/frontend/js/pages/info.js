@@ -127,4 +127,9 @@ document.addEventListener('DOMContentLoaded', () => {
             setLoading('btn-password', false, 'Mettre à jour');
         }
     });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('error') === 'owns-boards') {
+        notify('notif-delete', "Vous ne pouvez pas supprimer votre compte tant que vous êtes propriétaire d'un tableau. Retirez-vous de vos tableaux (ou supprimez-les) avant de réessayer.", 'error');
+    }
 });

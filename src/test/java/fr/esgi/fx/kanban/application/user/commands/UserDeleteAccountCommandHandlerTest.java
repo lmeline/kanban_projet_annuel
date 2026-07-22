@@ -22,7 +22,7 @@ class UserDeleteAccountCommandHandlerTest {
     @BeforeEach
     void setUp() {
         repository = new InMemoryUserRepository();
-        handler = new UserDeleteAccountCommandHandler(repository);
+        handler = new UserDeleteAccountCommandHandler(repository, userId -> false);
 
         user = User.create(
                 UserName.fromString("johndoe"),
@@ -48,5 +48,15 @@ class UserDeleteAccountCommandHandlerTest {
         UserDeleteAccountCommand command = new UserDeleteAccountCommand(UserId.generate());
 
         assertThrows(UserException.NotFound.class, () -> handler.handle(command));
+    }
+
+    @Test
+    @DisplayName("Should refuse deletion when the user still owns a board")
+    void shouldRefuseWhenUserOwnsBoard() {
+        handler = new UserDeleteAccountCommandHandler(repository, userId -> true);
+        UserDeleteAccountCommand command = new UserDeleteAccountCommand(user.id());
+
+        assertThrows(UserException.OwnsBoards.class, () -> handler.handle(command));
+        assertTrue(repository.findById(user.id()).isPresent());
     }
 }

@@ -234,3 +234,7 @@ src/main/java/fr/esgi/fx/kanban/
 ```
 
 Contextes : **user**, **board**, **task**, **purchase**, **shared** (kernel partagé).
+
+## Annexes 
+
+Lien vers la maquette figma du projet (view only) : https://www.figma.com/design/9qTlFAzEFiWI4BN33fRstl/Kanban?node-id=0-1&t=VYLLcDN0WWSMna2t-1
