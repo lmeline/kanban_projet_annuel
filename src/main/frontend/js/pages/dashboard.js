@@ -114,6 +114,11 @@ function createTaskCard(task, boardLinkPrefix) {
     const typeEl = card.querySelector('.task-type');
     if (task.taskTypeName) {
         typeEl.textContent = task.taskTypeName;
+        if (task.taskTypeColor) {
+            const alpha = Math.round(0.18 * 255).toString(16).padStart(2, '0');
+            typeEl.style.background = task.taskTypeColor + alpha;
+            typeEl.style.color = task.taskTypeColor;
+        }
     } else {
         typeEl.remove();
     }
