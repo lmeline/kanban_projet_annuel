@@ -72,6 +72,7 @@ public final class H2TaskRepository extends H2Repository
                 );
                 syncAttachments(conn, task.id(), task.attachments());
                 syncComments(conn, task.id(), task.comments());
+                outboxWriter.write(conn, task.pullEvents());
             });
         } catch (DatabaseException e) {
             throw new TaskException.RepositoryFailure(e);
