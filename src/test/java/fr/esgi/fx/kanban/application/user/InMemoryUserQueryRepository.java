@@ -5,7 +5,6 @@ import fr.esgi.fx.kanban.application.user.queries.SearchUsersQuery;
 import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 
-import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

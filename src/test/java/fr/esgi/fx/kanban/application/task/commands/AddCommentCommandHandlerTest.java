@@ -5,7 +5,6 @@ import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
 import fr.esgi.fx.kanban.domain.board.valueobjects.ColumnId;
 import fr.esgi.fx.kanban.domain.board.valueobjects.TaskTypeId;
 import fr.esgi.fx.kanban.domain.task.Task;
-import fr.esgi.fx.kanban.domain.task.exceptions.TaskException;
 import fr.esgi.fx.kanban.domain.task.valueobjects.CommentId;
 import fr.esgi.fx.kanban.domain.task.valueobjects.Content;
 import fr.esgi.fx.kanban.domain.task.valueobjects.Position;

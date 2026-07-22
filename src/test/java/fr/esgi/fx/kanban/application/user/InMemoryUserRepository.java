@@ -1,7 +1,6 @@
 package fr.esgi.fx.kanban.application.user;
 
 import fr.esgi.fx.kanban.domain.user.User;
-import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
 import fr.esgi.fx.kanban.domain.user.ports.UserRepository;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Email;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;

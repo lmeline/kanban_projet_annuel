@@ -3,7 +3,6 @@ package fr.esgi.fx.kanban.infrastructure.purchase.persistence;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
-import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardTitle;
 import fr.esgi.fx.kanban.domain.purchase.BoardPurchase;
 import fr.esgi.fx.kanban.domain.purchase.ports.BoardPurchaseRepository;
