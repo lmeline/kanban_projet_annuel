@@ -3,44 +3,24 @@
 Application web de gestion de tableaux Kanban collaboratifs, développée dans le cadre du projet annuel
 ESGI. Le backend est écrit en **Java** selon une architecture **hexagonale / DDD / CQRS** avec un
 **pattern outbox** pour les événements de domaine ; le frontend est rendu côté serveur (Thymeleaf) et
-enrichi par du JavaScript bundlé.
+enrichi par du JavaScript bundlé (Tailwind + esbuild).
 
-> Les décisions d'architecture et leur implémentation sont détaillées dans **[ARCHITECTURE.md](ARCHITECTURE.md)**.
+Les tableaux sont **collaboratifs** (membres avec rôles), leur création est **payante** (paiement Stripe),
+et l'assignation d'une tâche déclenche une **notification email**.
+
+> La documentation complète (architecture, diagrammes, Javadoc) est dans le dossier **[`/documentation`](documentation)** — voir la section [Documentation](#documentation).
 
 ---
 
-## But de l'application
-
-Permettre à des équipes de s'organiser autour de **tableaux Kanban** : chaque tableau contient des
-**colonnes** (les étapes d'un flux) et des **tâches** que l'on déplace de colonne en colonne. Les tâches
-portent un type, une priorité, un assigné, des commentaires et des pièces jointes. Les tableaux sont
-**collaboratifs** (plusieurs membres avec des rôles) et leur création est **payante** (paiement Stripe).
-
-## Fonctionnalités
-
-- **Comptes & authentification** : inscription, connexion (session serveur), mise à jour du profil,
-  changement de mot de passe, suppression de compte. Recherche d'utilisateurs (pour les inviter).
-- **Tableaux** : création via paiement Stripe, renommage, couleur, tri par activité récente sur le dashboard.
-- **Colonnes** : ajout, renommage/couleur, suppression (protégée si des tâches en dépendent), réorganisation.
-- **Types de tâche** : ajout, renommage/couleur, suppression (protégée si des tâches en dépendent).
-- **Tâches** : création, renommage, description, changement de priorité, de type, de colonne (déplacement
-  avec historique), (dé)assignation, suppression.
-- **Collaboration** : membres du tableau avec rôles, commentaires, pièces jointes (upload de fichiers).
-- **Notifications** : email automatique à l'assigné d'une tâche (envoi asynchrone via l'outbox).
-
 ## Rôles utilisateurs
 
-Les rôles sont **par tableau** (un même utilisateur peut être OWNER d'un tableau et MEMBER d'un autre).
-Hiérarchie : `MEMBER < ADMIN < OWNER`.
+Les rôles sont **par tableau** (hiérarchie `MEMBER < ADMIN < OWNER`) :
 
 | Rôle | Peut faire |
 |------|-----------|
 | **OWNER** | tout ADMIN + gérer les membres (ajouter, retirer, changer les rôles) |
-| **ADMIN** | tout MEMBER + gérer la structure du tableau (colonnes, types de tâche, infos du tableau) |
+| **ADMIN** | tout MEMBER + gérer la structure (colonnes, types de tâche, infos du tableau) |
 | **MEMBER** | travailler sur les tâches (créer, éditer, déplacer, assigner, commenter, joindre des fichiers) |
-
-L'autorisation est vérifiée dans le domaine (`Board.requireRole(...)`) et, pour les actions sur les tâches,
-via l'appartenance au tableau (`BoardMembershipChecker`).
 
 ---
 
@@ -48,84 +28,196 @@ via l'appartenance au tableau (`BoardMembershipChecker`).
 
 | | |
 |---|---|
-| Langage | Java **25** |
-| Build | Maven (wrapper `./mvnw` fourni) |
+| Langage | Java **25** (JDK 25 requis) |
+| Build back | Maven (wrapper `./mvnw` fourni) |
 | Packaging | **WAR** — conteneur **Jakarta EE 10** (Tomcat 10.1+ / 11) |
 | Base de données | **H2** (fichier, mode MySQL) |
 | Vues serveur | Thymeleaf |
-| Frontend assets | Node/npm — Tailwind (CSS) + esbuild (JS) |
+| Build front | Node.js + npm — Tailwind (CSS) + esbuild (JS) |
 | Paiement | Stripe (Checkout + webhook) |
 | Email | SMTP (Apache Commons Email) |
 
-> Pas de serveur embarqué : l'application se déploie sur un Tomcat externe (ou via une configuration
-> Tomcat dans l'IDE).
+---
+
+## Bibliothèques
+
+**Java (backend)** — dépendances Maven :
+
+| Bibliothèque | Rôle |
+|---|---|
+| **H2** | base de données embarquée |
+| **HikariCP** | pool de connexions JDBC |
+| **Jackson** (`jackson-databind`) | sérialisation / désérialisation JSON |
+| **jBCrypt** | hachage bcrypt des mots de passe |
+| **uuid-creator** | génération d'identifiants (UUID) |
+| **Thymeleaf** | moteur de templates (pages HTML + emails) |
+| **Apache Commons Email** (`commons-email2-jakarta`) | envoi d'emails SMTP |
+| **Stripe Java** | SDK de paiement (Checkout + webhook) |
+| **Jakarta Servlet API** | socle servlets (fourni par le conteneur) |
+| **Jakarta WS-RS API** | codes de statut HTTP (`Response.Status`) |
+| **JUnit Jupiter** | tests (portée test) |
+
+**JavaScript (frontend)** — dépendances npm :
+
+| Bibliothèque | Rôle |
+|---|---|
+| **Tiptap** (`@tiptap/*`) | éditeur de texte riche (descriptions de tâches) |
+| **lowlight** + **highlight.js** | coloration syntaxique dans l'éditeur |
+| **SortableJS** | glisser-déposer (tâches, colonnes) |
+| **Tailwind CSS** | framework CSS (build) |
+| **esbuild** | bundler JavaScript (build) |
+| **PostCSS** (+ `postcss-import`, `autoprefixer`) | traitement CSS (build) |
+
+---
 
 ## Prérequis
 
 - **JDK 25**
 - **Node.js** + npm
-- **Tomcat 10.1+ / 11** (Jakarta EE 10)
-- (optionnel) la **CLI Stripe** pour tester le paiement en local
+- **Tomcat 10.1+ / 11** (Jakarta EE 10), ou un IDE avec une configuration Tomcat
+- **Stripe CLI** (pour relayer les webhooks de paiement en local — voir §3)
+- Un **compte Stripe de test** et un **compte SMTP** (les secrets sont fournis à part — voir §2)
 
-## Configuration
+---
 
-Créer `src/main/resources/application.properties` à partir de l'exemple :
+## Installation & configuration
+
+### 1. Récupérer le projet
+
+```bash
+git clone <url-du-dépôt>
+cd kanban
+```
+
+### 2. Configuration — `application.properties` et secrets
+
+L'application lit sa configuration depuis `src/main/resources/application.properties`, qui **n'est pas
+versionné**. Il faut le créer à partir du modèle fourni :
 
 ```bash
 cp src/main/resources/application.properties.example src/main/resources/application.properties
 ```
 
-Puis renseigner :
+Il reste ensuite à **renseigner les valeurs**. Les clés à remplir :
 
-- **H2** : `db.directory`, `db.username`, `db.password`, `h2.web.port`
+- **Base H2** : `db.directory`, `db.username`, `db.password`, `h2.web.port`
 - **SMTP** : `smtp.host`, `smtp.port`, `smtp.from`, `smtp.username`, `smtp.password`
 - **Stripe** : `stripe.secret-key`, `stripe.publishable-key`, `stripe.webhook-secret`,
   `stripe.board-price-id`, `stripe.success-url`, `stripe.cancel-url`
 
-> Les `success-url` / `cancel-url` doivent être des URLs **absolues non vides** (sinon Stripe refuse la session).
+> **Les secrets (identifiants base, SMTP, clés Stripe) sont fournis dans un document séparé.** Recopiez-les
+> dans votre `application.properties`. Le `stripe.webhook-secret` fait exception : il est généré à l'étape 3.
 
-## Build & lancement
+> ⚠️ `stripe.success-url` et `stripe.cancel-url` doivent être des **URLs absolues non vides** (ex.
+> `http://localhost:8080/payments/success`), sinon Stripe refuse d'ouvrir la session de paiement.
 
-**1. Assets frontend** (génère `src/main/webapp/static/css` et `.../js`) :
+### 3. Stripe CLI (webhooks de paiement)
+
+La confirmation de paiement passe par un **webhook** Stripe. En local, la Stripe CLI relaie les événements
+de Stripe vers l'application.
+
+**Installation :**
+
+Télécharger l'utilitaire à cette adresse : https://docs.stripe.com/stripe-cli/install
+
+**Lancer le relais** sans `stripe login`, en s'authentifiant directement avec la **clé secrète** du
+projet (la même que `stripe.secret-key`) :
+
+```bash
+stripe listen --api-key sk_test_<votre_clé_secrète> --forward-to localhost:8080/api/payments/webhook
+```
+
+> Pourquoi `--api-key` plutôt que `stripe login` ? Cela force la CLI à écouter les événements du **bon
+> compte** (celui de la clé de l'app). Sans ça, si plusieurs personnes partagent les clés mais sont
+> connectées à des comptes différents, les événements partent chez la mauvaise personne.
+
+Au démarrage, la commande affiche un secret de webhook de la forme `whsec_...`. **Copiez-le dans
+`stripe.webhook-secret`** de votre `application.properties`. Ce secret **change à chaque session** de
+`stripe listen` : pensez à le remettre à jour (et à redéployer, voir §6) si vous relancez la CLI.
+
+### 4. Dépendances & build front
+
+Le CSS et le JS sont générés dans `src/main/webapp/static/` par npm :
 
 ```bash
 npm install
 npm run build          # build:css (Tailwind) + build:js (esbuild)
-# ou en dev : npm run watch:css / npm run watch:js
 ```
 
-**2. Backend** :
+En développement, pour reconstruire automatiquement à chaque modification :
+
+```bash
+npm run watch:css      # dans un terminal
+npm run watch:js       # dans un autre
+```
+
+### 5. Build back
 
 ```bash
 ./mvnw package         # produit target/kanban-*.war
 ```
 
-**3. Déploiement** : déployer le WAR sur Tomcat **au contexte racine** (`/`), ou lancer via une
-configuration Tomcat de l'IDE (artefact *war exploded*). L'application est alors disponible sur
-`http://localhost:8080` (dashboard : `/home`, authentification : `/auth`).
+### 6. Lancement
 
-> Au démarrage, le schéma H2 est **recréé** (`db/00-teardown → 01-tables → 02-views → 03-seeds`) : la base
-> est réinitialisée et re-semée à chaque boot (voir *Limitations connues*).
+Déployer le WAR sur **Tomcat au contexte racine (`/`)**, ou lancer via une configuration Tomcat de l'IDE
+(artefact *war exploded*). L'application est alors disponible sur `http://localhost:8080` :
 
-### Stripe en local
+- authentification : `/auth`
+- dashboard : `/home`
 
-Le webhook doit être relayé vers l'application :
+> À la **première exécution**, la base H2 est créée et peuplée (`db/01-tables → 02-views → 03-seeds`).
+> Ensuite elle **persiste** d'un redémarrage à l'autre : le schéma et les données ne sont **pas**
+> réinitialisés au boot.
+
+**Réinitialiser la base** — pour repartir de zéro (recréer le schéma et re-semer), supprimez les fichiers
+de la base puis relancez l'application. Le chemin exact est affiché dans les logs au démarrage
+(`H2 fichier : …`) ; par défaut, il s'agit de `~/<db.directory>.mv.db` (plus un éventuel
+`~/<db.directory>.trace.db`) :
 
 ```bash
-stripe listen --forward-to localhost:8080/api/payments/webhook
+rm ~/<db.directory>.mv.db ~/<db.directory>.trace.db 2>/dev/null
 ```
 
-Reporter le `whsec_...` affiché dans `stripe.webhook-secret`. Si les clés sont partagées entre plusieurs
-développeurs, forcer la CLI sur le bon compte : `stripe listen --api-key sk_test_<...> --forward-to ...`.
+> **Artefact IDE (IntelliJ/Tomcat)** : Tomcat sert une *copie* des ressources empaquetées dans l'artefact.
+> Après avoir modifié `application.properties` ou un template, il faut **rebuild + redéployer** l'artefact,
+> sinon vous testez l'ancienne version.
+
+### 7. Récapitulatif de l'ordre de démarrage
+
+1. `application.properties` créé et rempli (§2)
+2. `stripe listen …` lancé, `whsec_...` reporté dans `application.properties` (§3)
+3. `npm install && npm run build` (§4)
+4. `./mvnw package` (§5)
+5. déploiement Tomcat, puis ouvrir `http://localhost:8080/auth` (§6)
+
+---
 
 ## Tests
 
-Suite JUnit (domaine + application). Le plugin frontend casse `mvn test` (npm) ; contourner en invoquant
-les goals directement :
+Suite JUnit (domaine + application). Le plugin frontend casse `mvn test` (il tente un `npm install`) ;
+contourner en invoquant les goals directement :
 
 ```bash
 ./mvnw resources:resources compiler:compile resources:testResources compiler:testCompile surefire:test
 ```
+
+---
+
+## Documentation
+
+Toute la documentation est regroupée dans le dossier **[`/documentation`](documentation)** :
+
+- **Javadoc** — `documentation/javadoc/` (générée ; ouvrir `index.html`).
+- **Présentations architecturales** :
+  - `documentation/architecture-hexa-ddd-cqrs.md` — fonctionnement de l'architecture hexagonale, du DDD et
+    du CQRS dans le projet.
+  - `documentation/pattern-outbox.md` — fonctionnement du pattern outbox (livraison fiable des événements).
+- **Diagrammes** — `documentation/diagrams/` (Mermaid : contextes, modèle de domaine, séquences, etc.).
+
+À la racine, en complément : `ARCHITECTURE.md` (synthèse), `PAYMENT_FLOW.md` (séquence paiement),
+`MCD.md` (modèle de données), `API.md` (endpoints).
+
+---
 
 ## Structure du projet
 
@@ -137,23 +229,7 @@ src/main/java/fr/esgi/fx/kanban/
 ├── application/     # use cases : commands / queries / handlers, read models, listeners
 ├── infrastructure/  # adapters : H2, Stripe, SMTP, outbox, JdbcTemplate
 ├── presentation/    # servlets (API JSON + HTML), requests, middlewares
-└── configuration/   # AppContext (composition root), config H2/Thymeleaf
+└── configuration/   # AppContext (composition root), config H2 / Thymeleaf
 ```
 
-Contextes : **user**, **board**, **task**, **purchase**, **shared** (kernel partagé : `Email`, `Color`,
-`Label`, ports email, abstractions Command/Query…).
-
-## Documentation
-
-- **[ARCHITECTURE.md](ARCHITECTURE.md)** — décisions d'architecture et leur implémentation (Hexa / DDD / CQRS / Outbox).
-- **[PAYMENT_FLOW.md](PAYMENT_FLOW.md)** — diagramme de séquence du flux paiement / création de tableau.
-- **[MCD.md](MCD.md)** — modèle de données (diagramme entité-association).
-- **[API.md](API.md)** — référence des endpoints.
-
-## Limitations connues
-
-- **Base réinitialisée à chaque démarrage** (scripts de schéma rejoués au boot) — les données, y compris
-  les achats payés, ne survivent pas à un redémarrage.
-- **Console H2 exposée** sur le réseau (`-webAllowOthers`).
-
-Ces points sont issus d'une revue backend interne et restent à traiter.
+Contextes : **user**, **board**, **task**, **purchase**, **shared** (kernel partagé).
