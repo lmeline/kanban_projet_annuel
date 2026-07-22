@@ -3,8 +3,8 @@ package fr.esgi.fx.kanban.application.task.queries;
 import fr.esgi.fx.kanban.application.shared.queries.parameters.Pagination;
 import fr.esgi.fx.kanban.application.shared.readmodels.Paginator;
 import fr.esgi.fx.kanban.application.task.FakeTaskQueryRepository;
+import fr.esgi.fx.kanban.application.task.readmodels.AssignedTaskSummary;
 import fr.esgi.fx.kanban.application.task.readmodels.TaskReadModel;
-import fr.esgi.fx.kanban.application.task.readmodels.TaskSummary;
 import fr.esgi.fx.kanban.domain.task.valueobjects.TaskId;
 import fr.esgi.fx.kanban.domain.user.valueobjects.UserId;
 import org.junit.jupiter.api.BeforeEach;
@@ -84,11 +84,12 @@ class RetrieveUserTasksQueryHandlerTest {
         repository.addTask(TaskId.fromString(task3.taskId()), task3);
 
         RetrieveUserTasksQuery query = new RetrieveUserTasksQuery(userId, Pagination.defaultPagination());
-        Paginator<TaskSummary> result = handler.handle(query);
+        Paginator<AssignedTaskSummary> result = handler.handle(query);
 
         assertNotNull(result);
         assertEquals(2, result.items().size());
-        assertTrue(result.items().stream().allMatch(t -> t.assigneeId().equals(userId.toString())));
+        assertTrue(result.items().stream().map(AssignedTaskSummary::id).toList()
+                .containsAll(List.of(taskId1.toString(), taskId2.toString())));
     }
 
     @Test
@@ -96,7 +97,7 @@ class RetrieveUserTasksQueryHandlerTest {
     void shouldReturnEmptyIfNoTasks() {
         UserId userId = UserId.generate();
         RetrieveUserTasksQuery query = new RetrieveUserTasksQuery(userId, Pagination.defaultPagination());
-        Paginator<TaskSummary> result = handler.handle(query);
+        Paginator<AssignedTaskSummary> result = handler.handle(query);
 
         assertNotNull(result);
         assertTrue(result.items().isEmpty());

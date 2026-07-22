@@ -3,7 +3,7 @@ package fr.esgi.fx.kanban.presentation.task.servlets;
 import fr.esgi.fx.kanban.application.shared.queries.exceptions.QueryParameterException;
 import fr.esgi.fx.kanban.application.shared.readmodels.Paginator;
 import fr.esgi.fx.kanban.application.task.queries.RetrieveUserTasksQueryHandler;
-import fr.esgi.fx.kanban.application.task.readmodels.TaskSummary;
+import fr.esgi.fx.kanban.application.task.readmodels.AssignedTaskSummary;
 import fr.esgi.fx.kanban.presentation.shared.servlets.BaseApiServlet;
 import fr.esgi.fx.kanban.presentation.task.requests.RetrieveUserTasksRequest;
 import jakarta.servlet.ServletConfig;
@@ -32,7 +32,7 @@ public class RetrieveUserTasksServlet extends BaseApiServlet {
                 queryInt(req, "size")
         );
 
-        Paginator<TaskSummary> result = handler.handle(request.toQuery(getConnectedUser(req).id()));
+        Paginator<AssignedTaskSummary> result = handler.handle(request.toQuery(getConnectedUser(req).id()));
 
         sendSuccess(resp, Status.OK, result);
     }

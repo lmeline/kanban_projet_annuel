@@ -2,6 +2,7 @@
 -- Views first (they reference tables), then tables (FK order from leaves to roots).
 
 DROP VIEW IF EXISTS v_user_details;
+DROP VIEW IF EXISTS list_user_tasks;
 DROP VIEW IF EXISTS list_tasks;
 DROP VIEW IF EXISTS v_board_aggregate;
 DROP VIEW IF EXISTS v_task_aggregate;

@@ -2226,7 +2226,7 @@ body.rearranging .\!column[data-column-id] {
   top: 0;
   right: 0;
   bottom: 0;
-  width: min(480px, 100vw);
+  width: min(720px, 100vw);
   background: var(--zen-card);
   border-left: 1px solid var(--zen-border);
   box-shadow: -16px 0 40px rgba(0, 0, 0, .16);
@@ -2236,6 +2236,7 @@ body.rearranging .\!column[data-column-id] {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .task-panel.open {
@@ -2420,6 +2421,7 @@ body.rearranging .\!column[data-column-id] {
     .comment-edit-zone .ProseMirror {
   outline: none;
   min-height: 32px;
+  overflow-wrap: anywhere;
 }
 
 #editor-zone .ProseMirror h1,
@@ -2722,6 +2724,7 @@ body.rearranging .\!column[data-column-id] {
   font-size: 12px;
   color: var(--zen-text);
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .task-comment-content p:first-child {
@@ -3093,6 +3096,14 @@ body.rearranging .\!column[data-column-id] {
 
 .justify-between {
   justify-content: space-between
+}
+
+.gap-1 {
+  gap: 0.25rem
+}
+
+.gap-1\.5 {
+  gap: 0.375rem
 }
 
 .gap-2 {
@@ -3576,6 +3587,10 @@ body.rearranging .\!column[data-column-id] {
 
 .opacity-40 {
   opacity: 0.4
+}
+
+.opacity-70 {
+  opacity: 0.7
 }
 
 .shadow-2xl {
