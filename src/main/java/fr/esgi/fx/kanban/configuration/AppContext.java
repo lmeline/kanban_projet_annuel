@@ -131,7 +131,7 @@ public class AppContext implements ServletContextListener {
                 new UserLoginCommandHandler(passwordHasher, userWriteRepository),
                 new UserUpdateInfosCommandHandler(userWriteRepository),
                 new UserChangePasswordCommandHandler(userWriteRepository, passwordHasher),
-                new UserDeleteAccountCommandHandler(userWriteRepository),
+                new UserDeleteAccountCommandHandler(userWriteRepository, boardWriteRepository),
 
                 // Queries
                 new RetrieveUserQueryHandler(userQueryRepository),

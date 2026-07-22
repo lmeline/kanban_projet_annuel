@@ -2,6 +2,7 @@ package fr.esgi.fx.kanban.infrastructure.board.persistence;
 
 import fr.esgi.fx.kanban.application.task.ports.BoardMembershipChecker;
 import fr.esgi.fx.kanban.application.task.ports.TaskIntegrityChecker;
+import fr.esgi.fx.kanban.application.user.ports.BoardOwnershipChecker;
 import fr.esgi.fx.kanban.domain.board.Board;
 import fr.esgi.fx.kanban.domain.board.BoardMember;
 import fr.esgi.fx.kanban.domain.board.Column;
@@ -23,7 +24,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class H2BoardRepository extends H2Repository
-        implements BoardRepository, BoardMembershipChecker, TaskIntegrityChecker {
+        implements BoardRepository, BoardMembershipChecker, TaskIntegrityChecker, BoardOwnershipChecker {
     public H2BoardRepository(JdbcTemplate database) {
         super(database);
     }
@@ -169,6 +170,19 @@ public class H2BoardRepository extends H2Repository
             ).orElse(false);
         } catch (DatabaseException e) {
             throw new BoardMembershipChecker.Failure(e);
+        }
+    }
+
+    @Override
+    public boolean ownsAnyBoard(UserId userId) {
+        try {
+            return database.queryOne(
+                    "SELECT EXISTS(SELECT 1 FROM boards_members WHERE user_id = ? AND board_role = 'OWNER') AS present",
+                    rs -> rs.getBoolean("present"),
+                    userId.value()
+            ).orElse(false);
+        } catch (DatabaseException e) {
+            throw new BoardOwnershipChecker.Failure(e);
         }
     }
 

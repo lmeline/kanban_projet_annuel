@@ -48,6 +48,12 @@ public class UserException extends RuntimeException {
         }
     }
 
+    public static class OwnsBoards extends UserException {
+        public OwnsBoards(UserId id) {
+            super("Impossible de supprimer un utilisateur propriétaire d'un ou plusieurs tableaux : " + id.value());
+        }
+    }
+
     private UserException(String message) {
         super(message);
     }
