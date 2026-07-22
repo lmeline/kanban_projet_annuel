@@ -9,7 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 public abstract class BaseMiddleware implements Filter {
     protected static final List<String> PUBLIC_ROUTES = List.of(
-            "/auth", "/forgot-password", "/api/auth/login", "/api/auth/register",
+            "/auth", "/api/auth/login", "/api/auth/register",
             // Stripe webhook: server-to-server, no session nor CSRF token.
             "/api/payments/webhook"
     );
