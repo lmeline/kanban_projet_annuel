@@ -1082,6 +1082,13 @@ body.rearranging .\!column[data-column-id] {
   font-size: 13px;
 }
 
+.member-search-input {
+  width: 100%;
+  height: auto;
+  padding: 14px;
+  font-size: 14px;
+}
+
 .input-add-column-label:focus,
     .input-edit-title:focus,
     .member-search-input:focus,

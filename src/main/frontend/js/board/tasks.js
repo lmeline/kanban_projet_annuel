@@ -40,12 +40,17 @@ export function initTasks(boardId) {
         );
     }
 
-    const membersById = new Map(
-        [...document.querySelectorAll('.member-avatar[data-user-id]')].map(el => [
-            el.dataset.userId,
-            {name: el.title || '?'}
-        ])
-    );
+    // Re-read live each time: a member added via the "add member" popover appends
+    // a new .member-avatar to the DOM without reloading the page, and the
+    // new-task assignee dropdown must see it immediately.
+    function membersById() {
+        return new Map(
+            [...document.querySelectorAll('.member-avatar[data-user-id]')].map(el => [
+                el.dataset.userId,
+                {name: el.title || '?'}
+            ])
+        );
+    }
 
     function buildTaskCard(task) {
         const card = document.createElement('div');
@@ -100,7 +105,7 @@ export function initTasks(boardId) {
         footer.appendChild(meta);
 
         if (task.assigneeId) {
-            const m = membersById.get(task.assigneeId);
+            const m = membersById().get(task.assigneeId);
             const a = document.createElement('div');
             a.className = 'task-assignee member-avatar';
             a.title = m?.name || task.assigneeId;
@@ -312,7 +317,7 @@ export function initTasks(boardId) {
         unassignedOpt.value = '';
         unassignedOpt.textContent = 'Non assigné';
         assigneeSelect.appendChild(unassignedOpt);
-        for (const [id, info] of membersById.entries()) {
+        for (const [id, info] of membersById().entries()) {
             const opt = document.createElement('option');
             opt.value = id;
             opt.textContent = info.name || '—';

@@ -3015,12 +3015,14 @@
         ])
       );
     }
-    const membersById = new Map(
-      [...document.querySelectorAll(".member-avatar[data-user-id]")].map((el) => [
-        el.dataset.userId,
-        { name: el.title || "?" }
-      ])
-    );
+    function membersById() {
+      return new Map(
+        [...document.querySelectorAll(".member-avatar[data-user-id]")].map((el) => [
+          el.dataset.userId,
+          { name: el.title || "?" }
+        ])
+      );
+    }
     function buildTaskCard(task) {
       const card = document.createElement("div");
       card.className = "task-card";
@@ -3065,7 +3067,7 @@
       }
       footer.appendChild(meta);
       if (task.assigneeId) {
-        const m = membersById.get(task.assigneeId);
+        const m = membersById().get(task.assigneeId);
         const a = document.createElement("div");
         a.className = "task-assignee member-avatar";
         a.title = m?.name || task.assigneeId;
@@ -3249,7 +3251,7 @@
       unassignedOpt.value = "";
       unassignedOpt.textContent = "Non assign\xE9";
       assigneeSelect.appendChild(unassignedOpt);
-      for (const [id, info] of membersById.entries()) {
+      for (const [id, info] of membersById().entries()) {
         const opt = document.createElement("option");
         opt.value = id;
         opt.textContent = info.name || "\u2014";
