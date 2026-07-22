@@ -159,8 +159,9 @@ npm run watch:js       # dans un autre
 
 ### 6. Lancement
 
-Déployer le WAR sur **Tomcat au contexte racine (`/`)**, ou lancer via une configuration Tomcat de l'IDE
-(artefact *war exploded*). L'application est alors disponible sur `http://localhost:8080` :
+**Installer Tomcat** (11 / Jakarta EE 10) s'il ne l'est pas déjà, puis le configurer dans l'IDE avec un
+artefact **war exploded** pointant sur le contexte racine **`/`**. L'application est alors disponible sur
+`http://localhost:8080` :
 
 - authentification : `/auth`
 - dashboard : `/home`
