@@ -2,8 +2,11 @@
 
 Paginated list of tasks assigned to the connected user (dashboard).
 
-Read side (CQRS): the handler delegates to `TaskQueryRepository` which returns paginated **read models**
-(`TaskSummary`) projected from a SQL view.
+Read side (CQRS): the handler delegates to `TaskQueryRepository`, which returns paginated
+**`AssignedTaskSummary`** read models projected from the dedicated `list_user_tasks` view. This is a
+**screen-specific projection** distinct from `TaskSummary` (the board kanban grid): the dashboard spans
+several boards, so the labels the front cannot resolve locally are resolved server-side — board name,
+task type (name + color) and column (name + color).
 
 ```mermaid
 ---
@@ -23,17 +26,22 @@ classDiagram
     namespace Application {
         class RetrieveUserTasksQuery
         class RetrieveUserTasksQueryHandler {
-            +handle(RetrieveUserTasksQuery) Paginator~TaskSummary~
+            +handle(RetrieveUserTasksQuery) Paginator~AssignedTaskSummary~
         }
         class QueryHandler~Q,R~ {
             <<interface>>
         }
         class TaskQueryRepository {
             <<interface>>
-            +retrieveUserTasks(RetrieveUserTasksQuery) Paginator~TaskSummary~
+            +retrieveUserTasks(RetrieveUserTasksQuery) Paginator~AssignedTaskSummary~
         }
-        class TaskSummary {
+        class AssignedTaskSummary {
             <<read model>>
+            +boardName
+            +taskTypeName
+            +taskTypeColor
+            +columnName
+            +columnColor
         }
     }
 
@@ -47,11 +55,14 @@ classDiagram
 
     RetrieveUserTasksServlet --> RetrieveUserTasksQueryHandler : handler
     RetrieveUserTasksQueryHandler --> TaskQueryRepository : repository
-    TaskQueryRepository ..> TaskSummary : projects
+    TaskQueryRepository ..> AssignedTaskSummary : projects
 
     RetrieveUserTasksServlet ..> RetrieveUserTasksRequest : builds
     RetrieveUserTasksRequest ..> RetrieveUserTasksQuery : toQuery()
 ```
+
+> `list_user_tasks` joins `list_tasks` with `boards`, `task_types` and `columns` to add the display
+> labels. `TaskSummary` / `list_tasks` and the board-grid path (`retrieveBoardTasks`) are left untouched.
 
 ## Error mapping
 
