@@ -29,7 +29,6 @@ import java.util.Optional;
  *     the event's assignee is no longer the current one — a stale fact does
  *     not deserve an email.</li>
  * </ul>
- * </p>
  *
  * <p>Resolves the assignee via the user query port at processing time so the
  * notification reflects the most up-to-date user record. If the user no longer

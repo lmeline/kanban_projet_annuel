@@ -3,7 +3,6 @@ package fr.esgi.fx.kanban.infrastructure.purchase.adapters;
 import fr.esgi.fx.kanban.application.purchase.ports.CheckoutGateway;
 import fr.esgi.fx.kanban.domain.board.valueobjects.BoardId;
 import fr.esgi.fx.kanban.domain.purchase.valueobjects.PurchaseId;
-import fr.esgi.fx.kanban.domain.shared.valueobjects.Color;
 import fr.esgi.fx.kanban.domain.shared.valueobjects.Email;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

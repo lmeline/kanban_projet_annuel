@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -25,9 +26,12 @@ import java.util.Properties;
 public class H2DatabaseConfig {
     private static final String PROPERTIES_FILE = "/application.properties";
 
-    /** SQL scripts executed in order on first pool creation, from classpath. */
+    /**
+     * Schema creation scripts, run in order from the classpath — but only the first time the database
+     * is created (see {@link #getPool()}). An existing database is left untouched across restarts;
+     * nothing is dropped at boot. Resetting is done by deleting the database files (see README).
+     */
     private static final List<String> SCHEMA_SCRIPTS = List.of(
-            "/db/00-teardown.sql",
             "/db/01-tables.sql",
             "/db/02-views.sql",
             "/db/03-seeds.sql"
@@ -58,9 +62,13 @@ public class H2DatabaseConfig {
                     String jdbcUrl = "jdbc:h2:" + dbPath
                             + ";AUTO_SERVER=TRUE;MODE=MySQL;DATABASE_TO_LOWER=TRUE";
 
+                    // The database is initialized only when it does not exist yet. Opening the pool
+                    // creates the .mv.db file, so this must be checked before.
+                    boolean freshDatabase = !Files.exists(Path.of(dbPath + ".mv.db"));
+
                     try {
                         webServer = org.h2.tools.Server
-                                .createWebServer("-web", "-webAllowOthers", "-webPort", webPort)
+                                .createWebServer("-web", "-webPort", webPort)
                                 .start();
                         System.out.println("H2 Console : " + webServer.getURL());
                     } catch (SQLException e) {
@@ -77,7 +85,12 @@ public class H2DatabaseConfig {
                     System.out.println("H2 fichier : " + dbPath + ".mv.db");
 
                     dataSource = new HikariDataSource(config);
-                    initSchema(dataSource);
+
+                    // Create tables/views/seeds only for a brand-new database; an existing one is
+                    // preserved across restarts. Reset = delete the .mv.db file (see README).
+                    if (freshDatabase) {
+                        initSchema(dataSource);
+                    }
                 }
             }
         }
