@@ -53,3 +53,9 @@ classDiagram
     BoardPurchaseConfirmedListener ..> CreateBoardCommand : builds
     CreateBoardCommandHandler ..> Board : orchestrates
 ```
+
+## Error handling
+
+No HTTP contract: this use case is invoked by the outbox listener, not by a servlet. A
+`BoardException.RepositoryFailure` (or any failure) is surfaced to the outbox worker, which retries and
+eventually dead-letters the event. Creation is idempotent, so a retry after a partial success is safe.

@@ -28,7 +28,6 @@ import java.util.List;
  *     <li>{@code payload} — the event serialised as JSON, so the dispatcher can
  *     reconstruct the full event later.</li>
  * </ul>
- * </p>
  */
 public final class OutboxWriter extends H2Repository {
     private final ObjectMapper objectMapper;

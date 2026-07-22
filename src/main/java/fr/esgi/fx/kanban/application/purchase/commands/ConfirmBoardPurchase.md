@@ -59,3 +59,17 @@ classDiagram
     ConfirmBoardPurchaseCommandHandler ..> BoardPurchase : orchestrates
     BoardPurchase ..> BoardPurchaseConfirmedEvent : emits
 ```
+
+## Error mapping
+
+Entry point is `StripeWebhookServlet` (a Stripe webhook, not a REST endpoint) — it answers Stripe with a
+status rather than mapping domain exceptions per case:
+
+| Condition | HTTP |
+|---|---|
+| success, or event other than `checkout.session.completed` | 200 |
+| invalid Stripe signature | 400 |
+| missing `client_reference_id` | 500 |
+| `PurchaseException.NotFound` (unknown purchase) or any other failure | 500 |
+
+Answering 5xx (instead of acknowledging) makes Stripe retry the webhook — the confirmation is not lost.

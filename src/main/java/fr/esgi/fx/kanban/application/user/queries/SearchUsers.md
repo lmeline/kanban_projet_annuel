@@ -52,3 +52,11 @@ classDiagram
     SearchUsersServlet ..> SearchUsersRequest : builds
     SearchUsersRequest ..> SearchUsersQuery : toQuery()
 ```
+
+## Error mapping
+
+The servlet does not override `handleException`; errors fall through to the base handler.
+
+| Exception | Raised by | HTTP |
+|---|---|---|
+| `UserException.RepositoryFailure` | database / I/O failure | 500 |

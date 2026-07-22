@@ -63,3 +63,11 @@ classDiagram
     AddCommentRequest ..> AddCommentCommand : toCommand()
     AddCommentCommandHandler ..> Task : orchestrates
 ```
+
+## Error mapping
+
+| Exception | Raised by | HTTP |
+|---|---|---|
+| `RequestValidationException` | invalid request body | 400 |
+| `TaskException.NotFound` | task not found | 404 |
+| `TaskException.RepositoryFailure` | database / I/O failure | 500 |

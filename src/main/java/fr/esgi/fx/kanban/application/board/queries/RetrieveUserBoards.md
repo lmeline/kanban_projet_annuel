@@ -52,3 +52,10 @@ classDiagram
     RetrieveUserBoardsServlet ..> RetrieveUserBoardsRequest : builds
     RetrieveUserBoardsRequest ..> RetrieveUserBoardsQuery : toQuery()
 ```
+
+## Error mapping
+
+| Exception | Raised by | HTTP |
+|---|---|---|
+| `QueryParameterException` | invalid pagination parameters | 400 |
+| `BoardException.RepositoryFailure` | database / I/O failure | 500 |

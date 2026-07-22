@@ -146,3 +146,24 @@ classDiagram
     RemoveAttachmentServlet ..> RemoveAttachmentRequest : parses
     AttachmentService ..> Task : orchestrates
 ```
+
+## Error mapping — Add
+
+| Exception | Raised by | HTTP |
+|---|---|---|
+| `RequestValidationException` | missing or invalid uploaded file | 400 |
+| `IdentifierException` | malformed task id | 400 |
+| `TaskException.NotFound` | task not found | 404 |
+| `TaskException.Unauthorized` | author is not a board member | 403 |
+| `FileNameException` | invalid file name | 422 |
+| `AttachmentStorage.Failure` | file storage error | 500 |
+
+## Error mapping — Remove
+
+| Exception | Raised by | HTTP |
+|---|---|---|
+| `RequestValidationException` | invalid request body | 400 |
+| `TaskException.NotFound` | task not found | 404 |
+| `TaskException.AttachmentNotFound` | attachment not found | 404 |
+| `TaskException.Unauthorized` | author is not a board member | 403 |
+| `TaskException.RepositoryFailure` | database / I/O failure | 500 |

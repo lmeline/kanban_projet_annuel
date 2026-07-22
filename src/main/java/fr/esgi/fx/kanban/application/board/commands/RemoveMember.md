@@ -72,3 +72,14 @@ classDiagram
     RemoveMemberRequest ..> RemoveMemberCommand : toCommand()
     RemoveMemberCommandHandler ..> Board : orchestrates
 ```
+
+## Error mapping
+
+| Exception | Raised by | HTTP |
+|---|---|---|
+| `RequestValidationException` | invalid request body | 400 |
+| `BoardException.NotFound` | target board does not exist | 404 |
+| `BoardException.MemberNotFound` | member not on the board | 404 |
+| `BoardException.Unauthorized` | role below OWNER | 403 |
+| `BoardException.OwnerProtected` | cannot remove the owner | 409 |
+| `BoardException.RepositoryFailure` | database / I/O failure | 500 |

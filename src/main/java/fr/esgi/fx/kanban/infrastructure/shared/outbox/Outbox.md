@@ -1,21 +1,54 @@
 # Outbox Pattern
 
 Guarantees **at-least-once** delivery of domain events without a distributed commit: the event is written
-to the `outbox` table **in the same transaction** as the aggregate mutation, then relayed asynchronously
-by a scheduled worker.
+to the `outbox_events` table **in the same transaction** as the aggregate mutation, then relayed
+asynchronously by a scheduled worker. This decouples "the state changed" from "the side effect happened"
+(email, board creation) while keeping them consistent.
 
-## Write path (transactional)
+```mermaid
+flowchart LR
+    H["Command handler"]
 
-1. the aggregate accumulates its `DomainEvent`s and exposes them via `pullEvents()`;
-2. the write-side repository (e.g. `H2TaskRepository`) calls `OutboxWriter.write(conn, events)` **on the
-   same `Connection`** as the `save` → either everything commits, or nothing does.
+    subgraph TX["① Write — one DB transaction"]
+        direction TB
+        AGG["Aggregate<br/>pullEvents()"]
+        REPO["Write repository<br/>save() + OutboxWriter.write(conn, …)"]
+        DT[("domain tables")]
+        OBX[("outbox_events")]
+        AGG --> REPO
+        REPO --> DT
+        REPO --> OBX
+    end
 
-## Dispatch path (asynchronous)
+    subgraph RELAY["② Async relay — scheduled worker"]
+        direction TB
+        W["ScheduledOutboxWorker<br/>poll unprocessed rows"]
+        D["OutboxDispatcher<br/>route by event type"]
+        L1["TaskAssignedListener<br/>→ send email"]
+        L2["BoardPurchaseConfirmedListener<br/>→ CreateBoard (idempotent)"]
+        W --> D
+        D --> L1
+        D --> L2
+    end
 
-3. `ScheduledOutboxWorker` (every 3 s, in batches of 50, ≤ 5 attempts) reads the unprocessed `outbox`
-   rows and passes them to `OutboxDispatcher`;
-4. `OutboxDispatcher` deserializes the payload and **routes by type** to the right listener;
-5. `ScheduledOutboxCleaner` purges processed rows (> 30 days).
+    H --> AGG
+    OBX -.->|poll| W
+    CLEAN["ScheduledOutboxCleaner"] -.->|purge processed| OBX
+```
+
+**Why it works**
+
+- **Atomicity (①)** — the event lands in `outbox_events` on the *same* `Connection` as the aggregate
+  `save`. Either both commit or neither does; no "state saved but event lost" window.
+- **Async & resilient (②)** — `ScheduledOutboxWorker` polls in batches (50, ≤ 5 attempts), hands rows to
+  `OutboxDispatcher`, which deserializes the JSON payload and **routes by event type** to the listener.
+- **At-least-once → idempotent consumers** — a row may be delivered more than once (retry after a crash),
+  so listeners must tolerate replays: `CreateBoard` skips if the board already exists.
+- **Cleanup** — `ScheduledOutboxCleaner` purges processed rows (older than 30 days).
+
+## Classes
+
+Structural view of the pieces involved.
 
 ```mermaid
 ---
@@ -97,6 +130,5 @@ classDiagram
     OutboxDispatcher ..> OutboxRow : routes by type
 ```
 
-> Note: `DomainEvent` is serialized to JSON by an `ObjectMapper` (`payload` column), and its `type`
-> (the class's simple name) is used for routing on the `OutboxDispatcher` side. These Jackson details are
-> confined to the infrastructure.
+> The `payload` column holds the `DomainEvent` serialized to JSON; its `type` (the class's simple name)
+> drives the routing in `OutboxDispatcher`. These Jackson details stay confined to the infrastructure.

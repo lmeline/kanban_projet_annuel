@@ -34,3 +34,9 @@ classDiagram
     BoardPurchaseConfirmedListener ..> BoardPurchaseConfirmedEvent : reacts to
     BoardPurchaseConfirmedListener ..> CreateBoardCommand : builds
 ```
+
+## Error handling
+
+No HTTP contract: this listener runs in the outbox worker and delegates to `CreateBoard`. A failure is
+retried by the worker and eventually dead-lettered; `CreateBoard` being idempotent, a retry after a
+partial success does not create a duplicate board.

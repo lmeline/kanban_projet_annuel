@@ -51,3 +51,12 @@ classDiagram
 
     RetrieveBoardServlet ..> RetrieveBoardQuery : builds
 ```
+
+## Error mapping
+
+| Exception | Raised by | HTTP |
+|---|---|---|
+| `RequestValidationException` | invalid path | 404 |
+| `IdentifierException` | malformed board id | 404 |
+| `BoardException.NotFound` | board not found | 404 |
+| `BoardException.RepositoryFailure` | database / I/O failure | 500 |

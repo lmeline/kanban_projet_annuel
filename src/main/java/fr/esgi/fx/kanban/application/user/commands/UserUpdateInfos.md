@@ -62,3 +62,13 @@ classDiagram
     UserUpdateInfosRequest ..> UserUpdateInfosCommand : toCommand()
     UserUpdateInfosCommandHandler ..> User : orchestrates
 ```
+
+## Error mapping
+
+| Exception | Raised by | HTTP |
+|---|---|---|
+| `RequestValidationException` | invalid request body | 400 |
+| `UserException.NotFound` | user not found | 404 |
+| `UserException.UserNameAlreadyTaken` | username already taken | 409 |
+| `UserException.EmailAlreadyTaken` | email already registered | 409 |
+| `UserException.RepositoryFailure` | database / I/O failure | 500 |

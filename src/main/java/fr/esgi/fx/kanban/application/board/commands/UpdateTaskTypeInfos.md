@@ -63,3 +63,15 @@ classDiagram
     UpdateTaskTypeInfosRequest ..> UpdateTaskTypeInfosCommand : toCommand()
     UpdateTaskTypeInfosCommandHandler ..> Board : orchestrates
 ```
+
+## Error mapping
+
+| Exception | Raised by | HTTP |
+|---|---|---|
+| `RequestValidationException` | invalid request body | 400 |
+| `BoardException.NotFound` | target board does not exist | 404 |
+| `BoardException.Unauthorized` | role below ADMIN | 403 |
+| `BoardException.TaskTypeNotFound` | task type not found | 404 |
+| `BoardException.TaskTypeLabelAlreadyTaken` | label already used on the board | 409 |
+| `BoardException.TaskTypeColorAlreadyTaken` | color already used on the board | 409 |
+| `BoardException.RepositoryFailure` | database / I/O failure | 500 |

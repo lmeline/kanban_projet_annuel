@@ -23,9 +23,9 @@ import java.io.InputStream;
  * Authorisation, persistence and rollback are all handled here so the domain stays
  * agnostic of any IO concern.</p>
  *
- * @implNote Living with {@code InputStream} in the application layer is a
- *           pragmatic concession typical of upload pipelines: the IO concept is
- *           kept at the boundary, the domain remains free of it.
+ * <p>Implementation note: living with {@code InputStream} in the application layer is a
+ * pragmatic concession typical of upload pipelines: the IO concept is kept at the
+ * boundary, the domain remains free of it.
  */
 public final class AttachmentService {
 
@@ -54,9 +54,9 @@ public final class AttachmentService {
      *         {@link AttachmentStorage#store} (the storage derives a path from the id)</li>
      *     <li>add the attachment to the aggregate and persist it</li>
      * </ol>
-     * Authorisation is checked <em>before</em> writing to storage so a refused
+     * <p>Authorisation is checked <em>before</em> writing to storage so a refused
      * upload doesn't waste an IO. A {@link AttachmentStorage#delete} rollback is
-     * triggered only if step 4 (persistence) raises after the binary is on disk.</p>
+     * triggered only if step 4 (persistence) raises after the binary is on disk.
      *
      * @return the identity of the newly attached file.
      */
@@ -93,9 +93,9 @@ public final class AttachmentService {
      *     <li>remove it from the aggregate and persist the change</li>
      *     <li>best-effort delete the binary on disk</li>
      * </ol>
-     * Persistence happens <em>before</em> the storage delete so a failed file
+     * <p>Persistence happens <em>before</em> the storage delete so a failed file
      * delete leaves at worst an orphan file (cleanable later by a cron),
-     * never a row pointing to a missing file.</p>
+     * never a row pointing to a missing file.
      */
     public void remove(UserId authorId, TaskId taskId, AttachmentId attachmentId) {
         Task task = taskRepository.findById(taskId)

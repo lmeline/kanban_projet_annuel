@@ -83,3 +83,13 @@ classDiagram
     CreateTaskCommandHandler ..> Task : orchestrates
     Task ..> TaskAssignedEvent : emits (if assigned)
 ```
+
+## Error mapping
+
+| Exception | Raised by | HTTP |
+|---|---|---|
+| `RequestValidationException` | invalid request body | 400 |
+| `TaskException.Unauthorized` | author is not a board member | 403 |
+| `TaskException.IntegrityViolation` | column or type not in the board | 422 |
+| `TaskException.InvalidUser` | assignee is not a board member | 422 |
+| `TaskException.RepositoryFailure` | database / I/O failure | 500 |

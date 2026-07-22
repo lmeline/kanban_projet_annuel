@@ -76,3 +76,13 @@ classDiagram
     ChangeAssignmentCommandHandler ..> Task : orchestrates
     Task ..> TaskAssignedEvent : emits (assignUser)
 ```
+
+## Error mapping
+
+| Exception | Raised by | HTTP |
+|---|---|---|
+| `RequestValidationException` | invalid request body | 400 |
+| `TaskException.NotFound` | task not found | 404 |
+| `TaskException.Unauthorized` | author is not a board member | 403 |
+| `TaskException.InvalidUser` | assignee is not a board member | 422 |
+| `TaskException.RepositoryFailure` | database / I/O failure | 500 |

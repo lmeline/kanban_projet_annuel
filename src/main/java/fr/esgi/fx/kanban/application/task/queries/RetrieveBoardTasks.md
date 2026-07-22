@@ -53,3 +53,11 @@ classDiagram
     RetrieveBoardTasksServlet ..> RetrieveBoardTasksRequest : builds
     RetrieveBoardTasksRequest ..> RetrieveBoardTasksQuery : toQuery()
 ```
+
+## Error mapping
+
+The servlet does not override `handleException`; errors fall through to the base handler.
+
+| Exception | Raised by | HTTP |
+|---|---|---|
+| `TaskException.RepositoryFailure` | database / I/O failure | 500 |

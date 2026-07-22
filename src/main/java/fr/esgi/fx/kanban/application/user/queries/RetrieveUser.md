@@ -50,3 +50,10 @@ classDiagram
 
     UserInfosPageServlet ..> RetrieveUserQuery : builds
 ```
+
+## Error mapping
+
+| Exception | Raised by | HTTP |
+|---|---|---|
+| `UserException.NotFound` | user not found | 404 |
+| `UserException.RepositoryFailure` | database / I/O failure | 500 |

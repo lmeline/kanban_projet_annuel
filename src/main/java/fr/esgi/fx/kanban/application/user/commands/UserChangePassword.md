@@ -67,3 +67,13 @@ classDiagram
     UserChangePasswordRequest ..> UserChangePasswordCommand : toCommand()
     UserChangePasswordCommandHandler ..> User : orchestrates
 ```
+
+## Error mapping
+
+| Exception | Raised by | HTTP |
+|---|---|---|
+| `RequestValidationException` | invalid request body | 400 |
+| `UserException.InvalidCredentials` | wrong current password | 401 |
+| `UserException.IdenticalPassword` | new password identical to the current one | 400 |
+| `UserException.NotFound` | user not found | 404 |
+| `UserException.RepositoryFailure` | database / I/O failure | 500 |

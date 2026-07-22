@@ -5,71 +5,14 @@ Starts a board purchase: creates a `BoardPurchase` aggregate (which **pre-genera
 the checkout URL. Cross-context read of the buyer's email via `UserQueryRepository`.
 
 ```mermaid
----
-config:
-  class:
-    hideEmptyMembersBox: true
----
-classDiagram
-    direction LR
-
-    namespace Presentation {
-        class BoardCheckoutServlet
-        class BaseApiServlet
-        class BoardCheckoutRequest
-    }
-
-    namespace Application {
-        class InitiateBoardPurchaseCommand
-        class InitiateBoardPurchaseCommandHandler {
-            +handle(InitiateBoardPurchaseCommand) String
-        }
-        class Command {
-            <<interface>>
-        }
-        class ResultingCommandHandler~C,R~ {
-            <<interface>>
-        }
-        class BoardPurchaseRepository {
-            <<interface>>
-            +save(BoardPurchase) void
-        }
-        class CheckoutGateway {
-            <<interface>>
-            +createSession(PurchaseId, BoardId, Email) CheckoutSession
-        }
-        class UserQueryRepository {
-            <<interface>>
-            +retrieveUser(UserId) Optional~UserReadModel~
-        }
-    }
-
-    namespace Domain {
-        class BoardPurchase {
-            <<aggregate root>>
-            +create(...)$ BoardPurchase
-        }
-    }
-
-    namespace Infrastructure {
-        class H2BoardPurchaseRepository
-        class StripeCheckoutGateway
-        class H2UserQueryRepository
-    }
-
-    BoardCheckoutServlet --|> BaseApiServlet
-    InitiateBoardPurchaseCommand ..|> Command
-    InitiateBoardPurchaseCommandHandler ..|> ResultingCommandHandler
-    H2BoardPurchaseRepository ..|> BoardPurchaseRepository
-    StripeCheckoutGateway ..|> CheckoutGateway
-    H2UserQueryRepository ..|> UserQueryRepository
-
-    BoardCheckoutServlet --> InitiateBoardPurchaseCommandHandler : handler
-    InitiateBoardPurchaseCommandHandler --> BoardPurchaseRepository : saves
-    InitiateBoardPurchaseCommandHandler --> CheckoutGateway : checkoutGateway
-    InitiateBoardPurchaseCommandHandler --> UserQueryRepository : userQueryRepository
-
-    BoardCheckoutServlet ..> BoardCheckoutRequest : parses
-    BoardCheckoutRequest ..> InitiateBoardPurchaseCommand : toCommand()
-    InitiateBoardPurchaseCommandHandler ..> BoardPurchase : orchestrates
+v
 ```
+
+## Error mapping
+
+| Exception | Raised by | HTTP |
+|---|---|---|
+| `RequestValidationException` | invalid request body | 400 |
+| `CheckoutGateway.Failure` | payment provider failure | 502 |
+| `PurchaseException.UnknownUser` | buyer account not found (falls to the default handler) | 500 |
+| _other_ (e.g. repository failure) | unexpected failure | 500 |

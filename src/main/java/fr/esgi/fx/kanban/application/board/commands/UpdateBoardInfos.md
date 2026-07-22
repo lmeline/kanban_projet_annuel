@@ -60,3 +60,12 @@ classDiagram
     UpdateBoardInfosRequest ..> UpdateBoardInfosCommand : toCommand()
     UpdateBoardInfosCommandHandler ..> Board : orchestrates
 ```
+
+## Error mapping
+
+| Exception | Raised by | HTTP |
+|---|---|---|
+| `RequestValidationException` | invalid request body | 400 |
+| `BoardException.NotFound` | target board does not exist | 404 |
+| `BoardException.Unauthorized` | role below ADMIN | 403 |
+| `BoardException.RepositoryFailure` | database / I/O failure | 500 |

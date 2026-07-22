@@ -62,9 +62,6 @@ classDiagram
     class BoardRowMapper
     class TaskReadModelRowMapper
 
-    JdbcTemplate +-- RowMapperFn : RowMapper~T~
-    JdbcTemplate +-- TransactionCallback
-
     H2BoardRepository --|> H2Repository
     H2TaskRepository --|> H2Repository
     H2BoardQueryRepository --|> H2Repository
@@ -80,7 +77,8 @@ classDiagram
 
     H2BoardRepository ..> BoardRowMapper : maps via
     H2BoardQueryRepository ..> BoardRowMapper : maps via
-    JdbcTemplate ..> RowMapperFn : applies
+    JdbcTemplate ..> RowMapperFn : applies (nested)
+    JdbcTemplate ..> TransactionCallback : runs (nested)
 ```
 
 > `RowMapperFn~T~` here represents the nested `JdbcTemplate.RowMapper<T>` interface (renamed in the

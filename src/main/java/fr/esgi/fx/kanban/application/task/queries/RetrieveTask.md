@@ -51,3 +51,11 @@ classDiagram
 
     RetrieveTaskServlet ..> RetrieveTaskQuery : builds
 ```
+
+## Error mapping
+
+| Exception | Raised by | HTTP |
+|---|---|---|
+| `IdentifierException` | malformed task id | 404 |
+| `TaskException.NotFound` | task not found | 404 |
+| `TaskException.RepositoryFailure` | database / I/O failure | 500 |

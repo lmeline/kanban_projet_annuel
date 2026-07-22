@@ -59,3 +59,9 @@ classDiagram
 
     TaskAssignedListener ..> TaskAssignedEvent : reacts to
 ```
+
+## Error handling
+
+No HTTP contract: this listener runs in the outbox worker. If the recipient no longer exists it raises
+`NotificationException.RecipientNotFound`; an SMTP failure raises `EmailSender.Failure`. Either way the
+event is retried by the worker and eventually dead-lettered.

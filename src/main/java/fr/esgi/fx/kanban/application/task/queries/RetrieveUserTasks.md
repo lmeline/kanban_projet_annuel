@@ -52,3 +52,10 @@ classDiagram
     RetrieveUserTasksServlet ..> RetrieveUserTasksRequest : builds
     RetrieveUserTasksRequest ..> RetrieveUserTasksQuery : toQuery()
 ```
+
+## Error mapping
+
+| Exception | Raised by | HTTP |
+|---|---|---|
+| `QueryParameterException` | invalid pagination parameters | 400 |
+| `TaskException.RepositoryFailure` | database / I/O failure | 500 |

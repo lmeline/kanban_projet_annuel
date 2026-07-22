@@ -62,3 +62,13 @@ classDiagram
     RemoveCommentRequest ..> RemoveCommentCommand : toCommand()
     RemoveCommentCommandHandler ..> Task : orchestrates
 ```
+
+## Error mapping
+
+| Exception | Raised by | HTTP |
+|---|---|---|
+| `RequestValidationException` | invalid request body | 400 |
+| `TaskException.NotFound` | task not found | 404 |
+| `TaskException.CommentNotFound` | comment not found | 404 |
+| `TaskException.NotCommentAuthor` | not the comment's author | 403 |
+| `TaskException.RepositoryFailure` | database / I/O failure | 500 |
