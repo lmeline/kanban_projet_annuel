@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Erreur ' + ${status}">Erreur</title>
+
+    <link rel="stylesheet" th:href="@{/static/css/main.css}">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+            href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700&family=Zain:wght@300;400;700&display=swap"
+            rel="stylesheet">
+</head>
+<body class="bg-zen-light-bg text-zen-light-text dark:bg-zen-dark-bg dark:text-zen-dark-text font-sans min-h-screen flex flex-col items-center justify-center p-4 transition-colors duration-300">
+
+<div class="w-full max-w-md bg-zen-light-card dark:bg-zen-dark-card border border-zen-light-border dark:border-zen-dark-border rounded-xl shadow-2xl p-8 text-center transition-colors duration-300">
+    <p class="font-title text-5xl font-bold text-zen-light-btn dark:text-zen-dark-btn tracking-tight mb-4"
+       th:text="${status} ?: '500'">500</p>
+
+    <p class="text-lg font-semibold mb-2" th:text="${title} ?: 'Erreur interne'">Erreur interne</p>
+
+    <p class="text-sm text-zen-light-text dark:text-zen-dark-text mb-6"
+       th:text="${message} ?: 'Une erreur inattendue s\'est produite.'">
+        Une erreur inattendue s'est produite.
+    </p>
+
+    <a th:href="@{/}" href="/"
+       class="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-zen-light-btn dark:bg-zen-dark-btn hover:opacity-90 text-white font-semibold py-2.5 px-4 rounded-xl shadow-md transition-all duration-200 text-sm active:scale-[0.99] transform">
+        <span>Retour à l'accueil</span>
+    </a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" th:content="${csrf}">
+  <title>Paiement confirmé — Okinaflow</title>
+
+  <script th:src="@{/static/js/app.js}" defer></script>
+  <link rel="stylesheet" th:href="@{/static/css/main.css}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700&family=Zain:wght@300;400;700&display=swap"
+    rel="stylesheet">
+
+  <style>
+    .spinner {
+      width: 34px; height: 34px; margin: 0 auto 1.25rem;
+      border: 3px solid rgba(168, 127, 91, .25);
+      border-top-color: #A87F5B;
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="bg-zen-light-bg text-zen-light-text dark:bg-zen-dark-bg dark:text-zen-dark-text font-sans min-h-screen flex flex-col transition-colors duration-300">
+
+<div th:replace="fragments/header :: header"></div>
+
+<main class="flex-1 flex items-center justify-center p-4">
+  <div class="w-full max-w-sm bg-zen-light-card dark:bg-zen-dark-card border border-zen-light-border dark:border-zen-dark-border rounded-xl shadow-2xl p-8 text-center transition-colors duration-300">
+    <div class="spinner" id="spinner"></div>
+    <h1 class="font-title text-lg font-semibold mb-2">Paiement confirmé</h1>
+    <p class="text-sm text-zen-light-text dark:text-zen-dark-text" id="msg">Création de ton tableau…</p>
+    <a id="homeLink" href="#"
+       class="hidden mt-10 inline-block bg-zen-light-btn dark:bg-zen-dark-btn hover:opacity-90 text-white font-semibold py-3 px-4 rounded-xl shadow-md transition-all duration-200 text-sm active:scale-[0.99] transform">
+      Retour au tableau de bord
+    </a>
+  </div>
+</main>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+</body>
+</html>

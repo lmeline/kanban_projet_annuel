@@ -1,0 +1,55 @@
+package fr.esgi.fx.kanban.presentation.user.servlets;
+
+import fr.esgi.fx.kanban.application.user.commands.UserChangePasswordCommandHandler;
+import fr.esgi.fx.kanban.application.user.readmodels.UserReadModel;
+import fr.esgi.fx.kanban.domain.user.exceptions.UserException;
+import fr.esgi.fx.kanban.presentation.shared.servlets.BaseApiServlet;
+import fr.esgi.fx.kanban.presentation.user.requests.UserChangePasswordRequest;
+import jakarta.servlet.ServletConfig;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.Response.Status;
+
+import java.io.IOException;
+
+import fr.esgi.fx.kanban.presentation.shared.exceptions.RequestValidationException;
+
+@WebServlet(name = "UserChangePasswordServlet", value = "/api/user/change-password")
+public class UserChangePasswordServlet extends BaseApiServlet {
+    UserChangePasswordCommandHandler handler;
+    @Override
+    public void init(ServletConfig config) throws ServletException {
+        super.init(config);
+        handler = (UserChangePasswordCommandHandler)
+                getServletContext().getAttribute(UserChangePasswordCommandHandler.class.getSimpleName());
+    }
+
+    @Override
+    protected void handlePost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+            UserReadModel user = getConnectedUser(req);
+
+            UserChangePasswordRequest request = parseBody(req, UserChangePasswordRequest.class);
+
+            var errors = request.validate();
+            if (!errors.isEmpty()) {
+                throw new RequestValidationException(errors);
+            }
+
+            handler.handle(request.toCommand(user.id()));
+
+            sendSuccess(resp, Status.NO_CONTENT);
+    }
+
+    @Override
+    protected void handleException(HttpServletResponse resp, Exception e) {
+        e.printStackTrace();
+        switch (e) {
+            case UserException.InvalidCredentials ex  -> sendError(resp, Status.UNAUTHORIZED, ex.getMessage());
+            case UserException.IdenticalPassword ex   -> sendError(resp, Status.BAD_REQUEST, ex.getMessage());
+            case UserException.NotFound ex            -> sendError(resp, Status.NOT_FOUND, ex.getMessage());
+            default -> super.handleException(resp, e);
+        }
+    }
+}

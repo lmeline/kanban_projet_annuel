@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="csrf-token" th:content="${csrf}">
+    <title>Dashboard — Kanban</title>
+
+    <script th:src="@{/static/js/app.js}" defer></script>
+    <link rel="stylesheet" th:href="@{/static/css/main.css}"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link
+            href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700&family=Zain:wght@300;400;700&display=swap"
+            rel="stylesheet"
+    />
+
+</head>
+<body
+        class="bg-zen-light-bg text-zen-light-text dark:bg-zen-dark-bg dark:text-zen-dark-text font-sans min-h-[calc(100vh-1px)] flex flex-col transition-colors duration-300"
+>
+
+<main class="flex-1 flex flex-col min-w-0">
+    <div th:replace="fragments/header :: header"></div>
+    <div class="p-8 md:p-12 space-y-16 flex-1">
+        <section>
+            <div class="flex justify-between items-center mb-8">
+                <h2
+                        class="text-2xl md:text-3xl font-light tracking-tight text-zen-light-text dark:text-zen-dark-text"
+                >
+                    Mes tableaux
+                </h2>
+                <button
+                        id="newBoardBtn"
+                        type="button"
+                        class="bg-zen-light-btn hover:bg-[#8c7e6d] dark:bg-zen-dark-btn dark:hover:bg-zen-dark-column text-white text-xs font-semibold py-2.5 px-5 rounded-xl shadow-md transition-all"
+                >
+                    Créer un tableau
+                </button>
+            </div>
+            <div id="boardsLoading"
+                 class="bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-zen-light-border dark:border-zen-dark-border hover:shadow-md dark:hover:border-zen-dark-border transition-all cursor-pointer flex flex-col justify-between min-h-[140px]">
+                <p>Chargement…</p>
+            </div>
+
+            <div id="boardsEmpty"
+                 class="bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-zen-light-border dark:border-zen-dark-border hover:shadow-md dark:hover:border-zen-dark-border transition-all cursor-pointer flex flex-col justify-between min-h-[140px]"
+                 style="display:none">
+                <p>Aucun tableau pour l'instant.</p>
+            </div>
+
+            <div id="boardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" style="display:none"></div>
+
+            <div id="boardsMore" class="w-full text-center mt-6" style="display:none">
+                <button
+                        id="loadMoreBtn"
+                        type="button"
+                        class="text-[10px] uppercase tracking-widest text-zen-light-text dark:text-zen-dark-text transition font-bold border border-zen-light-border dark:border-zen-dark-border hover:border-zen-light-border dark:hover:border-zen-dark-border rounded-lg px-4 py-2 disabled:opacity-50"
+                >
+                    Voir plus
+                </button>
+            </div>
+        </section>
+
+        <section>
+            <div class="flex justify-between items-center mb-8">
+                <h2
+                        class="text-2xl md:text-3xl font-light tracking-tight text-zen-light-text dark:text-zen-dark-text"
+                >
+                    Mes tâches
+                </h2>
+            </div>
+
+            <div id="tasksLoading"
+                 class="bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-zen-light-border dark:border-zen-dark-border flex flex-col justify-between min-h-[140px]">
+                <p>Chargement…</p>
+            </div>
+
+            <div id="tasksEmpty"
+                 class="bg-zen-light-card dark:bg-zen-dark-card p-6 rounded-2xl shadow-sm border border-zen-light-border dark:border-zen-dark-border flex flex-col justify-between min-h-[140px]"
+                 style="display:none">
+                <p>Aucune tâche assignée pour l'instant.</p>
+            </div>
+
+            <div id="tasksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" style="display:none"></div>
+
+            <div id="tasksMore" class="w-full text-center mt-6" style="display:none">
+                <button
+                        id="loadMoreTasksBtn"
+                        type="button"
+                        class="text-[10px] uppercase tracking-widest text-zen-light-text dark:text-zen-dark-text transition font-bold border border-zen-light-border dark:border-zen-dark-border hover:border-zen-light-border dark:hover:border-zen-dark-border rounded-lg px-4 py-2 disabled:opacity-50"
+                >
+                    Voir plus
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <div id="newBoardModal" class="fixed inset-0 bg-black/40 z-50 items-center justify-center" style="display:none">
+        <div class="bg-zen-light-card dark:bg-zen-dark-card rounded-2xl shadow-xl border border-zen-light-border dark:border-zen-dark-border p-7 w-[340px]">
+            <h2 class="text-lg font-semibold text-zen-light-text dark:text-zen-dark-text mb-4">Nouveau tableau</h2>
+
+            <div class="flex items-center gap-3">
+                <input id="nbName" type="text" maxlength="50" placeholder="Nom"
+                       class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-zen-light-border dark:border-zen-dark-border bg-transparent text-zen-light-text dark:text-zen-dark-text text-sm outline-none focus:border-zen-light-border dark:focus:border-zen-dark-border"/>
+                <input id="nbColor" type="color" value="#3B82F6" class="w-7 h-7 rounded-full"/>
+            </div>
+            <p id="nbError" class="text-red-500 text-xs min-h-[16px] mt-2"></p>
+
+            <div class="flex justify-end gap-2 mt-5">
+                <button type="button" id="nbCancel"
+                        class="text-xs font-semibold py-2 px-4 rounded-xl border border-zen-light-border dark:border-zen-dark-border text-zen-light-text dark:text-zen-dark-text hover:bg-zen-light-bg dark:hover:bg-zen-dark-bg transition-all">
+                    Annuler
+                </button>
+                <button type="button" id="nbContinue"
+                        class="bg-zen-light-btn hover:bg-[#8c7e6d] dark:bg-zen-dark-btn dark:hover:bg-zen-dark-column text-white text-xs font-semibold py-2 px-4 rounded-xl shadow-md transition-all disabled:opacity-50">
+                    Continuer vers le paiement
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+</main>
+</body>
+</html>

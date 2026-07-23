@@ -1,0 +1,23 @@
+# H2 database
+db.directory=
+db.username=
+db.password=
+
+h2.web.port=8082
+
+#SMTP
+smtp.host=hosturl
+smtp.port=
+smtp.from=hostadress@gmail.com
+smtp.username=hostadress@gmail.com
+smtp.password=xxxxxxxxxxxxxxxx
+
+# Stripe
+stripe.secret-key=sk_test_xxx
+stripe.publishable-key=pk_test_xxx
+
+stripe.webhook-secret=whsec_xxx
+
+stripe.board-price-id=price_xxx
+stripe.success-url=http://localhost:8080/payments/success
+stripe.cancel-url=http://localhost:8080/payments/cancel
